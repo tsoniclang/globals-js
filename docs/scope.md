@@ -75,4 +75,4 @@ As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday
 
 ## Regular expressions
 
-Not decided, see section 4 of the design.
+None. They belong to the language ([design](design.md), section 4).

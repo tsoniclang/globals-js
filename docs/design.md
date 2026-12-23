@@ -16,7 +16,11 @@ What a library is, and which contents this one has, is in the specification of T
 
 The complete list. A file is added here first.
 
-    tsonic.json
+    tsonic.json                name and targets
+    package.json               @tsonic/globals-js
+    docs/
+      design.md                this file
+      scope.md                 every exported declaration
     src/
       globals.ts               passes on every public name
       math.ts                  Math
@@ -33,11 +37,12 @@ The complete list. A file is added here first.
       date.mjs                 the clock
       date.rules.json
     contract/cases/            programs with their expected output, the same for every platform
-    test/                      builds and runs the cases
+    test/
+      run.mjs                  builds and runs the cases, and compares their output
 
 ## 3. JSON
 
-Not supported (decided on 2026-12-23). A program that needs it uses a library.
+Not supported. A program that needs it uses a library.
 
 ## 4. Regular expressions
 
@@ -49,4 +54,4 @@ A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC an
 
 ## 6. Tests
 
-`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. The cases run with the library built by the compiler. For functions with the same rules in JavaScript, a second run uses the ones of Node.
+`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. The cases run with the library built by the compiler.
