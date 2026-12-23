@@ -19,7 +19,7 @@ class Table {
     }
 
     // One value for each value of a column.
-    group<R extends ImplicitlyCopyable>(name: string, start: R, join: (sum: R, row: string[]) => origins<R, sum>): Map<string, R> {
+    group<R extends ImplicitlyCopyable>(name: string, start: R, join: (sum: R, row: string[]) => origins<R, sum>): origins<Map<string, R>, start> {
         const at = this.column(name);
         let groups = new Map<string, R>();
         for (const row of this.rows) {
