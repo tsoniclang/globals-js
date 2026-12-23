@@ -72,27 +72,6 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
 
 As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday. `UTC` gives `null` for a date or time that does not exist; nothing is carried over. The constructor throws an `Error` for a number outside of the limits.
 
-## json.ts
-
-    export class JSON {
-        static parse(text: string): JsonValue | JsonIssue;
-        static stringify(value: JsonValue): string;
-    }
-
-## json/value.ts
-
-    export class Span { readonly start: uint32; readonly end: uint32; }
-    export class JsonNull { readonly span: Span | null; }
-    export class JsonBoolean { readonly value: boolean; readonly span: Span | null; }
-    export class JsonString { readonly value: string; readonly span: Span | null; }
-    export class JsonNumber { readonly text: string; readonly span: Span | null; }
-    export class JsonArray { items: JsonValue[]; readonly span: Span | null; }
-    export class JsonMember { value: JsonValue; readonly key: Span | null; }
-    export class JsonObject { members: Map<string, JsonMember>; readonly span: Span | null; }
-    export type JsonValue = JsonNull | JsonBoolean | JsonString | JsonNumber | JsonArray | JsonObject;
-    export class JsonIssue { readonly code: string; readonly span: Span; readonly related: Span | null; }
-
-`Span` is an `ImplicitlyCopyable` class. Each constructor takes the fields in this order, and takes over a text, a list, a map and a value (`owned`). The one of `JsonNumber` is private: `JsonNumber.from(text, span): JsonNumber | null` checks the grammar, and `JsonNumber.of(value: float64): JsonNumber | null` gives `null` for a number that is not finite. `toFloat64(): float64 | null` and `toInt64(): int64 | null` give the number.
 
 ## Regular expressions
 
