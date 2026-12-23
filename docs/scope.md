@@ -94,23 +94,6 @@ As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday
 
 `Span` is an `ImplicitlyCopyable` class. Each constructor takes the fields in this order, and takes over a text, a list, a map and a value (`owned`). The one of `JsonNumber` is private: `JsonNumber.from(text, span): JsonNumber | null` checks the grammar, and `JsonNumber.of(value: float64): JsonNumber | null` gives `null` for a number that is not finite. `toFloat64(): float64 | null` and `toInt64(): int64 | null` give the number.
 
-## regexp.ts
+## Regular expressions
 
-    export class RegExp {
-        constructor(pattern: string, flags: string);
-        static check(pattern: string, flags: string): PatternIssue | null;
-        test(text: string): boolean;
-        find(text: string, from: Position): Match | null;
-        replace(text: string, by: string): string;
-        replaceAll(text: string, by: string): string;
-    }
-    export class Range { readonly start: Position; readonly end: Position; }
-    export class Match {
-        readonly range: Range;
-        readonly groupCount: uint32;
-        group(index: uint32): Range | null;
-        named(name: string): Range | null;
-    }
-    export class PatternIssue { readonly reason: string; readonly offset: uint32; readonly inFlags: boolean; }
-
-`replace` changes the first match, `replaceAll` all of them. The constructor throws an `Error` with the reason and the offset for a wrong pattern. `Range` is an `ImplicitlyCopyable` class. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.
+Not decided, see section 4 of the design.
