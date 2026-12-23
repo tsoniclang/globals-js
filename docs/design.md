@@ -54,4 +54,4 @@ A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC an
 
 ## 6. Tests
 
-`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. The cases run with the library built by the compiler.
+`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. The cases run with the library built by the compiler.
