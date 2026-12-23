@@ -65,7 +65,7 @@ The complete list. A file is added here first.
 | `end` | the text ends too early |
 | `syntax` | another character was expected |
 | `control`, `escape`, `surrogate` | wrong content of a text |
-| `number` | a number that the grammar does not have |
+| `number` | a number that the grammar does not have, such as `01`. The place is its first character. |
 | `duplicate` | the key exists already |
 | `trailing` | something follows the value |
 | `size`, `depth`, `count` | a limit |

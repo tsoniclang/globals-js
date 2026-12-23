@@ -61,6 +61,8 @@ export function numberEnd(text: string, from: Position): Position | null {
     if (digit === 48) {
         const afterZero = at.next();
         if (afterZero === null) return null;
+        const next = afterZero.code;
+        if (next !== null && next >= 48 && next <= 57) return null;
         at = afterZero;
     } else if (digit >= 49 && digit <= 57) {
         const afterOne = at.next();
