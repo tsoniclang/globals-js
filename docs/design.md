@@ -37,7 +37,9 @@ The complete list. A file is added here first.
         value.ts               the tree, places, findings
         number.ts              the grammar of a number
         cursor.ts              the place in the text, with its offset
+        text.ts                reading one text with its escapes
         read.ts                the only reader
+        issue.ts               the first issue of a reader, and the limits
         write.ts               the writer
     contract/cases/            programs with their expected output, the same for every platform
     test/                      builds and runs the cases
@@ -70,7 +72,7 @@ The complete list. A file is added here first.
 
 ## 4. Regular expressions
 
-Not decided. Jeswin's direction of 2026-12-23: they have exactly the behaviour of JavaScript on every platform, JavaScript uses its own engine, and the patterns of a platform are used only by an explicit choice. The design follows when the open questions are settled. Until then nothing is written.
+Not decided. Direction of 2026-12-23: they have exactly the behaviour of JavaScript on every platform, JavaScript uses its own engine, and the patterns of a platform are used only by an explicit choice. The design follows when the open questions are settled. Until then nothing is written.
 
 ## 5. Date
 
