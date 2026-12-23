@@ -1,0 +1,10 @@
+whitespace yes
+values yes
+compact yes
+roundtrip yes
+order zbfsna
+escapes yes
+pair yes
+four-byte yes
+key-span 8-11
+false-span 12-17
