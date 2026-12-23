@@ -1,0 +1,1 @@
+{ "name": "js:", "targets": ["js"], "exports": { "globals": "src/globals.ts" } }
