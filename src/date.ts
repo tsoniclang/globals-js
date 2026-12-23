@@ -1,20 +1,11 @@
-// The Date class with UTC calendar parts and ISO 8601 text.
-
+// Owns the Date API: range checks, construction, accessors, and ISO conversion.
 import { daysFrom, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
 import { parse, write } from "./date/iso";
-
-declare function nativeNow(): int64;
 
 const MIN_TIME: int64 = -8_640_000_000_000_000;
 const MAX_TIME: int64 = 8_640_000_000_000_000;
 
-function parseText(text: string): int64 | null {
-    return parse(text);
-}
-
-function writeText(milliseconds: int64): string {
-    return write(milliseconds);
-}
+declare function nativeNow(): int64;
 
 export class Date {
     private milliseconds: int64;
@@ -31,7 +22,7 @@ export class Date {
     }
 
     static parse(text: string): int64 | null {
-        return parseText(text);
+        return parse(text);
     }
 
     static UTC(
@@ -44,8 +35,7 @@ export class Date {
         milliseconds: int32
     ): int64 | null {
         if (month < 0 || month > 11) return null;
-        const moment = new Moment(year, month + 1, day, hours, minutes, seconds, milliseconds);
-        return millisecondsOf(moment);
+        return millisecondsOf(new Moment(year, month + 1, day, hours, minutes, seconds, milliseconds));
     }
 
     getTime(): int64 {
@@ -86,6 +76,6 @@ export class Date {
     }
 
     toISOString(): string {
-        return writeText(this.milliseconds);
+        return write(this.milliseconds);
     }
 }
