@@ -111,6 +111,6 @@ Each constructor takes the fields in this order. The one of `JsonNumber` is priv
         group(index: uint32): Range | null;
         named(name: string): Range | null;
     }
-    export class PatternIssue { readonly reason: string; readonly offset: uint32; }
+    export class PatternIssue { readonly reason: string; readonly offset: uint32; readonly inFlags: boolean; }
 
-The constructor throws an `Error` with the reason and the offset for a wrong pattern. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.
+`replace` changes the first match, `replaceAll` all of them. The constructor throws an `Error` with the reason and the offset for a wrong pattern. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.

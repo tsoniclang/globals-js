@@ -78,7 +78,7 @@ The complete list. A file is added here first.
 
 ## 4. RegExp
 
-One engine in Tsonic for every platform, so a pattern means the same everywhere. It follows all possible ways at once, in the order of preference. The time grows with the length of the text times the size of the pattern, whatever the pattern is.
+One engine in Tsonic for every platform, so a pattern means the same everywhere. It follows all possible ways at once, in the order of preference, with each instruction at most once at each position. So the time of one `find` grows with the length of the text times the number of instructions, whatever the pattern is. Several calls can read the same text again, so `replaceAll` does not promise this.
 
 | Written | Meaning |
 | --- | --- |
@@ -86,20 +86,21 @@ One engine in Tsonic for every platform, so a pattern means the same everywhere.
 | `\n` `\r` `\t` `\f` `\v` `\xHH` `\u{H…}` | one character |
 | `.` | every character except line feed; with the flag `s` every character |
 | `[a-z_]`, `[^…]` | one character of a set, or none of it |
-| `\d` `\w` `\s` | `0-9`; `A-Z a-z 0-9 _`; space, tab, line feed, vertical tab, form feed, carriage return. `\D` `\W` `\S` are the others. Also inside brackets. |
+| `\d` `\w` `\s` | `0-9`; `A-Z a-z 0-9 _`; space, tab, line feed, form feed, carriage return, as in Go. `\D` `\W` `\S` are the others. Also inside brackets. |
 | `a\|b` | the left one is tried first |
 | `(…)`, `(?<name>…)`, `(?:…)` | a group with a number, with a name, without both |
 | `?` `*` `+` `{n}` `{n,}` `{n,m}`, each also with `?` behind it | repetition, as many as possible or as few as possible |
-| `^` `$` | beginning and end of the text; with the flag `m` also of a line |
+| `^` `$` | beginning and end of the text; with the flag `m` also of a line. Only a line feed ends a line. |
+| `\A` `\z` | beginning and end of the text, whatever the flags are |
 | `\b` `\B` | at the edge of a word of `\w`, and not there |
 
-- **Flags** are given when the pattern is made: `i`, `m`, `s`. With `i` the letters `A-Z` and `a-z` are equal to each other. Other letters are compared as they are, because their rules differ between platforms.
+- **Flags** are given when the pattern is made: `i`, `m`, `s`. A flag that stands twice is refused. With `i` the letters `A-Z` and `a-z` are equal to each other, also in a set, before it is turned around: `[^a]` does not match `A`. Other letters are compared as they are, because their rules differ between platforms.
 - **Result.** Of all matches the one that begins first, and of these the one that is preferred by the order of the pattern.
 - **Groups.** A group that took no part is `null`. One that matched nothing is an empty range. Groups are numbered by their opening parenthesis from 1, also those with a name. In a repetition a group keeps what it matched last, also if it took no part in the last round: `(a(b)?)+` on `aba` gives `[1, 2)` for group 2. This is the rule of Go and not that of JavaScript, where group 2 is `null`. **Reason:** Tsumo follows Hugo, and a program that wants the other rule can compare the ranges, but nobody can bring back a range that was thrown away. A way that failed leaves nothing behind: `(?:(a)c|ab)` on `ab` gives `null` for group 1.
-- **Next match.** `find(text, from)` keeps nothing between two calls. After an empty match the caller goes on at `end.next()`, and stops if that is `null`.
-- `^` and `\b` see the text in front of `from`.
-- **Refused** when the pattern is made, with the offset in the pattern: references back, looking ahead and behind, conditions, recursion, `\p`, unknown escapes and flags, a repetition of nothing, a double name.
-- **Limits:** 10,000 characters in a pattern, 1,000 for a number in `{n,m}`, 200 groups, 20,000 instructions.
+- **Next match.** `find(text, from)` keeps nothing between two calls. After an empty match the caller goes on at `end.next()`, and stops if that is `null`. `replaceAll` does the same and keeps the character that it goes over. `from` has to be a position of this text, as for every operation with a position.
+- `^`, `\A` and `\b` see the text in front of `from`: `\Aa` on `x\na` from the third character finds nothing, `^a` with `m` does.
+- **Refused** when the pattern is made, with the place in units of UTF-16 and whether it is in the pattern or in the flags: references back, looking ahead and behind, conditions, recursion, `\p`, unknown escapes and flags, a repetition with nothing in front of it, a double name. A repetition of something that can be empty, such as `(a?)*`, is allowed: a round that matches nothing ends it.
+- **Limits:** 10,000 characters in a pattern, 1,000 for a number in `{n,m}`, 200 groups with a number, 200 groups of any kind inside each other, 20,000 instructions. The number of instructions is computed before they are made, so `(a{1000}){1000}` is refused at once.
 
 ## 5. Date
 
