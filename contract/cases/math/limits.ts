@@ -1,6 +1,6 @@
 // Owns the math cases for min and max at their limits.
-import { Math } from "../../../src/math";
-import { console } from "../../../src/console";
+import { Math } from "js:globals";
+import { console } from "js:globals";
 
 export function main(): void {
     const nan = Math.sqrt(-1.0);

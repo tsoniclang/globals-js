@@ -1,6 +1,6 @@
 // Owns the URI encode contract cases.
-import { encodeURIComponent } from "../../../src/uri";
-import { console } from "../../../src/console";
+import { encodeURIComponent } from "js:globals";
+import { console } from "js:globals";
 
 export function main(): void {
     console.log(`unreserved [${encodeURIComponent("AZaz09-_.!~*'()")}]`);

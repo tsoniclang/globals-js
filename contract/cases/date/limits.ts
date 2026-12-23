@@ -1,6 +1,6 @@
 // Checks Date limits, out-of-range errors and signed years.
-import { Date } from "../../../src/date";
-import { console } from "../../../src/console";
+import { Date } from "js:globals";
+import { console } from "js:globals";
 
 const MIN_TIME: int64 = -8_640_000_000_000_000;
 const MAX_TIME: int64 = 8_640_000_000_000_000;

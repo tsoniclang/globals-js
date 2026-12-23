@@ -1,6 +1,6 @@
 // Owns the URI decode contract cases.
-import { decodeURIComponent } from "../../../src/uri";
-import { console } from "../../../src/console";
+import { decodeURIComponent } from "js:globals";
+import { console } from "js:globals";
 
 function show(label: string, text: string): void {
     try {

@@ -1,5 +1,5 @@
 // Owns the console output case.
-import { console } from "../../../src/console";
+import { console } from "js:globals";
 
 export function main(): void {
     console.log("text: hello world");
