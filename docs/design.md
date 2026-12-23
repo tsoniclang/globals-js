@@ -6,7 +6,7 @@ What a library is, and which contents this one has, is in the specification of T
 
 ## 1. Rules
 
-- The names are those of JavaScript. If a function has the name of one in JavaScript, it has its meaning too, as far as this page does not say something else. `NaN` and exceptions of JavaScript that mean "there is no result" are `null`.
+- The names are those of JavaScript. If a function has the name of one in JavaScript, it has its meaning too, as far as this page does not say something else. The differences are in sections 3 to 5; the patterns have most of them. `NaN` and exceptions of JavaScript that mean "there is no result" are `null`.
 - The library is written in Tsonic. Native code is only what the platform alone can do: a clock, the output, and the functions of `Math`. Each native function has its rules in `<name>.rules.json`.
 - No code runs when a module is loaded.
 - A name of the language, such as `Map`, is never declared here.
@@ -95,7 +95,7 @@ One engine in Tsonic for every platform, so a pattern means the same everywhere.
 
 - **Flags** are given when the pattern is made: `i`, `m`, `s`. With `i` the letters `A-Z` and `a-z` are equal to each other. Other letters are compared as they are, because their rules differ between platforms.
 - **Result.** Of all matches the one that begins first, and of these the one that is preferred by the order of the pattern.
-- **Groups.** A group that took no part is `null`. One that matched nothing is an empty range. At the beginning of each round of a repetition the groups in it are set to `null`.
+- **Groups.** A group that took no part is `null`. One that matched nothing is an empty range. Groups are numbered by their opening parenthesis from 1, also those with a name. In a repetition a group keeps what it matched last, also if it took no part in the last round: `(a(b)?)+` on `aba` gives `[1, 2)` for group 2. This is the rule of Go and not that of JavaScript, where group 2 is `null`. **Reason:** Tsumo follows Hugo, and a program that wants the other rule can compare the ranges, but nobody can bring back a range that was thrown away. A way that failed leaves nothing behind: `(?:(a)c|ab)` on `ab` gives `null` for group 1.
 - **Next match.** `find(text, from)` keeps nothing between two calls. After an empty match the caller goes on at `end.next()`, and stops if that is `null`.
 - `^` and `\b` see the text in front of `from`.
 - **Refused** when the pattern is made, with the offset in the pattern: references back, looking ahead and behind, conditions, recursion, `\p`, unknown escapes and flags, a repetition of nothing, a double name.

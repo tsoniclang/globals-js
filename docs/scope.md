@@ -113,4 +113,4 @@ Each constructor takes the fields in this order. The one of `JsonNumber` is priv
     }
     export class PatternIssue { readonly reason: string; readonly offset: uint32; }
 
-The constructor throws an `Error` with the reason and the offset for a wrong pattern. Group 0 is the whole match. `by` is a plain text; `$` has no meaning in it.
+The constructor throws an `Error` with the reason and the offset for a wrong pattern. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.
