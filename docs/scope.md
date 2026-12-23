@@ -92,7 +92,7 @@ As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday
     export type JsonValue = JsonNull | JsonBoolean | JsonString | JsonNumber | JsonArray | JsonObject;
     export class JsonIssue { readonly code: string; readonly span: Span; readonly related: Span | null; }
 
-Each constructor takes the fields in this order. The one of `JsonNumber` is private: `JsonNumber.from(text, span): JsonNumber | null` checks the grammar, and `JsonNumber.of(value: float64): JsonNumber | null` gives `null` for a number that is not finite. `toFloat64(): float64` and `toInt64(): int64 | null` give the number.
+`Span` is an `ImplicitlyCopyable` class. Each constructor takes the fields in this order, and takes over a text, a list, a map and a value (`owned`). The one of `JsonNumber` is private: `JsonNumber.from(text, span): JsonNumber | null` checks the grammar, and `JsonNumber.of(value: float64): JsonNumber | null` gives `null` for a number that is not finite. `toFloat64(): float64 | null` and `toInt64(): int64 | null` give the number.
 
 ## regexp.ts
 
@@ -113,4 +113,4 @@ Each constructor takes the fields in this order. The one of `JsonNumber` is priv
     }
     export class PatternIssue { readonly reason: string; readonly offset: uint32; readonly inFlags: boolean; }
 
-`replace` changes the first match, `replaceAll` all of them. The constructor throws an `Error` with the reason and the offset for a wrong pattern. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.
+`replace` changes the first match, `replaceAll` all of them. The constructor throws an `Error` with the reason and the offset for a wrong pattern. `Range` is an `ImplicitlyCopyable` class. Group 0 is the whole match, and `groupCount` counts it. `by` is a plain text; `$` has no meaning in it.

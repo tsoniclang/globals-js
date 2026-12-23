@@ -27,6 +27,8 @@ declare function nativeCosh(x: float64): float64;
 declare function nativeTanh(x: float64): float64;
 
 export class Math {
+    private constructor() {}
+
     static abs(x: float64): float64 { return nativeAbs(x); }
     static ceil(x: float64): float64 { return nativeCeil(x); }
     static floor(x: float64): float64 { return nativeFloor(x); }
