@@ -72,7 +72,7 @@ The complete list. A file is added here first.
 
 ## 4. Regular expressions
 
-Not decided. Direction of 2026-12-23: they have exactly the behaviour of JavaScript on every platform, JavaScript uses its own engine, and the patterns of a platform are used only by an explicit choice. The design follows when the open questions are settled. Until then nothing is written.
+They belong to the language: `/…/`, `RegExp` and `Match`. The rules are in part 19 of the design of the compiler. This library has nothing for them.
 
 ## 5. Date
 
