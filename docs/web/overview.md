@@ -1,0 +1,139 @@
+# js:globals
+
+Complete public surface of `js:globals`. Existing declarations in
+`docs/scope.md` stay unless a file here explicitly replaces a form. This
+directory adds fetch, streams, WebSocket, events, cancellation, URLs, timers,
+performance, crypto, text, clone, Intl, local-time Date (still immutable),
+Math and Number constants, console and URI/numeric helpers. No declaration here depends
+on `node-js` or on a Node module.
+
+## Files
+
+    docs/web/
+      overview.md          this file: tree, common contracts, prerequisites
+      fetch.md             fetch, Headers, Request, Response, Blob, File, FormData
+      streams.md           ReadableStream, WritableStream, TransformStream, compression streams
+      websocket.md         WebSocket and typed connection events
+      abort.md             AbortController, AbortSignal
+      events.md            Event, EventTarget, EventSubscription
+      url.md               URL, URLSearchParams
+      timers.md            setTimeout, setInterval, setImmediate, queueMicrotask, Timer
+      performance.md       performance, PerformanceEntry, PerformanceObserver
+      crypto.md            crypto, CryptoKey, SubtleCrypto, algorithm parameters
+      text.md              TextEncoder, TextDecoder
+      clone.md             structuredClone for Copyable types
+      intl.md              Intl formatters and Locale
+      date.md              Date local time and constructors, immutable rules
+      math.md              Math and Number constants, remaining functions and rest forms
+      console.md           console additions
+      uri.md               URI, base64 and numeric global functions
+
+Product source tree (exact):
+
+    src/
+      globals.ts                 passes on every public name
+      fetch.ts, fetch.mjs, fetch.rules.json
+      streams.ts, streams.mjs, streams.rules.json
+      websocket.ts, websocket.mjs, websocket.rules.json
+      abort.ts, abort.mjs, abort.rules.json
+      events.ts, events.mjs, events.rules.json
+      url.ts, url.mjs, url.rules.json
+      timers.ts, timers.mjs, timers.rules.json
+      performance.ts, performance.mjs, performance.rules.json
+      crypto.ts, crypto.mjs, crypto.rules.json
+      text.ts, text.mjs, text.rules.json
+      clone.ts
+      intl.ts, intl.mjs, intl.rules.json
+      date.ts, date/calendar.ts, date/iso.ts, date/local.ts, date.mjs, date.rules.json
+      math.ts, math.mjs, math.rules.json
+      console.ts, console.mjs, console.rules.json
+      core.ts, core.mjs, core.rules.json
+      uri.ts
+
+Native files are thin Node/JS bridges for platform operations that existing
+descriptions cannot express: fetch and body classes, web streams, WebSocket,
+platform event/abort objects, URL parser, timers and the event loop,
+performance clock and entries, Web Crypto and random source, Intl formatters,
+platform local-time conversion and the Math functions already bridged. No
+module runs code at import time. Each bridge has one rules file.
+
+## Common contracts
+
+- No platform class, opaque module id, Node type, `any`, `Unknown` cast,
+  `unsafe` or raw internal handle appears in a public signature.
+- `Task<T>` is the only asynchronous result. Every async failure is delivered
+  by its task. Sync failures throw `Error` with the documented code prefix.
+- Bytes: synchronous inputs are `Slice<uint8>`; retained or asynchronous byte
+  inputs are `owned<uint8[]>`; byte results are owned `uint8[]`. Options with
+  stored arrays use `T[]` or `T[] | null`. Async retained options are passed as
+  `owned<T>` where the platform keeps them.
+- Retained callbacks are `owned<(...) => ...>`. Synchronous callbacks used only
+  during one call may be borrowed for that call. No loan crosses an await or a
+  later callback.
+- Events are typed. `EventSubscription` is declared once in `events.md` with
+  `close(): void` and `isClosed(): boolean`; abort, EventTarget and WebSocket
+  reuse it. There are no other subscription classes.
+- Handles have explicit close/cancel/abort operations where one exists
+  (`Timer.cancel`, `AbortController.abort`, `EventSubscription.close`,
+  `Response.cancelBody`, `ReadableStream.cancel`,
+  `WritableStream.abort`, `PerformanceObserver.disconnect`,
+  `WebSocket.close`). Platform values without a close operation state that no
+  finalizer or close duty is added.
+- Object identity is not promised for wrapper handles.
+- Strings are Tsonic `string`; no JavaScript value coercion or open
+  dictionaries are exposed.
+- See [the native table](../design.md#8-javascript-implementation-boundary) for Promises, byte views, iterables and closing.
+
+## Native globals and DOM-only names
+
+Included are the standard JavaScript/Node globals that have a concrete
+portable wrapper here: `fetch`, `Headers`, `Request`, `Response`, `Blob`,
+`File`, `FormData`, `URL`, `URLSearchParams`, `AbortController`,
+`AbortSignal`, `Event`, `EventTarget`, `WebSocket`, `ReadableStream`,
+`WritableStream`, `TransformStream`, `CompressionStream`,
+`DecompressionStream`, `setTimeout`, `setInterval`, `setImmediate`,
+`clearTimeout`, `clearInterval`, `clearImmediate`, `queueMicrotask`,
+`performance`, `PerformanceObserver`, `crypto`, `TextEncoder`, `TextDecoder`,
+`structuredClone`, `Intl`, `Date`, `Math`, `console`, URI/base64 and numeric
+globals.
+
+DOM-only names are not globals on every target and are omitted: `window`,
+`document`, `navigator`, `location`, `XMLHttpRequest`, `localStorage`,
+`sessionStorage`, `DOMParser`, `MutationObserver`, `ResizeObserver`,
+`IntersectionObserver`, `requestAnimationFrame`, `EventSource`. No DOM event
+classes are exposed. `DOMException` is omitted: Tsonic `throw`/`catch` use
+`Error` only, so a wrapper class could be neither thrown nor caught; error name
+and reason travel in the `Error` message prefix.
+
+## Lane conflicts and dependencies
+
+- `node:stream` owns `Readable`, `Writable` and `Duplex` for `node:stream`.
+  This lane exposes the separate standard web stream globals as concrete
+  byte-oriented classes. Conversion between them and `node:stream` wrappers is
+  a parent-level integration decision; no `DuplexLike` or duplicate
+  `node:stream` class is defined.
+- `node:worker_threads` owns `MessageChannel`, `MessagePort` and
+  `BroadcastChannel`. `node:net` owns TCP sockets. `WebSocket` is the standard
+  global protocol wrapper here and is not a `node:net` socket or a subclass of
+  one.
+- `node:zlib` owns the `node:zlib` module; the standard global
+  `CompressionStream`/`DecompressionStream` are thin wrappers here. No
+  duplicate module API is added.
+- Tests are named in each file and use
+  `contract/cases/<family>/<name>.ts`; they are written by the parent test
+  owner after a complete family lands.
+
+## Language prerequisites
+
+1. Math and Number constants depend on compile-time class constants. Runtime services use methods.
+2. The rest form of min, max and hypot preserves existing two-argument calls.
+3. Generic timer callbacks use owned arguments. The copy operation requires the Copyable bound.
+4. Async native methods and callbacks use the target conversion of Promises.
+
+## Global forms not included
+
+- JSON and regular expressions stay language/library matters as fixed by
+  `docs/design.md`.
+- No `eval`, `Function`, `Proxy`, `Reflect`, prototype mutation or global
+  object mutation.
+- No untyped `Unknown` or open record arguments.

@@ -1,0 +1,69 @@
+## js:globals
+
+### Console additions
+
+Existing `console.log(text: string)` and `console.error(text: string)` keep
+their signatures and meaning from `docs/scope.md`; the forms below add the
+remaining text-only console helpers.
+
+```ts
+export class console {
+    private constructor();
+    static log(): void;
+    static error(): void;
+    static warn(text: string): void;
+    static info(text: string): void;
+    static debug(text: string): void;
+    static trace(text: string): void;
+    static assert(condition: boolean): void;
+    static assert(condition: boolean, text: string): void;
+    static count(): void;
+    static count(label: string): void;
+    static countReset(): void;
+    static countReset(label: string): void;
+    static time(): void;
+    static time(label: string): void;
+    static timeLog(): void;
+    static timeLog(label: string): void;
+    static timeEnd(): void;
+    static timeEnd(label: string): void;
+    static group(label: string): void;
+    static groupCollapsed(label: string): void;
+    static groupEnd(): void;
+    static dir(text: string): void;
+}
+```
+
+**Behavior.** `log()` writes a single line feed. `info`, `debug` and `log`
+write to standard output; `warn`, `error`, `trace`, failed `assert` and console
+warnings write to standard error. `assert` writes the text when `condition` is
+false and nothing when true; without text it writes the platform assertion
+line. The forms with no label use the platform default label for `count`,
+`time`, `timeLog` and `timeEnd`. Counters start at 1 and print
+`<label>: <count>`; `time` starts a labelled timer using the platform
+monotonic clock, `timeLog` prints an intermediate duration and `timeEnd`
+prints the final duration and removes the label. Duplicate labels and end
+without start print the platform warning on the error output. `group` and
+`groupCollapsed` indent grouped output and `groupEnd` ends one level; `dir`
+writes a text value in compact text form. Output is line-buffered by the
+platform.
+
+**Ownership and errors.** Methods take only owned `string` or `boolean` values,
+retain no text, call no program callback and fail only if the platform output
+write fails (reported as a platform error). Console label state belongs to the
+platform console and ends with the process.
+
+**JavaScript implementation.** `console.mjs` calls the platform `console` and its standard
+output/error sink. `console.rules.json` states thread program, no input
+retention, non-reentrant, non-failing except output errors, and no callback
+inputs. Counters, timers and groups live in the platform console.
+
+**Omissions.** `console.table` needs reflection over arbitrary object shapes
+and is omitted. `console.clear` has no terminal-independent platform operation.
+`console.profile`, `profileEnd`, `timeStamp` and inspector-only methods are
+diagnostic probes, not portable output. Format-string substitution (`%s`,
+`%d`) is omitted; callers build text before writing.
+
+**Tests.** `contract/cases/console/log-newline.ts`, `warn-stderr.ts`,
+`assert-true-false.ts`, `count-reset.ts`, `time-end.ts`, `group-end.ts`,
+`default-labels.ts`, `debug-info.ts`.
