@@ -1,39 +1,11 @@
-## js:globals
+## js:intl
 
 ### Internationalization
 
 ```ts
-export class Intl {
-    private constructor();
-    static collator(): Collator;
-    static collator(locales: string): Collator;
-    static collator(locales: string, options: CollatorOptions): Collator;
-    static dateTimeFormat(): DateTimeFormat;
-    static dateTimeFormat(locales: string): DateTimeFormat;
-    static dateTimeFormat(locales: string, options: DateTimeFormatOptions): DateTimeFormat;
-    static numberFormat(): NumberFormat;
-    static numberFormat(locales: string): NumberFormat;
-    static numberFormat(locales: string, options: NumberFormatOptions): NumberFormat;
-    static pluralRules(): PluralRules;
-    static pluralRules(locales: string): PluralRules;
-    static pluralRules(locales: string, options: PluralRulesOptions): PluralRules;
-    static relativeTimeFormat(): RelativeTimeFormat;
-    static relativeTimeFormat(locales: string): RelativeTimeFormat;
-    static relativeTimeFormat(locales: string, options: RelativeTimeFormatOptions): RelativeTimeFormat;
-    static durationFormat(): DurationFormat;
-    static durationFormat(locales: string): DurationFormat;
-    static durationFormat(locales: string, options: DurationFormatOptions): DurationFormat;
-    static listFormat(): ListFormat;
-    static listFormat(locales: string): ListFormat;
-    static listFormat(locales: string, options: ListFormatOptions): ListFormat;
-    static segmenter(): Segmenter;
-    static segmenter(locales: string): Segmenter;
-    static segmenter(locales: string, options: SegmenterOptions): Segmenter;
-    static displayNames(locales: string, options: DisplayNamesOptions): DisplayNames;
-    static locale(tag: string): Locale;
-    static locale(tag: string, options: LocaleOptions): Locale;
-    static supportedValuesOf(key: string): string[];
-}
+export function supportedValuesOf(key: string): string[];
+export function getCanonicalLocales(locales: string): string[];
+export function getCanonicalLocales(locales: Slice<string>): string[];
 
 export class IntlPart {
     constructor(type: string, value: string, unit: string | null, source: string | null);
@@ -74,7 +46,11 @@ export class CollatorResolvedOptions {
 }
 
 export class Collator {
-    constructor(handle: NativeCollator);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: CollatorOptions);
+    constructor(locales: Slice<string>, options: CollatorOptions);
     compare(a: string, b: string): int32;
     resolvedOptions(): CollatorResolvedOptions;
 }
@@ -125,7 +101,11 @@ export class DateTimeResolvedOptions {
 }
 
 export class DateTimeFormat {
-    constructor(handle: NativeDateTimeFormat);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: DateTimeFormatOptions);
+    constructor(locales: Slice<string>, options: DateTimeFormatOptions);
     format(milliseconds: int64): string;
     formatRange(start: int64, end: int64): string;
     formatRangeToParts(start: int64, end: int64): IntlPart[];
@@ -179,7 +159,11 @@ export class NumberResolvedOptions {
 }
 
 export class NumberFormat {
-    constructor(handle: NativeNumberFormat);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: NumberFormatOptions);
+    constructor(locales: Slice<string>, options: NumberFormatOptions);
     format(value: float64): string;
     formatRange(start: float64, end: float64): string;
     formatRangeToParts(start: float64, end: float64): IntlPart[];
@@ -214,7 +198,11 @@ export class PluralRulesResolvedOptions {
 }
 
 export class PluralRules {
-    constructor(handle: NativePluralRules);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: PluralRulesOptions);
+    constructor(locales: Slice<string>, options: PluralRulesOptions);
     select(value: float64): string;
     selectRange(start: float64, end: float64): string;
     resolvedOptions(): PluralRulesResolvedOptions;
@@ -235,7 +223,11 @@ export class RelativeTimeFormatResolvedOptions {
 }
 
 export class RelativeTimeFormat {
-    constructor(handle: NativeRelativeTimeFormat);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: RelativeTimeFormatOptions);
+    constructor(locales: Slice<string>, options: RelativeTimeFormatOptions);
     format(value: float64, unit: string): string;
     formatToParts(value: float64, unit: string): IntlPart[];
     resolvedOptions(): RelativeTimeFormatResolvedOptions;
@@ -284,7 +276,11 @@ export class DurationFormatOptions {
 }
 
 export class DurationFormat {
-    constructor(handle: NativeDurationFormat);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: DurationFormatOptions);
+    constructor(locales: Slice<string>, options: DurationFormatOptions);
     format(duration: Duration): string;
     formatToParts(duration: Duration): IntlPart[];
     resolvedOptions(): DurationFormatResolvedOptions;
@@ -333,7 +329,11 @@ export class ListFormatResolvedOptions {
 }
 
 export class ListFormat {
-    constructor(handle: NativeListFormat);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: ListFormatOptions);
+    constructor(locales: Slice<string>, options: ListFormatOptions);
     format(items: Slice<string>): string;
     formatToParts(items: Slice<string>): IntlPart[];
     resolvedOptions(): ListFormatResolvedOptions;
@@ -365,7 +365,11 @@ export class SegmenterResolvedOptions {
 }
 
 export class Segmenter {
-    constructor(handle: NativeSegmenter);
+    constructor();
+    constructor(locales: string);
+    constructor(locales: Slice<string>);
+    constructor(locales: string, options: SegmenterOptions);
+    constructor(locales: Slice<string>, options: SegmenterOptions);
     segment(text: string): Segments;
     resolvedOptions(): SegmenterResolvedOptions;
 }
@@ -388,7 +392,8 @@ export class DisplayNamesResolvedOptions {
 }
 
 export class DisplayNames {
-    constructor(handle: NativeDisplayNames);
+    constructor(locales: string, options: DisplayNamesOptions);
+    constructor(locales: Slice<string>, options: DisplayNamesOptions);
     of(code: string): string | null;
     resolvedOptions(): DisplayNamesResolvedOptions;
 }
@@ -408,7 +413,8 @@ export class LocaleOptions {
 }
 
 export class Locale {
-    constructor(handle: NativeLocale);
+    constructor(tag: string);
+    constructor(tag: string, options: LocaleOptions);
     baseName(): string;
     language(): string;
     script(): string | null;
@@ -426,7 +432,7 @@ export class Locale {
 ```
 
 ```ts
-// src/internal/intl.ts (internal handles, not exported from globals.ts)
+// src/internal/intl.ts (internal handles, private to js:intl and not exported)
 export class NativeCollator {
     private constructor();
 }
@@ -459,9 +465,18 @@ export class NativeLocale {
 }
 ```
 
-**Behavior.** The `Intl` factory methods construct the platform formatter or
-locale object with a BCP 47 tag or list. A null option field means the platform
-default. `supportedValuesOf` returns a new owned sorted list for `calendar`,
+**Behavior.** The module `js:intl` exports the standard named formatter and
+locale classes and the top-level functions `supportedValuesOf` and
+`getCanonicalLocales`. `import * as Intl from "js:intl"` gives the standard
+constructors, so `new Intl.NumberFormat("de", options)` constructs a platform
+`NumberFormat`. Each formatter constructor has a no-options form, a locales
+form and a locales plus options form. `DisplayNames` always requires its real
+options argument because the platform has no default type. The options form
+takes a non-null option object, and a null option field means the platform
+default. A locale argument is one BCP 47 tag or a read slice of tags copied
+during the call. `getCanonicalLocales` canonicalizes one tag or a read slice of
+tags and returns an owned list. `supportedValuesOf` returns a new owned sorted
+list for `calendar`,
 `collation`, `currency`, `numberingSystem`, `timeZone` or `unit`. Any other key
 fails with `ERR_INVALID_ARG_VALUE`. `format` returns text. `formatToParts` and
 `formatRangeToParts` return ordered owned parts. `DateTimeFormat` takes
@@ -475,14 +490,16 @@ built from its owned entries. `containing` finds the segment at a UTF-16 index
 or null. `DisplayNames` requires type `language`, `region`, `script`,
 `currency`, `calendar` or `dateTimeField`. `of` returns the localized name or
 null. `Locale` parses and canonicalizes a tag. `maximize` and `minimize` return
-new handles. Formatter handles are not closeable. They own platform state and
+new `Locale` handles built through a private handle constructor inside
+`Locale`. Formatter handles are not closeable. They own platform state and
 release with their owner. `IntlPart`, resolved option classes, `SegmentData`
-and `Segments` are owned plain-data snapshots. Formatter and `Locale` handles
-take typed internal handles from `src/internal/intl.ts` and are created through
-the `Intl` factories.
+and `Segments` are owned plain-data snapshots. Formatter and `Locale` instances
+keep typed internal handles from `src/internal/intl.ts` as private
+implementation details. Public constructors take only locale data and options.
 
-**Ownership and errors.** Options classes are copied synchronously when passed
-to a factory. No option object, slice or text is retained after the call.
+**Ownership and errors.** Options classes and locale slices are copied
+synchronously when passed to a constructor or top-level function. No option
+object, slice or text is retained after the call.
 Result handles own platform state. Returned arrays and part or segment values
 are owned. No formatter calls program code. Invalid locale tags fail with
 `Error` carrying the platform `RangeError` message. Invalid option values and
@@ -491,34 +508,37 @@ takes `Slice<string>` synchronously and never stores it. `Segments.toArray`
 returns a new owned array, and `containing` returns a copied snapshot or null.
 
 **JavaScript implementation.** `intl.mjs` calls the platform `Intl`
-constructors and `Intl.supportedValuesOf`. It maps option fields to a closed
-option request without dynamic values and rejects unknown field combinations
-before calling. `intl.ts` checks literal option strings and units with
-`ERR_INVALID_ARG_VALUE`. `intl.rules.json` records synchronous, non-reentrant,
+constructors, `Intl.supportedValuesOf` and `Intl.getCanonicalLocales`.
+It maps option fields to a closed option request without dynamic values and
+rejects unknown field combinations before calling. `intl.ts` is the `js:intl`
+module entry and checks literal option strings and units with
+`ERR_INVALID_ARG_VALUE`. Public constructors build platform state from locale
+data and option fields. `intl.rules.json` records synchronous, non-reentrant,
 program-thread, non-failing except documented validation, and no input
-retention. The standard nested formatter classes (`Intl.Collator`,
-`Intl.DateTimeFormat` and others) are exposed as `Intl.collator()`,
-`Intl.dateTimeFormat()` and matching factories returning the named classes
-`Collator`, `DateTimeFormat` and others because Tsonic has no nested classes.
-Class names and behavior stay standard. Factory results wrap typed native
-handles listed in `src/internal/intl.ts`. `Date.toLocale*` uses
-`DateTimeFormat`.
+retention. Class names and behavior stay standard. Formatter and `Locale`
+instances store typed native handles listed in `src/internal/intl.ts` only as
+private implementation details. `Date.toLocale*` uses `DateTimeFormat`.
 
 `DurationFormat` uses the platform locale and unit display options. Omitted
 parts are absent. At least one part must be present, all nonzero parts have
 the same sign and each must be exactly representable as a safe integer.
 Reject invalid parts and fractional digit counts outside 0 to 9 before
 formatting. The resolved options snapshot requires every resolved string.
+Constructing `DurationFormatResolvedOptions` with a null required option field
+fails with `ERR_INVALID_ARG_VALUE`.
 
-**Omissions.** The host exposes no `Intl.MessageFormat`. The full CLDR option matrix beyond the declared fields is not
-offered. Unsupported option fields are absent rather than dynamically ignored.
-No locale database enumeration beyond `supportedValuesOf`. `Locale` extension
-fields beyond `LocaleOptions` are not exposed. Subclasses and
-`Symbol.toStringTag` are omitted. `formatMatcher` and `roundingMode` fields are
-forwarded to platforms that support them and rejected when unsupported.
+**Omissions.** No invented `Intl` class or factory methods are exposed. The
+host exposes no `Intl.MessageFormat`. The full CLDR option matrix beyond the
+declared fields is not offered. Unsupported option fields are absent rather
+than dynamically ignored. No locale database enumeration beyond
+`supportedValuesOf`. `Locale` extension fields beyond `LocaleOptions` are not
+exposed. Subclasses and `Symbol.toStringTag` are omitted. `formatMatcher` and
+`roundingMode` fields are forwarded to platforms that support them and rejected
+when unsupported.
 
 **Tests.** `contract/cases/intl/collator-compare.ts`,
 `date-format-parts.ts`, `date-format-range.ts`, `number-format-currency.ts`,
 `number-format-notation.ts`, `plural-select.ts`, `relative-time.ts`, `duration-format.ts`, `duration-mixed-signs.ts`,
 `list-format.ts`, `segmenter-words.ts`, `display-names.ts`,
-`locale-maximize.ts`, `supported-values.ts`, `invalid-locale.ts`.
+`locale-maximize.ts`, `supported-values.ts`, `canonical-locales.ts`,
+`constructor-no-options.ts`, `invalid-locale.ts`.

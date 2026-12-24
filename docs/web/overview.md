@@ -1,11 +1,12 @@
-# js:globals
+# js:globals and js:intl
 
-Complete public surface of `js:globals`. Existing declarations in
-`docs/scope.md` stay unless a file here explicitly replaces a form. This
-directory adds fetch, streams, WebSocket, events, cancellation, URLs, timers,
-performance, crypto, text, clone, Intl, local-time Date (still immutable),
-Math and Number constants, console and URI/numeric helpers. No declaration here depends
-on `node-js` or on a Node module.
+Complete public surface of `js:globals` and the public `js:intl` module.
+Existing declarations in `docs/scope.md` stay unless a file here explicitly
+replaces a form. This directory adds fetch, streams, WebSocket, events,
+cancellation, URLs, timers, performance, crypto, text, clone, the `js:intl`
+formatters and Locale, local-time Date (still immutable), Math and Number
+constants, console and URI/numeric helpers. No declaration here depends on
+`node-js` or on a Node module.
 
 ## Files
 
@@ -22,7 +23,7 @@ on `node-js` or on a Node module.
       crypto.md            crypto, CryptoKey, SubtleCrypto, algorithm parameters
       text.md              TextEncoder, TextDecoder
       clone.md             structuredClone for Copyable types
-      intl.md              Intl formatters and Locale
+      intl.md              Intl formatters and Locale for public js:intl
       date.md              Date local time and constructors, immutable rules
       math.md              Math and Number constants, remaining functions and rest forms
       console.md           console additions
@@ -31,7 +32,7 @@ on `node-js` or on a Node module.
 Product source tree (exact):
 
     src/
-      globals.ts                 passes on every public name
+      globals.ts                 passes on every js:globals public name
       fetch.ts, fetch.mjs, fetch.rules.json
       streams.ts, streams.mjs, streams.rules.json
       websocket.ts, websocket.mjs, websocket.rules.json
@@ -43,7 +44,7 @@ Product source tree (exact):
       crypto.ts, crypto.mjs, crypto.rules.json
       text.ts, text.mjs, text.rules.json
       clone.ts
-      intl.ts, intl.mjs, intl.rules.json
+      intl.ts (js:intl module entry), intl.mjs, intl.rules.json
       date.ts, date/calendar.ts, date/iso.ts, date/local.ts, date.mjs, date.rules.json
       math.ts, math.mjs, math.rules.json
       console.ts, console.mjs, console.rules.json
@@ -71,7 +72,10 @@ and native 64-bit integers are bigint.
 ## Common contracts
 
 - No platform class, opaque module id, Node type, `any`, `Unknown` cast,
-  `unsafe` or raw internal handle appears in a public signature.
+  `unsafe` or raw untyped internal handle appears in a public signature. Typed
+  internal handle types from the listed `src/internal/` path appear only where
+  the owning file declares a handle constructor for a class created by a
+  factory or callback.
 - `Task<T>` is the only asynchronous result. Every async failure is delivered
   by its task. Sync failures throw `Error` with the documented code prefix.
   `AsyncSequence<T>` is an async iterable that yields one owned item per
@@ -80,9 +84,11 @@ and native 64-bit integers are bigint.
   inputs are `owned<uint8[]>`; byte results are owned `uint8[]`. Options with
   stored arrays use `T[]` or `T[] | null`. Async retained options are passed as
   `owned<T>` where the platform keeps them.
-- Retained callbacks are `owned<(...) => ...>`. Synchronous callbacks used only
-  during one call may be borrowed for that call. No loan crosses an await or a
-  later callback.
+- Retained callbacks are owned values. A callback passed directly as a
+  parameter uses `owned<(...) => ...>`. Settable stored function fields use
+  plain nullable function types, as declared in `streams.md`. Synchronous
+  callbacks used only during one call may be borrowed for that call. No loan
+  crosses an await or a later callback.
 - Immutable metadata uses readonly fields. Mutable values use `this:
   mut<Class>` on methods that change their contents. Operations on external
   resources such as timers, streams and sockets do not take a `mut` receiver.
@@ -121,8 +127,12 @@ portable wrapper here: `fetch`, `Headers`, `Request`, `Response`, `Blob`,
 `DecompressionStream`, `setTimeout`, `setInterval`, `setImmediate`,
 `clearTimeout`, `clearInterval`, `clearImmediate`, `queueMicrotask`,
 `performance`, `PerformanceObserver`, `crypto`, `TextEncoder`, `TextDecoder`,
-`structuredClone`, `Intl`, `Date`, `Math`, `console`, URI/base64 and numeric
-globals.
+`structuredClone`, `Date`, `Math`, `console`, URI/base64 and numeric globals.
+The standard Intl formatter and locale classes, top-level `supportedValuesOf`
+and top-level `getCanonicalLocales` are exported by the public `js:intl`
+module. A program uses `import * as Intl from "js:intl"` and constructs
+`new Intl.NumberFormat("de", options)`. There is no invented `Intl` class or
+formatter factories on `js:globals`.
 
 DOM-only names are not globals on every target and are omitted: `window`,
 `document`, `navigator`, `location`, `XMLHttpRequest`, `localStorage`,

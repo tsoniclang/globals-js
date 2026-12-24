@@ -89,7 +89,7 @@ export class FormData {
     set(this: mut<FormData>, name: string, value: File, fileName: string): void;
     get(name: string): string | null;
     getBytes(name: string): uint8[] | null;
-    getAll(name: string): string[];
+    getAll(name: string): (string | uint8[])[];
     has(name: string): boolean;
     delete(this: mut<FormData>, name: string): void;
     entries(): FormDataEntry[];
@@ -116,9 +116,12 @@ export class RequestInit {
 }
 
 export class Request {
-    constructor(input: string, init: RequestInit | null);
-    constructor(input: URL, init: RequestInit | null);
-    constructor(input: Request, init: RequestInit | null);
+    constructor(input: string);
+    constructor(input: string, init: RequestInit);
+    constructor(input: URL);
+    constructor(input: URL, init: RequestInit);
+    constructor(input: Request);
+    constructor(input: Request, init: RequestInit);
     readonly url: string;
     readonly method: string;
     readonly headers: Headers;
@@ -151,12 +154,18 @@ export class ResponseInit {
 
 export class Response {
     constructor();
-    constructor(body: Slice<uint8>, init: ResponseInit | null);
-    constructor(body: string, init: ResponseInit | null);
-    constructor(body: owned<ReadableStream>, init: ResponseInit | null);
-    constructor(body: FormData, init: ResponseInit | null);
-    constructor(body: Blob, init: ResponseInit | null);
-    constructor(body: null, init: ResponseInit | null);
+    constructor(body: Slice<uint8>);
+    constructor(body: Slice<uint8>, init: ResponseInit);
+    constructor(body: string);
+    constructor(body: string, init: ResponseInit);
+    constructor(body: owned<ReadableStream>);
+    constructor(body: owned<ReadableStream>, init: ResponseInit);
+    constructor(body: FormData);
+    constructor(body: FormData, init: ResponseInit);
+    constructor(body: Blob);
+    constructor(body: Blob, init: ResponseInit);
+    constructor(body: null);
+    constructor(body: null, init: ResponseInit);
     static redirect(url: string, status: int32): Response;
     static error(): Response;
     readonly status: int32;
@@ -204,7 +213,9 @@ options use Web platform literal names: `redirect` is `follow`, `error` or
 `priority` accepts `high`, `low` or `auto`. Invalid literal choices fail with
 `Error` prefix `ERR_INVALID_ARG_VALUE`. Request construction fails
 synchronously. A fetch call never throws synchronously and fails its task
-instead. Request getters return the resolved platform string or boolean values
+instead. Every `Request` and `Response` constructor with an options argument
+has a matching no-options form, and the options form takes a real non-null init
+object. Request getters return the resolved platform string or boolean values
 from the same literal sets.
 
 Body operations consume the body once. A second read fails with `Error` prefix
@@ -232,7 +243,9 @@ for byte entries. `append` and `set` overloads copy byte slices immediately,
 copy Blob bytes with the supplied file name or the platform default, and copy
 File bytes with the File name unless a name is supplied. `get` returns the text
 entry or null and `getBytes` returns an owned copy of a byte entry or null.
-`Request` and `Response` clone as the platform does. Clone after a body is
+`getAll` returns one owned array in insertion order whose items are each a
+string for a text entry or an owned `uint8[]` for a byte entry. `Request` and
+`Response` clone as the platform does. Clone after a body is
 consumed fails with `ERR_BODY_USED`. An aborted `RequestInit.signal` fails the
 fetch task with `Error` message beginning `AbortError`.
 
@@ -243,13 +256,15 @@ code prefix. Byte inputs to synchronous constructors and methods are
 `Slice<uint8>` copied during the call. `RequestInit.body` bytes are a stored
 `uint8[]`, and `fetch` takes `owned<RequestInit>` so no init loan or array
 crosses the await. `Response` and `Request` byte results are owned `uint8[]`.
-`body()` returns a concrete `ReadableStream` handle. Dropping a response does
-not add a finalizer, and explicit `cancelBody()` or `ReadableStream.cancel()`
-release the platform body. `values()` owns its reader and early sequence
-close releases that reader. `Headers`, `Blob`, `File`, `FormData`, `Request`
-and `Response` are handles without a close duty except the response and
-request body cancellation operations above. `Blob.bytes` and `Blob.text`
-results are owned copies.
+`body()` returns a concrete `ReadableStream` handle. A body has one
+cancellation guard, never copied and never closed twice. The guard transfers
+from the request to a live response and then to a body reader or `values()`
+sequence. The last owner of a response, reader or values sequence cancels the
+body and frees the connection when released before the body ends. Explicit
+`cancelBody()` or `ReadableStream.cancel()` still works earlier. `values()`
+owns its reader and early sequence close releases that reader. `Headers`,
+`Blob`, `File` and `FormData` are handles without a close duty. `Blob.bytes`
+and `Blob.text` results are owned copies.
 
 **JavaScript implementation.** `fetch.mjs` calls global `fetch`, `Headers`,
 `Request`, `Response`, `Blob`, `File`, `FormData` and platform body streams by
@@ -283,15 +298,21 @@ are absent.
 `form-data-entries.ts`, `form-data-append-overloads.ts`,
 `request-option-strings.ts`, `request-body-union.ts`, `response-clone.ts`,
 `request-clone.ts`, `response-body-stream.ts`, `request-body-stream.ts`,
-`response-values.ts`, `request-values.ts`, `response-cancel-body.ts`.
+`response-values.ts`, `request-values.ts`, `response-cancel-body.ts`,
+`response-last-owner.ts`, `form-data-get-all.ts`,
+`request-response-no-init.ts`.
 
 
 ### Response lifetime
 
-The local cancellation guard starts with the request. On success, ownership
-moves into the live response and then to any transferred body reader. Never
+The single cancellation guard starts with the request. On success, ownership
+moves into the live response and then to any transferred body reader or
+`values()` sequence. The guard is transferred once, never copied and never
+closed twice. The last owner of a response, reader or values sequence cancels
+the body and frees the connection when released before the body ends. Explicit
+`cancelBody()` earlier is still possible and makes later reads fail. Never
 abort merely because the headers arrived. Closing while waiting aborts the
-work. Finishing or explicitly cancelling the body releases its resources.
-If a response is cloned, cancelling one reader leaves the other readable.
-Test delayed bytes after headers, close before headers, a pending read during
-close and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
+work. Finishing or explicitly cancelling the body releases its resources. If a
+response is cloned, cancelling one reader leaves the other readable. Test
+delayed bytes after headers, close before headers, a pending read during close
+and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).

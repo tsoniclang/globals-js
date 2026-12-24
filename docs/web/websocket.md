@@ -7,9 +7,9 @@ not an external npm package. Typed events replace the event-listener map.
 
 ```ts
 export class WebSocketMessage {
-    constructor(text: string | null, bytes: uint8[] | null);
-    readonly text: string | null;
-    bytes(): uint8[] | null;
+    constructor(data: string);
+    constructor(data: Slice<uint8>);
+    readonly data: string | uint8[];
 }
 
 export class WebSocketCloseEvent {
@@ -31,13 +31,13 @@ export class WebSocket {
     extensions(): string;
     readyState(): uint8;
     bufferedAmount(): int64;
-    sendText(data: string): void;
-    sendBytes(data: Slice<uint8>): void;
+    send(data: string): void;
+    send(data: Slice<uint8>): void;
     close(): void;
     close(code: int32, reason: string): void;
     onOpen(listener: owned<() => void>): EventSubscription;
     onMessage(listener: owned<(message: WebSocketMessage) => void>): EventSubscription;
-    onError(listener: owned<(message: string) => void>): EventSubscription;
+    onError(listener: owned<(error: Error) => void>): EventSubscription;
     onClose(listener: owned<(event: WebSocketCloseEvent) => void>): EventSubscription;
 }
 ```
@@ -49,30 +49,32 @@ export class WebSocket {
 protocol text or duplicate protocol fails synchronously with `Error` prefix
 `ERR_INVALID_ARG_VALUE`. Connection progress and network failures arrive later
 through `onOpen`, `onMessage`, `onError` and `onClose`. `onError` receives a
-message text and does not close the subscription by itself. Each typed
+language error and does not close the subscription by itself. Each typed
 subscription attaches one owned listener and returns the shared
 `EventSubscription` whose `close()` removes it. `readyState()` reports the
 standard numeric state: 0 for `CONNECTING`, 1 for `OPEN`, 2 for `CLOSING` and
-3 for `CLOSED`, matching the static constants. `sendText` sends UTF-8 text.
-`sendBytes` copies the `Slice<uint8>` into a binary frame before returning.
-Sending while not open fails with `Error` prefix `ERR_INVALID_STATE`.
+3 for `CLOSED`, matching the static constants. `send` has two typed
+overloads: a string sends UTF-8 text and a `Slice<uint8>` is copied into a
+binary frame before returning. Sending while not open fails with `Error` prefix
+`ERR_INVALID_STATE`.
 `bufferedAmount()` reports queued bytes. `close()` closes with normal closure.
 `close(code, reason)` validates a permitted close code (1000 or 3000-4999) and
 UTF-8 reason length, failing with `ERR_INVALID_ARG_VALUE`, and is idempotent
 after closing. The `close` event reports the final code, reason and clean flag.
 `wasClean` is true only for a completed clean close handshake.
-`WebSocketMessage` carries either text or bytes. Its public constructor
-validates that exactly one of text and bytes is present, copies byte input and
-returns owned copies from `bytes()`. `WebSocketCloseEvent` is an immutable
-plain-data snapshot. Closing the socket closes its open subscriptions and
+`WebSocketMessage` carries one value in its readonly `data` field: UTF-8 text
+as a string or bytes as an owned `uint8[]`. Its public constructor copies a
+byte slice during the call. There are no nullable text and bytes fields.
+`WebSocketCloseEvent` is an immutable plain-data snapshot. Closing the socket closes its open subscriptions and
 releases their callbacks. Message and close-event snapshots are owned copies
 created before listeners run. Retaining a snapshot never borrows the platform
 event.
 
 **Ownership and errors.** `WebSocket` is a handle, and `close()` is its explicit
 end. `EventSubscription.close()` removes listeners independently. Message and
-close-event snapshots contain owned data. `WebSocketMessage.bytes()` returns an
-owned copy. Listeners are `owned` callbacks called on the program thread,
+close-event snapshots contain owned data. `WebSocketMessage.data` bytes are
+owned by the snapshot, and mutating them changes only that snapshot. Listeners
+are `owned` callbacks called on the program thread,
 serialized by the platform event loop, and must not move a loan across the
 callback. Listener errors are platform uncaught errors and are not errors of
 send or close. The constructor does not run code at module load. On a platform
@@ -94,8 +96,9 @@ loans are kept. No import-time work is added.
 
 **Omissions.** `addEventListener`, `removeEventListener`, `onopen`, `onmessage`,
 `onerror` and `onclose` writable fields are replaced by the four typed
-subscription methods. `binaryType` is not exposed because messages already
-carry owned bytes or text. Protocol selection events, permessage-deflate
+subscription methods. Separate `sendText`, `sendBytes`, text and bytes aliases
+are replaced by the two `send` overloads and the one `data` field. `binaryType`
+is not exposed because messages already carry owned bytes or text. Protocol selection events, permessage-deflate
 extension control and custom HTTP headers are omitted. The platform negotiates
 extensions and headers. No WebSocket server is provided. Servers belong to the
 HTTP and network modules or the test harness. Browser cookie and origin policy
@@ -104,6 +107,7 @@ is not added.
 **Tests.** `contract/cases/websocket/connect-open.ts`,
 `ready-state-constants.ts`, `send-text-receive.ts`, `send-bytes-receive.ts`,
 `close-event.ts`, `error-on-refused.ts`, `subscription-close.ts`,
-`invalid-url.ts`, `send-before-open.ts`, `close-code-validation.ts`.
+`invalid-url.ts`, `send-before-open.ts`, `close-code-validation.ts`,
+`message-data-union.ts`.
 Protocol tests use a local loopback server owned by the test harness, not by
 the library.
