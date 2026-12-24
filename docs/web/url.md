@@ -36,7 +36,7 @@ export class URL {
     toJSON(): string;
 }
 
-export class URLSearchParamsEntry {
+export class URLSearchParamsEntry implements ImplicitlyCopyable {
     constructor(name: string, value: string);
     readonly name: string;
     readonly value: string;
@@ -46,6 +46,7 @@ export class URLSearchParams {
     constructor();
     constructor(init: string);
     constructor(init: Slice<URLSearchParamsEntry>);
+    constructor(handle: NativeURLSearchParams);
     append(this: mut<URLSearchParams>, name: string, value: string): void;
     delete(this: mut<URLSearchParams>, name: string): void;
     get(name: string): string | null;
@@ -82,13 +83,16 @@ string-returning method, not a JSON encoder.
 duty. The view returned by `searchParams()` names the URL's live parameter
 object through the mutable provenance `this` and must not outlive the URL or be
 treated as an independent copy. `URLSearchParamsEntry` values and all result
-arrays and texts are owned copies. No bytes are retained. Constructor
-validation and setters fail with `Error` prefix `ERR_INVALID_URL`. Array
+arrays and texts are owned copies. No bytes are retained. The constructor and href setter report `ERR_INVALID_URL` on invalid input.
+Other setters keep the platform behavior, including ignored changes. Array
 accessors do not fail.
+
+The handle constructor receives the private `internal/url` type from the URL
+wrapper, so callers cannot manufacture a live view.
 
 **JavaScript implementation.** `url.mjs` calls global `URL` and `URLSearchParams`, maps
 properties to getters and setters, and copies entries into owned values.
-`url.rules.json` marks constructors and setters failing for invalid input,
+`url.rules.json` marks URL construction and the href setter as fallible,
 queries non-failing, thread program, and no input retention. Mutable URL and
 parameter methods are declared with `this: mut<...>` in `url.ts` and call the
 native setter only through that mutable receiver.
