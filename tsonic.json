@@ -4,6 +4,9 @@
         "js"
     ],
     "internal": [
+        "crypto/model",
+        "crypto/operations",
+        "crypto/validation",
         "date/calendar",
         "date/iso",
         "date/local",
@@ -15,6 +18,7 @@
         "fetch/request",
         "fetch/response",
         "internal/abort",
+        "internal/crypto",
         "internal/events",
         "internal/fetch",
         "internal/reporterror",

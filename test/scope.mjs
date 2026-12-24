@@ -21,17 +21,17 @@ function exportsOf(path, parents = []) {
     }
     for (const { index } of text.matchAll(/^export\s/gm)) {
         const source = text.slice(index + 7);
-        const reexport = source.match(/^\{([^}]+)\}\s+from "([.][^"]+)";/);
+        const reexport = source.match(/^(?:type )?\{([^}]+)\}\s+from "([.][^"]+)";/);
         if (reexport) {
             const origin = exportsOf(posix.join(posix.dirname(path), reexport[2]), [...parents, path]);
             for (const name of reexport[1].split(",").map(item => item.trim()).filter(Boolean)) {
                 const [before, after = before] = name.split(/\s+as\s+/);
                 assert(origin.has(before), path + " forwards an unknown name " + before);
-                add(after, origin.get(before).map(line => line.replace(/^(function |class |interface )?\w+/, (_, kind) => (kind ?? "") + after)));
+                add(after, origin.get(before).map(line => line.replace(/^(function |class |interface |type )?\w+/, (_, kind) => (kind ?? "") + after)));
             }
             continue;
         }
-        const alias = source.match(/^type (\w+) = [^;]+;/);
+        const alias = source.match(/^type (\w+) =\s+[^;]+;/);
         if (alias) {
             add(alias[1], [plain(alias[0].slice(0, -1))]);
             continue;
@@ -63,7 +63,7 @@ for (const section of page.split(/^## /m)) {
         const text = plain(line).replace(/;$/, "");
         if (owner && text === "}") owner = undefined;
         else if (owner) members.push(owner + ": " + text);
-        else if (text.startsWith("export function ")) members.push(text.slice(7));
+        else if (text.startsWith("export function ") || text.startsWith("export type ")) members.push(text.slice(7));
         else {
             const [, name] = text.match(/^export class (\w+)(?: implements [\w, ]+)? \{$/) ?? assert.fail("Unexpected signature " + text);
             members.push(text.slice(7, -2));

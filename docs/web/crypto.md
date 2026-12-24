@@ -40,10 +40,11 @@ export class CryptoKey {
     readonly extractable: boolean;
     readonly algorithm: CryptoKeyAlgorithm;
     usages(): string[];
+    supply(target: mut<KeyInput>): void;
 }
 
 export class CryptoKeyPair {
-    constructor(publicKey: CryptoKey, privateKey: CryptoKey);
+    constructor(publicKey: owned<CryptoKey>, privateKey: owned<CryptoKey>);
     readonly publicKey: CryptoKey;
     readonly privateKey: CryptoKey;
 }
@@ -213,6 +214,7 @@ export class X25519KeyDeriveParams {
 }
 
 export type ImportKeyAlgorithm =
+    | string
     | AesKeyImportParams
     | HmacImportParams
     | RsaHashedImportParams
@@ -345,8 +347,10 @@ AES key generation and import require the matching AES parameter class and
 name. `generateKey` returns one `CryptoKey` for `AES-CBC`, `AES-CTR`,
 `AES-GCM`, `AES-KW` and `HMAC`, and a `CryptoKeyPair` for `RSA-OAEP`,
 `RSA-PSS`, `ECDSA`, `ECDH`, `Ed25519` and `X25519`. `importKey` accepts `raw`
-bytes for AES and HMAC and `pkcs8` or `spki` bytes for asymmetric keys, with a
-matching algorithm parameter object. It also accepts an owned `Jwk` record
+bytes for AES and HMAC, and for non-extractable derivation keys named
+`HKDF` or `PBKDF2` by a string. Use typed parameter objects for the other
+algorithms. Asymmetric imports accept `pkcs8` or `spki`. EC, Ed25519 and
+X25519 also accept raw public keys. It also accepts an owned `Jwk` record
 with format `jwk` for RSA, EC, oct, Ed25519 and X25519 keys. A format and
 algorithm mismatch fails the task.
 `exportKey` accepts only `raw`, `pkcs8` and `spki` and requires an extractable
@@ -354,8 +358,7 @@ key. Format `jwk` fails with `ERR_INVALID_ARG_VALUE`. Otherwise a
 non-extractable key fails with `Error` prefix `ERR_INVALID_ACCESS`. `exportJwk`
 returns an owned `Jwk` snapshot for an extractable key and otherwise fails
 with `ERR_INVALID_ACCESS`. It is the natural object-export name because a
-Tsonic overload cannot differ only by the runtime format text. `encrypt` and `decrypt` use the four AES
-modes, including `AesKwParams` for AES-KW, or `RsaOaepParams` for RSA-OAEP.
+Tsonic overload cannot differ only by the runtime format text. `encrypt` and `decrypt` use AES-CBC, AES-CTR, AES-GCM or RSA-OAEP. AES-KW belongs to key wrapping.
 `sign` and `verify` use HMAC, RSA-PSS, ECDSA or Ed25519. `Ed25519` and
 `X25519` are platform Web Crypto operations. `X25519Params` names X25519 for
 key generation and import. `X25519KeyDeriveParams` carries the X25519 name and
@@ -377,13 +380,15 @@ byte and JWK inputs (`data`, `signature`, `keyData`, `wrappedKey`) are owned
 `uint8[]` or owned `Jwk`. Async algorithm objects and usage arrays are owned so
 no input loan crosses the await. Results are owned `uint8[]`, `boolean`, owned
 keys or owned `Jwk` snapshots.
+KeyInput is a private operation input, like NativeCryptoKey. Only the
+wrapper can give a key to such an input. The public API has no raw getter.
 `CryptoKey` is an immutable handle with no close duty. The platform owns key
 material and concurrent reads are allowed. No key material is logged or
 included in error text. `CryptoKeyAlgorithm`, `CryptoKeyPair` and `Jwk` are
 owned plain-data value snapshots. `CryptoKey.usages()`, `Jwk.key_ops`,
 `Jwk.x5c` and result arrays are owned copies. Mutating an array inside a
-returned snapshot changes only that snapshot. An input `Jwk` and its arrays are
-copied for the task lifetime and not retained after the task settles.
+returned snapshot changes only that snapshot. An import task takes ownership of its Jwk. The platform reads its fields
+and arrays during import. No wrapper retains them after completion.
 
 **JavaScript implementation.** `crypto.mjs` calls the platform global `crypto`,
 its `getRandomValues`, `randomUUID` and `subtle` methods. It maps the plain
@@ -414,13 +419,10 @@ primitives are omitted. SHA-1 digest is included only for standard
 compatibility and is not recommended for new signatures. No custom
 cryptography or offensive use is designed.
 
-**Tests.** `contract/cases/crypto/random-values-length.ts`,
-`random-uuid-shape.ts`, `digest-sha256.ts`, `aes-gcm-round-trip.ts`,
-`aes-gcm-bad-tag.ts`, `aes-cbc-round-trip.ts`, `hmac-sign-verify.ts`,
-`rsa-oaep-encrypt.ts`, `rsa-pss-sign-verify.ts`, `ecdsa-sign-verify.ts`,
-`pbkdf2-derive-bits.ts`, `hkdf-derive-key.ts`,
-`import-raw-export-raw.ts`, `non-extractable-export.ts`,
-`wrap-unwrap-key.ts`, `wrong-key-usage.ts`, `unsupported-algorithm.ts`,
-`invalid-algorithm-name.ts`, `invalid-key-format.ts`, `invalid-usage.ts`,
-`jwk-import-export.ts`, `jwk-invalid-field.ts`, `x25519-key-agreement.ts`,
-`x25519-invalid-length.ts`, `ed25519-sign-verify.ts`.
+**Installed cases in contract/cases/crypto**
+
+- bytes checks the random range, UUID form and a platform digest.
+- encrypt, format and auth exercise the cipher modes, MAC verification and invalid inputs.
+- keys and wrap cover raw and JWK conversions, wrapping and export restrictions.
+- derive and agreement exercise derivation and ephemeral key agreement.
+- public checks standard host signature and public key operations.
