@@ -67,8 +67,28 @@ The declarations below and the [stream and fetch declarations](scope/web.md) mak
 ## console.ts
 
     export class console {
-        static log(text: string): void;
-        static error(text: string): void;
+        static log(...parts: Slice<string>): void;
+        static error(...parts: Slice<string>): void;
+        static warn(...parts: Slice<string>): void;
+        static info(...parts: Slice<string>): void;
+        static debug(...parts: Slice<string>): void;
+        static trace(...parts: Slice<string>): void;
+        static assert(condition: boolean): void;
+        static assert(condition: boolean, text: string): void;
+        static count(): void;
+        static count(label: string): void;
+        static countReset(): void;
+        static countReset(label: string): void;
+        static time(): void;
+        static time(label: string): void;
+        static timeLog(): void;
+        static timeLog(label: string): void;
+        static timeEnd(): void;
+        static timeEnd(label: string): void;
+        static group(...parts: Slice<string>): void;
+        static groupCollapsed(...parts: Slice<string>): void;
+        static groupEnd(): void;
+        static dir(text: string): void;
     }
 
 `log` writes the text and a line feed to the output, `error` to the output for errors.

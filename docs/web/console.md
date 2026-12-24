@@ -50,7 +50,7 @@ without start print the platform warning on the error output. `group` and
 writes a text value in compact text form. Output is line-buffered by the
 platform.
 
-**Ownership and errors.** Methods take only owned `string` or `boolean` values.
+**Ownership and errors.** Methods read strings, slices of strings and boolean values.
 They retain no text, call no program callback and fail only if the platform
 output write fails, reported as a platform error. Console label state belongs
 to the platform console and ends with the process.
@@ -66,6 +66,6 @@ and is omitted. `console.clear` has no terminal-independent platform operation.
 diagnostic probes, not portable output. Format-string substitution (`%s`,
 `%d`) is omitted. Callers build text before writing.
 
-**Tests.** `contract/cases/console/log-newline.ts`, `warn-stderr.ts`,
-`assert-true-false.ts`, `count-reset.ts`, `time-end.ts`, `group-end.ts`,
-`default-labels.ts`, `debug-info.ts`, `variadic-parts.ts`.
+**Tests.** `contract/cases/console/lines.ts` covers text and newlines.
+`operations.ts` checks variadic output, groups, counters, assertions and both
+channels. `timing.ts` checks default and named timers and the trace prefix.

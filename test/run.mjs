@@ -53,6 +53,15 @@ async function check(name, folder, endpoint) {
             return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
         }
     } else if (!ok) return output + errors + "exit " + code;
+    if (name === "console/operations.ts") {
+        const stderr = readFileSync(join(cases, "console/operations.err"), "utf8");
+        if (errors !== stderr) return "stderr " + difference(stderr, errors);
+    }
+    if (name === "console/timing.ts") {
+        if (!errors.startsWith("Trace: end here\n    at ")) return "missing trace " + errors;
+        const labels = output.replace(/^(default|watch): [0-9.]+(?:ms|s)$/gm, "$1");
+        return labels === wanted ? null : difference(wanted, labels);
+    }
     return output === wanted ? null : difference(wanted, output);
 }
 
