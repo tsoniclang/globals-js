@@ -1,7 +1,8 @@
 # The installed globals library
 
 A program imports `js:globals` from the installed package. The export list
-comes from `src/globals.ts`. The compiler has no cases for these names.
+comes from `src/globals.ts`. Internationalization has a separate public module
+`js:intl` with its own standard class names. The compiler has no cases for these names.
 The [current scope](scope.md) and the [module designs](web/overview.md)
 describe the existing and proposed declarations respectively. An unchanged
 signature repeated in a proposal identifies the existing member. Each

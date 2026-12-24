@@ -58,7 +58,8 @@ A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC an
 
 ## 7. Files and handles
 
-`src/globals.ts` re-exports each public name once. Each group listed in
+`src/globals.ts` re-exports each global name once. `src/intl.ts` owns the
+separate public `js:intl` module. Each group listed in
 [the tree](web/overview.md) owns its public Tsonic classes and functions,
 the minimum native calls and their rules. New private helper modules belong
 in `internal` in `tsonic.json`. No private constructor accepts a platform

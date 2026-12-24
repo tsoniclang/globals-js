@@ -5,3 +5,5 @@ export { encodeURIComponent, decodeURIComponent } from "./uri";
 export { Date } from "./date";
 export { structuredClone } from "./clone";
 export { encodeURI, decodeURI, escape, unescape, btoa, atob, isFinite, isNaN, parseInt, parseFloat } from "./core";
+export { Timer, setTimeout, setInterval, setImmediate, clearTimeout, clearInterval, clearImmediate, queueMicrotask } from "./timers";
+export { TextEncoder, TextDecoder, TextEncodeIntoResult, TextDecoderOptions, TextDecodeOptions } from "./text";

@@ -7,6 +7,14 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
 ## math.ts
 
     export class Math {
+        static readonly E: float64 = 2.718281828459045;
+        static readonly LN10: float64 = 2.302585092994046;
+        static readonly LN2: float64 = 0.6931471805599453;
+        static readonly LOG10E: float64 = 0.4342944819032518;
+        static readonly LOG2E: float64 = 1.4426950408889634;
+        static readonly PI: float64 = 3.141592653589793;
+        static readonly SQRT1_2: float64 = 0.7071067811865476;
+        static readonly SQRT2: float64 = 1.4142135623730951;
         static abs(x: float64): float64;
         static ceil(x: float64): float64;
         static floor(x: float64): float64;
@@ -45,6 +53,11 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
     }
 
     export class Number {
+        static readonly EPSILON: float64 = 2.220446049250313e-16;
+        static readonly MAX_VALUE: float64 = 1.7976931348623157e308;
+        static readonly MIN_VALUE: float64 = 5e-324;
+        static readonly MAX_SAFE_INTEGER: float64 = 9007199254740991;
+        static readonly MIN_SAFE_INTEGER: float64 = -9007199254740991;
         static isFinite(value: float64): boolean;
         static isInteger(value: float64): boolean;
         static isNaN(value: float64): boolean;
@@ -88,11 +101,29 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
 ## date.ts
 
     export class Date {
+        constructor();
         constructor(milliseconds: int64);
+        constructor(year: int32, month: int32);
+        constructor(year: int32, month: int32, day: int32);
+        constructor(year: int32, month: int32, day: int32, hours: int32);
+        constructor(year: int32, month: int32, day: int32, hours: int32, minutes: int32);
+        constructor(year: int32, month: int32, day: int32, hours: int32, minutes: int32, seconds: int32);
+        constructor(year: int32, month: int32, day: int32, hours: int32, minutes: int32, seconds: int32, milliseconds: int32);
+
         static now(): int64;
         static parse(text: string): int64 | null;
         static UTC(year: int32, month: int32, day: int32, hours: int32, minutes: int32, seconds: int32, milliseconds: int32): int64 | null;
+
         getTime(): int64;
+        getFullYear(): int32;
+        getMonth(): int32;
+        getDate(): int32;
+        getDay(): int32;
+        getHours(): int32;
+        getMinutes(): int32;
+        getSeconds(): int32;
+        getMilliseconds(): int32;
+        getTimezoneOffset(): int32;
         getUTCFullYear(): int32;
         getUTCMonth(): int32;
         getUTCDate(): int32;
@@ -101,11 +132,86 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
         getUTCMinutes(): int32;
         getUTCSeconds(): int32;
         getUTCMilliseconds(): int32;
+
         toISOString(): string;
+        toUTCString(): string;
+        toString(): string;
+        toDateString(): string;
+        toTimeString(): string;
+        toLocaleString(): string;
+        toLocaleString(locales: string): string;
+
+        toLocaleDateString(): string;
+        toLocaleDateString(locales: string): string;
+
+        toLocaleTimeString(): string;
+        toLocaleTimeString(locales: string): string;
+
     }
 
 As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday. `UTC` gives `null` for a date or time that does not exist; nothing is carried over. The constructor throws an `Error` for a number outside of the limits.
 
+
+## timers.ts
+
+    export class Timer implements ImplicitlyCopyable {
+        constructor(handle: NativeTimer);
+        cancel(): void;
+        refresh(): void;
+        hasRef(): boolean;
+        ref(): void;
+        unref(): void;
+        cancelled(): boolean;
+    }
+
+    export function setTimeout(callback: owned<() => void>, milliseconds: uint32): Timer;
+    export function clearTimeout(timer: Timer | null): void;
+
+    export function setInterval(callback: owned<() => void>, milliseconds: uint32): Timer;
+    export function clearInterval(timer: Timer | null): void;
+
+    export function setImmediate(callback: owned<() => void>): Timer;
+    export function clearImmediate(timer: Timer | null): void;
+
+    export function queueMicrotask(callback: owned<() => void>): void;
+
+## text.ts
+
+    export class TextEncoder {
+        constructor();
+        readonly encoding: string;
+        encode(text: string): uint8[];
+        encodeInto(text: string, destination: mut<Slice<uint8>>): TextEncodeIntoResult;
+    }
+
+    export class TextEncodeIntoResult {
+        constructor(read: uint32, written: uint32);
+        readonly read: uint32;
+        readonly written: uint32;
+    }
+
+    export class TextDecoderOptions {
+        constructor();
+        fatal: boolean | null;
+        ignoreBOM: boolean | null;
+    }
+
+    export class TextDecodeOptions {
+        constructor();
+        stream: boolean | null;
+    }
+
+    export class TextDecoder {
+        constructor();
+        constructor(label: string);
+        constructor(label: string, options: TextDecoderOptions);
+        readonly encoding: string;
+        readonly fatal: boolean;
+        readonly ignoreBOM: boolean;
+        decode(this: mut<TextDecoder>): string;
+        decode(this: mut<TextDecoder>, input: Slice<uint8>): string;
+        decode(this: mut<TextDecoder>, input: Slice<uint8>, options: TextDecodeOptions): string;
+    }
 
 ## Regular expressions
 

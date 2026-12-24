@@ -58,8 +58,8 @@ for (const section of page.split(/^## /m)) {
         else if (owner) members.push(owner + ": " + text);
         else if (text.startsWith("export function ")) members.push(text.slice(7));
         else {
-            const [, name] = text.match(/^export class (\w+) \{$/) ?? assert.fail("Unexpected signature " + text);
-            members.push("class " + name);
+            const [, name] = text.match(/^export class (\w+)(?: implements [\w, ]+)? \{$/) ?? assert.fail("Unexpected signature " + text);
+            members.push(text.slice(7, -2));
             owner = name;
         }
     }
