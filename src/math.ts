@@ -1,3 +1,5 @@
+import { isFinite as finiteValue, isNaN as nanValue } from "./core";
+
 // Owns the Math class and its native declarations.
 declare function nativeAbs(x: float64): float64;
 declare function nativeCeil(x: float64): float64;
@@ -25,6 +27,15 @@ declare function nativeAtan2(y: float64, x: float64): float64;
 declare function nativeSinh(x: float64): float64;
 declare function nativeCosh(x: float64): float64;
 declare function nativeTanh(x: float64): float64;
+declare function nativeAcosh(x: float64): float64;
+declare function nativeAsinh(x: float64): float64;
+declare function nativeAtanh(x: float64): float64;
+declare function nativeClz32(x: int32): int32;
+declare function nativeExpm1(x: float64): float64;
+declare function nativeFround(x: float64): float64;
+declare function nativeImul(x: int32, y: int32): int32;
+declare function nativeLog1p(x: float64): float64;
+declare function nativeRandom(): float64;
 
 export class Math {
     private constructor() {}
@@ -55,4 +66,34 @@ export class Math {
     static sinh(x: float64): float64 { return nativeSinh(x); }
     static cosh(x: float64): float64 { return nativeCosh(x); }
     static tanh(x: float64): float64 { return nativeTanh(x); }
+    static acosh(x: float64): float64 { return nativeAcosh(x); }
+    static asinh(x: float64): float64 { return nativeAsinh(x); }
+    static atanh(x: float64): float64 { return nativeAtanh(x); }
+    static clz32(x: int32): int32 { return nativeClz32(x); }
+    static expm1(x: float64): float64 { return nativeExpm1(x); }
+    static fround(x: float64): float64 { return nativeFround(x); }
+    static imul(x: int32, y: int32): int32 { return nativeImul(x, y); }
+    static log1p(x: float64): float64 { return nativeLog1p(x); }
+    static random(): float64 { return nativeRandom(); }
+}
+
+export class Number {
+    private constructor() {}
+
+    static isFinite(value: float64): boolean {
+        return finiteValue(value);
+    }
+
+    static isInteger(value: float64): boolean {
+        return finiteValue(value) && value % 1.0 === 0.0;
+    }
+
+    static isNaN(value: float64): boolean {
+        return nanValue(value);
+    }
+
+    static isSafeInteger(value: float64): boolean {
+        return Number.isInteger(value)
+            && value >= -9007199254740991.0 && value <= 9007199254740991.0;
+    }
 }
