@@ -33,6 +33,22 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
         static sinh(x: float64): float64;
         static cosh(x: float64): float64;
         static tanh(x: float64): float64;
+        static acosh(x: float64): float64;
+        static asinh(x: float64): float64;
+        static atanh(x: float64): float64;
+        static clz32(x: int32): int32;
+        static expm1(x: float64): float64;
+        static fround(x: float64): float64;
+        static imul(x: int32, y: int32): int32;
+        static log1p(x: float64): float64;
+        static random(): float64;
+    }
+
+    export class Number {
+        static isFinite(value: float64): boolean;
+        static isInteger(value: float64): boolean;
+        static isNaN(value: float64): boolean;
+        static isSafeInteger(value: float64): boolean;
     }
 
 ## console.ts
@@ -50,6 +66,24 @@ Every exported declaration of `js:globals`. `globals.ts` passes on all of them.
     export function decodeURIComponent(text: string): string;
 
 `encodeURIComponent` keeps `A-Z a-z 0-9 - _ . ! ~ * ' ( )`. `decodeURIComponent` throws an `Error` if `%` is not followed by two hexadecimal digits, or if the bytes are no UTF-8.
+
+## clone.ts
+
+    export function structuredClone<T extends Copyable>(value: T): T;
+
+## core.ts
+
+    export function encodeURI(text: string): string;
+    export function decodeURI(text: string): string;
+    export function escape(text: string): string;
+    export function unescape(text: string): string;
+    export function atob(data: string): string;
+    export function btoa(data: string): string;
+    export function parseFloat(text: string): float64 | null;
+    export function parseInt(text: string): int64 | null;
+    export function parseInt(text: string, radix: int32): int64 | null;
+    export function isNaN(value: float64): boolean;
+    export function isFinite(value: float64): boolean;
 
 ## date.ts
 

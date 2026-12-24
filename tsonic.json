@@ -1,1 +1,5 @@
-{ "name": "js:", "targets": ["js"] }
+{
+    "name": "js:",
+    "targets": ["js"],
+    "internal": ["date/calendar", "date/iso"]
+}
