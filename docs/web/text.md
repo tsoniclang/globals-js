@@ -5,13 +5,13 @@
 ```ts
 export class TextEncoder {
     constructor();
-    encoding(): string;
+    readonly encoding: string;
     encode(text: string): uint8[];
     encodeInto(text: string, destination: mut<uint8[]>): TextEncodeIntoResult;
 }
 
 export class TextEncodeIntoResult {
-    private constructor();
+    constructor(read: uint32, written: uint32);
     readonly read: uint32;
     readonly written: uint32;
 }
@@ -28,11 +28,12 @@ export class TextDecodeOptions {
 }
 
 export class TextDecoder {
+    constructor();
     constructor(label: string);
     constructor(label: string, options: TextDecoderOptions);
-    encoding(): string;
-    fatal(): boolean;
-    ignoreBOM(): boolean;
+    readonly encoding: string;
+    readonly fatal: boolean;
+    readonly ignoreBOM: boolean;
     decode(): string;
     decode(input: Slice<uint8>): string;
     decode(input: Slice<uint8>, options: TextDecodeOptions): string;
@@ -43,7 +44,7 @@ export class TextDecoder {
 byte array. `encodeInto` writes as many complete UTF-8 bytes as fit in
 `destination` without resizing it and returns the UTF-16 code units read and
 bytes written; it never splits a code point across the end. `TextDecoder`
-supports platform labels; `encoding()` returns the canonical name. `decode()`
+supports platform labels; `encoding` returns the canonical name. `decode()`
 with no input finishes a streaming decoder and returns any remaining text.
 With `stream: true`, trailing incomplete bytes are kept for the next call; with
 `stream` false or absent, incomplete trailing bytes fail or become replacement

@@ -27,10 +27,10 @@ export class Math {
     static acosh(x: float64): float64;
     static asinh(x: float64): float64;
     static atanh(x: float64): float64;
-    static clz32(x: float64): int32;
+    static clz32(x: int32): int32;
     static expm1(x: float64): float64;
     static fround(x: float64): float64;
-    static imul(x: float64, y: float64): int32;
+    static imul(x: int32, y: int32): int32;
     static log1p(x: float64): float64;
     static random(): float64;
 }

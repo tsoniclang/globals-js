@@ -13,16 +13,13 @@ export class Timer {
     cancelled(): boolean;
 }
 
-export function setTimeout(callback: owned<() => void>, milliseconds: int64): Timer;
-export function setTimeout<T>(callback: owned<(value: T) => void>, milliseconds: int64, value: owned<T>): Timer;
+export function setTimeout(callback: owned<() => void>, milliseconds: uint32): Timer;
 export function clearTimeout(timer: Timer | null): void;
 
-export function setInterval(callback: owned<() => void>, milliseconds: int64): Timer;
-export function setInterval<T>(callback: owned<(value: T) => void>, milliseconds: int64, value: owned<T>): Timer;
+export function setInterval(callback: owned<() => void>, milliseconds: uint32): Timer;
 export function clearInterval(timer: Timer | null): void;
 
 export function setImmediate(callback: owned<() => void>): Timer;
-export function setImmediate<T>(callback: owned<(value: T) => void>, value: owned<T>): Timer;
 export function clearImmediate(timer: Timer | null): void;
 
 export function queueMicrotask(callback: owned<() => void>): void;
@@ -31,9 +28,7 @@ export function queueMicrotask(callback: owned<() => void>): void;
 **Behavior.** Timers follow the platform event loop. `setTimeout` runs once,
 `setInterval` repeats until cancelled, and `setImmediate` runs before the next
 timer phase; `queueMicrotask` runs before the next macrotask and cannot be
-cancelled. Negative delays are treated as 0; delays greater than 2147483647
-are clamped to 2147483647; these are library rules so every platform gives the
-same delay. `Timer.refresh()` restarts an active timeout or interval without
+cancelled. A delay greater than 2147483647 fails with ERR_OUT_OF_RANGE. Zero uses the native minimum delay. `Timer.refresh()` restarts an active timeout or interval without
 changing its callback; it has no effect after cancellation or after a one-shot
 timer fires. `unref()` allows the process to exit while the timer is pending;
 `ref()` restores the default. `cancel()` and the matching `clear*` are
@@ -42,10 +37,7 @@ cleared timer is harmless.
 
 **Ownership and errors.** `Timer` is a handle; `cancel()` is its explicit end.
 The event loop keeps a pending timer until it fires or is cancelled. The
-callback is an `owned` function and the optional value is an `owned<T>` owned
-by the timer; both are released when the timer is cancelled or a one-shot
-completes. A callback receives a read access to the value for that call only
-and must not retain or move it. No loan may cross a timer callback. Errors in a
+callback is owned until completion or cancellation. Supply arguments through its captures. No loan may cross a timer callback. Errors in a
 callback are uncaught platform errors and do not reach the scheduler. Valid
 calls never fail; invalid callback handles are rejected by the compiler.
 

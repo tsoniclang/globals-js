@@ -9,12 +9,12 @@ remaining text-only console helpers.
 ```ts
 export class console {
     private constructor();
-    static log(): void;
-    static error(): void;
-    static warn(text: string): void;
-    static info(text: string): void;
-    static debug(text: string): void;
-    static trace(text: string): void;
+    static log(...parts: Slice<string>): void;
+    static error(...parts: Slice<string>): void;
+    static warn(...parts: Slice<string>): void;
+    static info(...parts: Slice<string>): void;
+    static debug(...parts: Slice<string>): void;
+    static trace(...parts: Slice<string>): void;
     static assert(condition: boolean): void;
     static assert(condition: boolean, text: string): void;
     static count(): void;
@@ -27,8 +27,8 @@ export class console {
     static timeLog(label: string): void;
     static timeEnd(): void;
     static timeEnd(label: string): void;
-    static group(label: string): void;
-    static groupCollapsed(label: string): void;
+    static group(...parts: Slice<string>): void;
+    static groupCollapsed(...parts: Slice<string>): void;
     static groupEnd(): void;
     static dir(text: string): void;
 }
