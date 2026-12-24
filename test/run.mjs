@@ -1,6 +1,7 @@
 // Builds each case of contract/ as a package that has this library installed, runs it, and compares the output.
 //   node test/run.mjs [PART…]
 // TSONIC_JS is the start file of another tsonic-js. Without it the installed command is used.
+import { urlCases } from "./url-cases.mjs";
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, copyFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -10,6 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), ".."), cases = join(r
 const { name: library } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const command = process.env.TSONIC_JS === undefined ? ["tsonic-js"] : [process.execPath, resolve(process.env.TSONIC_JS)];
 const names = readdirSync(cases, { recursive: true }).filter(name => name.endsWith(".ts") && (parts.length === 0 || parts.some(part => name.includes(part)))).sort();
+
+const urls = "url/platform.ts";
+if (parts.length === 0 || parts.some(part => urls.includes(part))) names.push(urls);
 
 function run([program, ...inputs], cwd) {
     return new Promise(done => execFile(program, inputs, { cwd, timeout: 60000 }, (error, output, errors) => done({ ok: error === null, output, errors: errors + (error?.code ?? "") })));
@@ -25,12 +29,14 @@ async function check(name, folder) {
     mkdirSync(join(folder, "src"), { recursive: true });
     mkdirSync(join(folder, "node_modules/@tsonic"), { recursive: true });
     symlinkSync(root, join(folder, "node_modules", library), "dir");
-    copyFileSync(join(cases, name), join(folder, "src/main.ts"));
+    const generated = name === urls ? urlCases() : null;
+    if (generated) writeFileSync(join(folder, "src/main.ts"), generated.source);
+    else copyFileSync(join(cases, name), join(folder, "src/main.ts"));
     writeFileSync(join(folder, "package.json"), JSON.stringify({ private: true, type: "module", dependencies: { [library]: "*" } }));
     writeFileSync(join(folder, "tsonic.json"), JSON.stringify({ main: "src/main.ts", targets: ["js"] }));
     const built = await run([...command, "build"], folder);
     if (!built.ok) return built.output + built.errors;
-    const { ok, output, errors } = await run([process.execPath, "out/js/start.mjs"], folder), wanted = readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
+    const { ok, output, errors } = await run([process.execPath, "out/js/start.mjs"], folder), wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
     if (!ok) return output + errors;
     return output === wanted ? null : difference(wanted, output);
 }

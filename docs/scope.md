@@ -213,6 +213,67 @@ As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday
         decode(this: mut<TextDecoder>, input: Slice<uint8>, options: TextDecodeOptions): string;
     }
 
+## url.ts
+
+    export class URL {
+        constructor(input: string);
+        constructor(input: string, base: string);
+        static canParse(input: string): boolean;
+        static canParse(input: string, base: string): boolean;
+        static parse(input: string): URL | null;
+        static parse(input: string, base: string): URL | null;
+        href(): string;
+        setHref(this: mut<URL>, value: string): void;
+        origin(): string;
+        protocol(): string;
+        setProtocol(this: mut<URL>, value: string): void;
+        username(): string;
+        setUsername(this: mut<URL>, value: string): void;
+        password(): string;
+        setPassword(this: mut<URL>, value: string): void;
+        host(): string;
+        setHost(this: mut<URL>, value: string): void;
+        hostname(): string;
+        setHostname(this: mut<URL>, value: string): void;
+        port(): string;
+        setPort(this: mut<URL>, value: string): void;
+        pathname(): string;
+        setPathname(this: mut<URL>, value: string): void;
+        search(): string;
+        setSearch(this: mut<URL>, value: string): void;
+        searchParams(this: mut<URL>): mut<URLSearchParams, this>;
+        hash(): string;
+        setHash(this: mut<URL>, value: string): void;
+        toString(): string;
+        toJSON(): string;
+    }
+
+    export class URLSearchParamsEntry implements ImplicitlyCopyable {
+        constructor(name: string, value: string);
+        readonly name: string;
+        readonly value: string;
+    }
+
+    export class URLSearchParams {
+        constructor();
+        constructor(init: string);
+        constructor(init: Slice<URLSearchParamsEntry>);
+        constructor(handle: NativeURLSearchParams);
+        append(this: mut<URLSearchParams>, name: string, value: string): void;
+        delete(this: mut<URLSearchParams>, name: string): void;
+        get(name: string): string | null;
+        getAll(name: string): string[];
+        has(name: string): boolean;
+        set(this: mut<URLSearchParams>, name: string, value: string): void;
+        sort(this: mut<URLSearchParams>): void;
+        size(): uint32;
+        entries(): URLSearchParamsEntry[];
+        keys(): string[];
+        values(): string[];
+        toString(): string;
+        forEach(callback: (entry: URLSearchParamsEntry) => void): void;
+    }
+
 ## Regular expressions
 
 None. They belong to the language ([design](design.md), section 4).
