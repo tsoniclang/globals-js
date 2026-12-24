@@ -8,3 +8,4 @@ export { encodeURI, decodeURI, escape, unescape, btoa, atob, isFinite, isNaN, pa
 export { Timer, setTimeout, setInterval, setImmediate, clearTimeout, clearInterval, clearImmediate, queueMicrotask } from "./timers";
 export { TextEncoder, TextDecoder, TextEncodeIntoResult, TextDecoderOptions, TextDecodeOptions } from "./text";
 export { URL, URLSearchParams, URLSearchParamsEntry } from "./url";
+export { performance, PerformanceEntry, PerformanceMarkOptions, PerformanceMeasureOptions, PerformanceObserver, PerformanceObserverInit, PerformanceObserverEntryList } from "./performance";

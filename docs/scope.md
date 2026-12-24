@@ -277,3 +277,62 @@ As in JavaScript, months are 0 to 11 and the days of the week 0 to 6 from Sunday
 ## Regular expressions
 
 None. They belong to the language ([design](design.md), section 4).
+
+## performance.ts
+
+    export class PerformanceEntry implements ImplicitlyCopyable {
+        constructor(name: string, entryType: string, startTime: float64, duration: float64);
+        readonly name: string;
+        readonly entryType: string;
+        readonly startTime: float64;
+        readonly duration: float64;
+    }
+    export class PerformanceMarkOptions {
+        constructor();
+        startTime: float64 | null;
+        detail: string | null;
+    }
+    export class PerformanceMeasureOptions {
+        constructor();
+        start: float64 | null;
+        end: float64 | null;
+        duration: float64 | null;
+        detail: string | null;
+    }
+    export class PerformanceObserverInit {
+        constructor();
+        entryTypes: string[] | null;
+        type: string | null;
+        buffered: boolean | null;
+    }
+    export class PerformanceObserverEntryList {
+        constructor(entries: owned<PerformanceEntry[]>);
+        getEntries(): PerformanceEntry[];
+        getEntriesByType(type: string): PerformanceEntry[];
+        getEntriesByName(name: string): PerformanceEntry[];
+        getEntriesByName(name: string, type: string): PerformanceEntry[];
+    }
+    export class PerformanceObserver {
+        constructor(callback: owned<(list: PerformanceObserverEntryList) => void>);
+        static supportedEntryTypes(): string[];
+        observe(this: mut<PerformanceObserver>, options: PerformanceObserverInit): void;
+        disconnect(this: mut<PerformanceObserver>): void;
+        takeRecords(this: mut<PerformanceObserver>): PerformanceEntry[];
+    }
+    export class performance {
+        static now(): float64;
+        static timeOrigin(): float64;
+        static mark(name: string): PerformanceEntry;
+        static mark(name: string, options: PerformanceMarkOptions): PerformanceEntry;
+        static measure(name: string): PerformanceEntry;
+        static measure(name: string, start: string, end: string): PerformanceEntry;
+        static measure(name: string, options: PerformanceMeasureOptions): PerformanceEntry;
+        static clearMarks(): void;
+        static clearMarks(name: string): void;
+        static clearMeasures(): void;
+        static clearMeasures(name: string): void;
+        static getEntries(): PerformanceEntry[];
+        static getEntriesByType(type: string): PerformanceEntry[];
+        static getEntriesByName(name: string): PerformanceEntry[];
+        static getEntriesByName(name: string, type: string): PerformanceEntry[];
+    }

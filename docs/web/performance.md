@@ -3,7 +3,7 @@
 ### Performance timeline
 
 ```ts
-export class PerformanceEntry {
+export class PerformanceEntry implements ImplicitlyCopyable {
     constructor(name: string, entryType: string, startTime: float64, duration: float64);
     readonly name: string;
     readonly entryType: string;
@@ -57,8 +57,10 @@ export class performance {
     static measure(name: string): PerformanceEntry;
     static measure(name: string, start: string, end: string): PerformanceEntry;
     static measure(name: string, options: PerformanceMeasureOptions): PerformanceEntry;
-    static clearMarks(name: string | null): void;
-    static clearMeasures(name: string | null): void;
+    static clearMarks(): void;
+    static clearMarks(name: string): void;
+    static clearMeasures(): void;
+    static clearMeasures(name: string): void;
     static getEntries(): PerformanceEntry[];
     static getEntriesByType(type: string): PerformanceEntry[];
     static getEntriesByName(name: string): PerformanceEntry[];
@@ -71,11 +73,12 @@ from `timeOrigin`. It is not wall-clock time. `mark` records a named timestamp.
 A null `startTime` uses `now()`. `measure` records a duration between named
 marks, between explicit `start` and `end` times, or from `duration`. Unmatched
 names, both `duration` and explicit endpoints, or negative durations fail with
-`Error` prefix `ERR_INVALID_ARG_VALUE`. `clearMarks(null)` and
-`clearMeasures(null)` clear all entries of that type. `PerformanceEntry` is an
+`Error` prefix `ERR_INVALID_ARG_VALUE`. `clearMarks()` and
+`clearMeasures()` clear all entries of that type. `PerformanceEntry` is an
 owned snapshot with readonly `name`, `entryType`, `startTime` and `duration`.
 `PerformanceObserver` delivers entries in recording order once per observation
-on the program thread. `disconnect()` stops delivery and releases the callback.
+on the program thread. `disconnect()` stops delivery. The observer keeps its callback
+so that a later `observe` can resume delivery.
 `takeRecords()` removes and returns pending entries. `observe`, `disconnect`
 and `takeRecords` change the observer through `this:
 mut<PerformanceObserver>`. `PerformanceObserver.supportedEntryTypes()` returns
