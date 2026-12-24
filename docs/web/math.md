@@ -2,7 +2,7 @@
 
 ### Math constants and complete functions
 
-The 26 functions of `Math` in `docs/scope.md` keep their exact signatures and
+The existing functions of `Math` in `docs/scope.md` keep their exact signatures and
 native functions, except that the fixed two-argument forms of `min`, `max` and
 `hypot` are replaced by the rest forms below (existing two-argument calls
 remain source-compatible). This file adds constants, remaining standard
