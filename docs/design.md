@@ -89,3 +89,11 @@ infer the layout of a wrapper or retain a loan. Only exact described calls
 use bare imports. For a missing form, declare a small typed native operation
 with its rules. Keep the library's decisions in Tsonic. Each group verifies
 the required compiler features against the build that implements them.
+
+## 9. Portable sources
+
+The calendar and ISO routines in `src/date/calendar.ts` and `src/date/iso.ts`
+and the copy operation in `src/clone.ts` are independent of a platform.
+Other implementations can verify their copies byte for byte. Keep the
+clock, time zone conversion and host services in their respective native
+operations. Do not split a host-backed class solely to share a declaration.
