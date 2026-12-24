@@ -25,3 +25,12 @@ export function nativeAtan2(y, x) { return Math.atan2(y, x); }
 export function nativeSinh(x) { return Math.sinh(x); }
 export function nativeCosh(x) { return Math.cosh(x); }
 export function nativeTanh(x) { return Math.tanh(x); }
+export function nativeAcosh(x) { return Math.acosh(x); }
+export function nativeAsinh(x) { return Math.asinh(x); }
+export function nativeAtanh(x) { return Math.atanh(x); }
+export function nativeClz32(x) { return Math.clz32(x); }
+export function nativeExpm1(x) { return Math.expm1(x); }
+export function nativeFround(x) { return Math.fround(x); }
+export function nativeImul(x, y) { return Math.imul(x, y); }
+export function nativeLog1p(x) { return Math.log1p(x); }
+export function nativeRandom() { return Math.random(); }
