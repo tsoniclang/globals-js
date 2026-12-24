@@ -39,7 +39,7 @@ function exportsOf(path, parents = []) {
         const end = source.indexOf("\n}", open);
         assert(end > open, path + " missing class end for " + name);
         const body = source.slice(open + 1, end);
-        for (const [, header] of body.matchAll(/^ {4}(?!\s|\}|private |\/\/|@)([^{;]+)[{;]/gm)) add(name, [name + ": " + plain(header)]);
+        for (const [, header] of body.matchAll(/^ {4}(?!\s|\}|\)|private |\/\/|@)([^{;]+)[{;]/gm)) add(name, [name + ": " + plain(header)]);
     }
     modules.set(path, found);
     return found;

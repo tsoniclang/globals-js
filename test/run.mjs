@@ -16,7 +16,7 @@ const urls = "url/platform.ts";
 if (parts.length === 0 || parts.some(part => urls.includes(part))) names.push(urls);
 
 function run([program, ...inputs], cwd) {
-    return new Promise(done => execFile(program, inputs, { cwd, timeout: 60000 }, (error, output, errors) => done({ ok: error === null, output, errors: errors + (error?.code ?? "") })));
+    return new Promise(done => execFile(program, inputs, { cwd, timeout: 60000 }, (error, output, errors) => done({ ok: error === null, output, code: error?.code, errors })));
 }
 
 // The first line that is different.
@@ -36,8 +36,12 @@ async function check(name, folder) {
     writeFileSync(join(folder, "tsonic.json"), JSON.stringify({ main: "src/main.ts", targets: ["js"] }));
     const built = await run([...command, "build"], folder);
     if (!built.ok) return built.output + built.errors;
-    const { ok, output, errors } = await run([process.execPath, "out/js/start.mjs"], folder), wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
-    if (!ok) return output + errors;
+    const { ok, code, output, errors } = await run([process.execPath, "out/js/start.mjs"], folder), wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
+    if (name === "events/listener-error.ts") {
+        if (code !== 1 || !errors.includes("Error: listener failure")) {
+            return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
+        }
+    } else if (!ok) return output + errors + "exit " + code;
     return output === wanted ? null : difference(wanted, output);
 }
 

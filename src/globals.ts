@@ -9,3 +9,5 @@ export { Timer, setTimeout, setInterval, setImmediate, clearTimeout, clearInterv
 export { TextEncoder, TextDecoder, TextEncodeIntoResult, TextDecoderOptions, TextDecodeOptions } from "./text";
 export { URL, URLSearchParams, URLSearchParamsEntry } from "./url";
 export { performance, PerformanceEntry, PerformanceMarkOptions, PerformanceMeasureOptions, PerformanceObserver, PerformanceObserverInit, PerformanceObserverEntryList } from "./performance";
+export { EventInit, Event, EventTarget, AddEventListenerOptions, EventSubscription } from "./events";
+export { AbortController, AbortSignal } from "./abort";

@@ -336,3 +336,71 @@ None. They belong to the language ([design](design.md), section 4).
         static getEntriesByName(name: string): PerformanceEntry[];
         static getEntriesByName(name: string, type: string): PerformanceEntry[];
     }
+
+## events.ts
+
+    export class EventInit {
+        constructor();
+        bubbles: boolean | null;
+        cancelable: boolean | null;
+        composed: boolean | null;
+    }
+
+    export class Event {
+        constructor(type: string);
+        constructor(type: string, init: EventInit);
+        readonly type: string;
+        readonly bubbles: boolean;
+        readonly cancelable: boolean;
+        readonly composed: boolean;
+        readonly timeStamp: float64;
+        readonly isTrusted: boolean;
+        target(): EventTarget | null;
+        currentTarget(): EventTarget | null;
+        defaultPrevented(): boolean;
+        preventDefault(this: mut<Event>): void;
+        stopPropagation(this: mut<Event>): void;
+        stopImmediatePropagation(this: mut<Event>): void;
+        composedPath(): EventTarget[];
+        deliver(this: mut<Event>, delivery: Delivery): boolean;
+    }
+
+    export class AddEventListenerOptions {
+        constructor();
+        once: boolean | null;
+        signal: AbortSignal | null;
+    }
+
+    export class EventTarget implements Copyable {
+        constructor();
+        addEventListener(this: mut<EventTarget>, type: string, listener: owned<(event: mut<Event>) => void>): EventSubscription;
+        addEventListener(this: mut<EventTarget>, type: string, listener: owned<(event: mut<Event>) => void>, options: AddEventListenerOptions): EventSubscription;
+        dispatchEvent(this: mut<EventTarget>, event: mut<Event>): boolean;
+    }
+
+    export class EventSubscription implements Copyable {
+        constructor(handle: SubscriptionHandle);
+        close(this: mut<EventSubscription>): void;
+        isClosed(): boolean;
+    }
+
+## abort.ts
+
+    export class AbortController implements ImplicitlyCopyable {
+        constructor();
+        readonly signal: AbortSignal;
+        abort(this: mut<AbortController>): void;
+        abort(this: mut<AbortController>, reason: string): void;
+    }
+
+    export class AbortSignal implements ImplicitlyCopyable {
+        constructor(handle: NativeAbortSignal);
+        static abort(): AbortSignal;
+        static abort(reason: string): AbortSignal;
+        static timeout(milliseconds: uint32): AbortSignal;
+        static any(signals: Slice<AbortSignal>): AbortSignal;
+        aborted(): boolean;
+        reason(): string | null;
+        throwIfAborted(): void;
+        onAbort(this: mut<AbortSignal>, listener: owned<() => void>): EventSubscription;
+    }

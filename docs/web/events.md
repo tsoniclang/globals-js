@@ -26,6 +26,7 @@ export class Event {
     stopPropagation(this: mut<Event>): void;
     stopImmediatePropagation(this: mut<Event>): void;
     composedPath(): EventTarget[];
+    deliver(this: mut<Event>, delivery: Delivery): boolean;
 }
 
 export class AddEventListenerOptions {
@@ -34,7 +35,7 @@ export class AddEventListenerOptions {
     signal: AbortSignal | null;
 }
 
-export class EventTarget {
+export class EventTarget implements Copyable {
     constructor();
     addEventListener(
         this: mut<EventTarget>,
@@ -50,7 +51,7 @@ export class EventTarget {
     dispatchEvent(this: mut<EventTarget>, event: mut<Event>): boolean;
 }
 
-export class EventSubscription {
+export class EventSubscription implements Copyable {
     constructor(handle: SubscriptionHandle);
     close(this: mut<EventSubscription>): void;
     isClosed(): boolean;
@@ -68,7 +69,7 @@ export class SubscriptionHandle {
 ```
 
 **Behavior.** `Event`, `EventTarget` and `EventSubscription` are implemented in
-pure Tsonic. `Event` construction validates a non-empty type. Omitted init or
+pure Tsonic. `Event` construction accepts any string, including the empty string. Omitted init or
 null `EventInit` members use false. `timeStamp` is the `performance.now()` value
 at construction. `isTrusted` is false for every event created through the public
 constructor. `EventTarget.addEventListener` has a no-options form and an
@@ -85,8 +86,9 @@ releases the owned listener and closes the signal link once.
 `dispatchEvent` runs the current listeners for the event
 type synchronously in registration order, with `target` set to the target and
 `currentTarget` updated for each call. `preventDefault` marks a cancelable event
-as default prevented. `stopPropagation` and `stopImmediatePropagation` skip
-remaining listeners for this dispatch. `composedPath()` returns a new owned
+as default prevented. A standalone target has no ancestors. `stopPropagation` leaves other listeners
+on this target in place. `stopImmediatePropagation` skips them. A second
+dispatch of an active event fails with `ERR_EVENT_RECURSION`. `composedPath()` returns a new owned
 array containing the current path. `dispatchEvent` returns false when
 `preventDefault()` was called on a cancelable event. `EventSubscription.close()`
 is idempotent, invokes its typed cleanup handle at most once, removes the
@@ -101,14 +103,17 @@ no option object loan is retained. For a `signal` option,
 `EventTarget.addEventListener` registers through `AbortSignal.onAbort` and
 stores that subscription inside the same cleanup guard, which closes it once.
 A listener receives `mut<Event>` only for that dispatch and must not retain the
-event or a loan to it. Because dispatch is ordinary Tsonic code, an `Error`
-thrown by a listener propagates out of `dispatchEvent` after the dispatch state
-is restored, and later listeners for that dispatch do not run. Constructing an
-event with an empty type fails with `Error` prefix `ERR_INVALID_ARG_VALUE`.
+event or a loan to it. Each listener error is reported as an uncaught exception
+after dispatch. Later listeners still run. The return value depends only on
+default prevention. The target stays set after delivery. The current target
+and path are cleared.
 
-**Implementation.** `events.ts` has no native bridge and no rules file. Its
-listener records, dispatch path, mutable event flags, options handling and
-subscription state are Tsonic data. Abort and WebSocket create the typed
+**Implementation.** The target passes a snapshot through the private
+`Delivery` type to `Event.deliver`. Only the events module constructs it.
+The event owns dispatch flags and exposes no mutable state. Each listener
+failure goes to `internal/reporterror`, which throws on Node's next tick.
+The event implementation has no other platform dependency apart from the clock.
+Abort and WebSocket create the typed
 `SubscriptionHandle` cleanup through their own bridges and return the shared
 `EventSubscription`. An `AddEventListenerOptions.signal` link uses
 `AbortSignal.onAbort` and its returned subscription is closed by the event
@@ -129,8 +134,6 @@ callbacks). `DOMException` is omitted because Tsonic throws only `Error`.
 message. `MessageEvent`, `MessageChannel` and `MessagePort` belong to
 `node:worker_threads`. Browser DOM event classes are absent.
 
-**Tests.** `contract/cases/events/dispatch-order.ts`,
-`prevent-default.ts`, `subscription-close.ts`, `event-init-defaults.ts`,
-`invalid-event-type.ts`, `listener-error-propagates.ts`,
-`event-no-init.ts`, `listener-once.ts`, `listener-signal.ts`,
-`listener-cleanup.ts`.
+**Tests.** The installed programs under `contract/cases/events` check
+dispatch and cancellation, once, signal cleanup, redispatch, immediate stop,
+empty event types, and exact output and exit status on listener error.

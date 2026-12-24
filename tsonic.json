@@ -1,5 +1,16 @@
 {
     "name": "js:",
-    "targets": ["js"],
-    "internal": ["date/calendar", "date/iso", "date/local", "internal/timers", "internal/url"]
+    "targets": [
+        "js"
+    ],
+    "internal": [
+        "date/calendar",
+        "date/iso",
+        "date/local",
+        "internal/abort",
+        "internal/events",
+        "internal/reporterror",
+        "internal/timers",
+        "internal/url"
+    ]
 }

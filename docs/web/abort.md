@@ -3,14 +3,14 @@
 ### Cancellation
 
 ```ts
-export class AbortController {
+export class AbortController implements ImplicitlyCopyable {
     constructor();
     readonly signal: AbortSignal;
     abort(this: mut<AbortController>): void;
     abort(this: mut<AbortController>, reason: string): void;
 }
 
-export class AbortSignal {
+export class AbortSignal implements ImplicitlyCopyable {
     constructor(handle: NativeAbortSignal);
     static abort(): AbortSignal;
     static abort(reason: string): AbortSignal;
@@ -56,8 +56,8 @@ and removes the listener.
 no explicit close. Copies name the same controller or signal. `abort` is the
 operation that changes state and never fails. Listeners are owned callbacks
 called on the program thread. They must not capture or move a loan across the
-callback boundary. A listener error is an uncaught platform error, not an error
-of `abort()`. `AbortSignal.timeout` returns a signal whose timer is not
+callback boundary. The subscription closes before the callback runs. Each listener error goes
+to the shared `internal/reporterror` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
 cancelled by closing a subscription. The timer ends when it fires.
 `AbortSignal.any` reads the input slice synchronously. The returned signal owns
 its platform composition handle, input signals keep their existing owners, and
@@ -72,9 +72,7 @@ for a listener. The token is passed through the internal
 `src/internal/events.ts` handle so the returned object is the shared pure
 Tsonic `EventSubscription`. Its rules state listener callbacks are owned, called
 later once, on the program thread, with native error handling. Signal queries
-do not fail. `throwIfAborted` may fail with the documented message. The native
-boundary returns Promise where a wait is needed, and the target converts to
-Task through `src/internal/wake.ts` where a waiter is required.
+do not fail. `throwIfAborted` may fail with the documented message.
 
 **Omissions.** `onabort` as a writable property is replaced by `onAbort`. A
 custom abort reason type is not exposed because Tsonic signals carry no
