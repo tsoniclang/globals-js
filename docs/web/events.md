@@ -12,72 +12,90 @@ export class EventInit {
 
 export class Event {
     constructor(type: string, init: EventInit | null);
-    type(): string;
+    readonly type: string;
+    readonly bubbles: boolean;
+    readonly cancelable: boolean;
+    readonly composed: boolean;
+    readonly timeStamp: float64;
+    readonly isTrusted: boolean;
     target(): EventTarget | null;
     currentTarget(): EventTarget | null;
-    bubbles(): boolean;
-    cancelable(): boolean;
-    composed(): boolean;
     defaultPrevented(): boolean;
-    timeStamp(): float64;
-    isTrusted(): boolean;
-    preventDefault(): void;
-    stopPropagation(): void;
-    stopImmediatePropagation(): void;
+    preventDefault(this: mut<Event>): void;
+    stopPropagation(this: mut<Event>): void;
+    stopImmediatePropagation(this: mut<Event>): void;
     composedPath(): EventTarget[];
 }
 
 export class EventTarget {
     constructor();
-    addEventListener(type: string, listener: owned<(event: Event) => void>): EventSubscription;
-    dispatchEvent(event: Event): boolean;
+    addEventListener(
+        this: mut<EventTarget>,
+        type: string,
+        listener: owned<(event: mut<Event>) => void>
+    ): EventSubscription;
+    dispatchEvent(this: mut<EventTarget>, event: mut<Event>): boolean;
 }
 
 export class EventSubscription {
-    private constructor();
-    close(): void;
+    constructor(handle: SubscriptionHandle);
+    close(this: mut<EventSubscription>): void;
     isClosed(): boolean;
 }
 ```
 
-**Behavior.** `EventTarget` wraps the platform event target. Listeners are
-owned callbacks and are retained until the returned `EventSubscription` is
-closed. `dispatchEvent` is synchronous and returns false when
-`preventDefault()` was called on a cancelable event. `Event` construction
-validates a non-empty type; null `EventInit` members use the platform defaults
-(false). `preventDefault`, `stopPropagation` and `stopImmediatePropagation`
-apply to the current dispatch. Event target handles returned by `target`,
-`currentTarget` and `composedPath` are platform handles and are valid while
-the dispatch owns them; copy only data needed after the callback.
-`EventSubscription.close()` is idempotent, removes the listener and sets
-`isClosed()` true; it never fails.
+```ts
+// src/internal/events.ts (internal handle, not exported from globals.ts)
+export class SubscriptionHandle {
+    constructor(close: owned<() => void>);
+    close(): void;
+}
+```
 
-**Ownership and errors.** `EventTarget` and `Event` are handles without a close
-duty. `EventSubscription` is the one closeable subscription handle shared by
-abort, event targets and WebSocket. Listeners can be called during dispatch and
-later; they must hold no loans. A listener error is handled by the platform
-event loop as an uncaught error and does not travel to `dispatchEvent`.
-Constructing an event with empty type fails with `Error` prefix
-`ERR_INVALID_ARG_VALUE`.
+**Behavior.** `Event`, `EventTarget` and `EventSubscription` are implemented in
+pure Tsonic. `Event` construction validates a non-empty type and null
+`EventInit` members use false. `timeStamp` is the `performance.now()` value at
+construction. `isTrusted` is false for every event created through the public
+constructor. `EventTarget.addEventListener` stores one owned listener record
+for the given type and returns one `EventSubscription` whose close callback
+removes that record. `dispatchEvent` runs the current listeners for the event
+type synchronously in registration order, with `target` set to the target and
+`currentTarget` updated for each call. `preventDefault` marks a cancelable event
+as default prevented. `stopPropagation` and `stopImmediatePropagation` skip
+remaining listeners for this dispatch. `composedPath()` returns a new owned
+array containing the current path. `dispatchEvent` returns false when
+`preventDefault()` was called on a cancelable event. `EventSubscription.close()`
+is idempotent, invokes its typed cleanup handle at most once, removes the
+listener and makes `isClosed()` true.
 
-**JavaScript implementation.** `events.mjs` calls global `Event` and `EventTarget` and
-returns a private native listener token wrapped by `EventSubscription`. Its
-rules state that dispatch calls listeners during the call, possibly
-reentrantly, on the program thread; retained listeners are called later;
-add/remove do not fail; listeners accept platform-native uncaught errors and
-keep no loans. `globals.ts` exports this single `EventSubscription`.
+**Ownership and errors.** `Event` and `EventTarget` are mutable Tsonic values
+and have no close duty. `EventSubscription` is the one closeable subscription
+handle shared by abort, event targets and WebSocket. Listener records retain
+their owned callbacks until `close()`. A listener receives `mut<Event>` only for
+that dispatch and must not retain the event or a loan to it. Because dispatch
+is ordinary Tsonic code, an `Error` thrown by a listener propagates out of
+`dispatchEvent` after the dispatch state is restored, and later listeners for
+that dispatch do not run. Constructing an event with an empty type fails with
+`Error` prefix `ERR_INVALID_ARG_VALUE`.
 
-**Omissions.** `removeEventListener` is omitted: listeners are owned values
-moved into `addEventListener`, so the only sound removal path is the returned
-subscription's `close()`. `CustomEvent<T>` is omitted because an arbitrary
-typed detail would either be an unconstrained open type or a borrowed value
-escaping its listener; typed event sources expose concrete event values and
-callbacks instead (`WebSocketMessage`, observer lists, typed signal callbacks).
-`DOMException` is omitted because Tsonic throws only `Error`; `AbortSignal`
-and fetch failures report names and reasons in the `Error` message.
-`MessageEvent`, `MessageChannel` and `MessagePort` belong to
+**Implementation.** `events.ts` has no native bridge and no rules file. Its
+listener records, dispatch path, mutable event flags and subscription state are
+Tsonic data. Abort and WebSocket create the typed `SubscriptionHandle` cleanup
+through their own bridges and return the shared `EventSubscription`. The
+creation timestamp uses the Tsonic `performance.now()` method. `globals.ts`
+exports this single `EventSubscription`.
+
+**Omissions.** `removeEventListener` is omitted because listeners are owned
+values moved into `addEventListener`, so the only sound removal path is the
+returned subscription's `close()`. `CustomEvent<T>` is omitted because an
+arbitrary typed detail would either be an unconstrained open type or a borrowed
+value escaping its listener. Typed event sources expose concrete event values
+and callbacks instead (`WebSocketMessage`, observer lists, typed signal
+callbacks). `DOMException` is omitted because Tsonic throws only `Error`.
+`AbortSignal` and fetch failures report names and reasons in the `Error`
+message. `MessageEvent`, `MessageChannel` and `MessagePort` belong to
 `node:worker_threads`. Browser DOM event classes are absent.
 
 **Tests.** `contract/cases/events/dispatch-order.ts`,
 `prevent-default.ts`, `subscription-close.ts`, `event-init-defaults.ts`,
-`invalid-event-type.ts`.
+`invalid-event-type.ts`, `listener-error-propagates.ts`.

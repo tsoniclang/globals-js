@@ -11,33 +11,33 @@ export class URL {
     static parse(input: string): URL | null;
     static parse(input: string, base: string): URL | null;
     href(): string;
-    setHref(value: string): void;
+    setHref(this: mut<URL>, value: string): void;
     origin(): string;
     protocol(): string;
-    setProtocol(value: string): void;
+    setProtocol(this: mut<URL>, value: string): void;
     username(): string;
-    setUsername(value: string): void;
+    setUsername(this: mut<URL>, value: string): void;
     password(): string;
-    setPassword(value: string): void;
+    setPassword(this: mut<URL>, value: string): void;
     host(): string;
-    setHost(value: string): void;
+    setHost(this: mut<URL>, value: string): void;
     hostname(): string;
-    setHostname(value: string): void;
+    setHostname(this: mut<URL>, value: string): void;
     port(): string;
-    setPort(value: string): void;
+    setPort(this: mut<URL>, value: string): void;
     pathname(): string;
-    setPathname(value: string): void;
+    setPathname(this: mut<URL>, value: string): void;
     search(): string;
-    setSearch(value: string): void;
-    searchParams(): URLSearchParams;
+    setSearch(this: mut<URL>, value: string): void;
+    searchParams(this: mut<URL>): mut<URLSearchParams, this>;
     hash(): string;
-    setHash(value: string): void;
+    setHash(this: mut<URL>, value: string): void;
     toString(): string;
     toJSON(): string;
 }
 
 export class URLSearchParamsEntry {
-    private constructor();
+    constructor(name: string, value: string);
     readonly name: string;
     readonly value: string;
 }
@@ -46,13 +46,13 @@ export class URLSearchParams {
     constructor();
     constructor(init: string);
     constructor(init: Slice<URLSearchParamsEntry>);
-    append(name: string, value: string): void;
-    delete(name: string): void;
+    append(this: mut<URLSearchParams>, name: string, value: string): void;
+    delete(this: mut<URLSearchParams>, name: string): void;
     get(name: string): string | null;
     getAll(name: string): string[];
     has(name: string): boolean;
-    set(name: string, value: string): void;
-    sort(): void;
+    set(this: mut<URLSearchParams>, name: string, value: string): void;
+    sort(this: mut<URLSearchParams>): void;
     size(): uint32;
     entries(): URLSearchParamsEntry[];
     keys(): string[];
@@ -63,36 +63,44 @@ export class URLSearchParams {
 ```
 
 **Behavior.** `URL` and `URLSearchParams` follow the WHATWG URL rules of the
-platform. The `URL` constructor fails with `Error` prefix `ERR_INVALID_URL` for
-unparseable input or a missing base. `canParse` and `parse` return false or
-null instead of failing. Getters read the current native value; setters
-validate and update it immediately. `searchParams()` returns a live handle:
-changes through it update the URL query, and changes through `search` or
-`href` update it. `URLSearchParams` with no input is empty; text input may have
-a leading `?`; `Slice<URLSearchParamsEntry>` is copied synchronously in order.
-`URLSearchParams` never fails for malformed query text; it parses what it can.
-`sort()` uses UTF-16 code-unit order as the platform does. `URL.toJSON` is the
-standard string-returning method, not a JSON encoder.
+platform. The `URL` constructors take one input text or input text and base
+text. They fail with `Error` prefix `ERR_INVALID_URL` for unparseable input or
+a missing base. `canParse` and `parse` return false or null instead of failing.
+URL getters read the current native value. URL setters change the URL through
+`this: mut<URL>` and update it immediately. `searchParams()` requires a mutable
+URL and returns a mutable live view `mut<URLSearchParams, this>` whose
+provenance is that URL. Changes through the view update the URL query, and
+changes through `search` or `href` update the view. `URLSearchParams` with no
+input is empty. Text input may have a leading `?`. `Slice<URLSearchParamsEntry>`
+is copied synchronously in order. `URLSearchParams` never fails for malformed
+query text and parses what it can. `append`, `delete`, `set` and `sort` change
+the parameter object through `this: mut<URLSearchParams>`. `sort()` uses UTF-16
+code-unit order as the platform does. `URL.toJSON` is the standard
+string-returning method, not a JSON encoder.
 
 **Ownership and errors.** `URL` and `URLSearchParams` are handles with no close
-duty. The handle returned by `searchParams()` names the URL's live parameter
-object; it must not be stored past the URL or treated as an independent copy.
-`URLSearchParamsEntry` values and all result arrays/texts are owned copies.
-No bytes are retained. Constructor validation and setters fail with `Error`
-prefix `ERR_INVALID_URL`; array accessors do not fail.
+duty. The view returned by `searchParams()` names the URL's live parameter
+object through the mutable provenance `this` and must not outlive the URL or be
+treated as an independent copy. `URLSearchParamsEntry` values and all result
+arrays and texts are owned copies. No bytes are retained. Constructor
+validation and setters fail with `Error` prefix `ERR_INVALID_URL`. Array
+accessors do not fail.
 
 **JavaScript implementation.** `url.mjs` calls global `URL` and `URLSearchParams`, maps
 properties to getters and setters, and copies entries into owned values.
 `url.rules.json` marks constructors and setters failing for invalid input,
-queries non-failing, thread program, and no input retention.
+queries non-failing, thread program, and no input retention. Mutable URL and
+parameter methods are declared with `this: mut<...>` in `url.ts` and call the
+native setter only through that mutable receiver.
 
 **Omissions.** `URLPattern` is omitted as a routing API not present on every
 target and not needed by current programs. `URL.createObjectURL` and
 `revokeObjectURL` belong to `Blob`/object URL ownership and are left to the
-`node:url`/`node:buffer` modules of `node-js`; they are not duplicated here.
+`node:url`/`node:buffer` modules of `node-js`. They are not duplicated here.
 Protocol registration is not offered.
 
 **Tests.** `contract/cases/url/parse-absolute.ts`, `parse-relative-base.ts`,
 `invalid-url.ts`, `can-parse.ts`, `href-components.ts`,
 `search-params-live.ts`, `search-params-sort.ts`,
-`search-params-entries.ts`.
+`search-params-entries.ts`, `url-setter-mutation.ts`,
+`search-params-mutation.ts`.

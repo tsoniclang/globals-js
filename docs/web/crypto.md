@@ -3,258 +3,338 @@
 ### Web Crypto and secure randomness
 
 Standard defensive cryptographic operations only: secure random values, UUID,
-digest, encryption/decryption, MAC, signatures, key derivation, key wrapping
-and key import/export. No cryptanalysis, key recovery, offensive primitive or
-custom cryptography is included.
+digest, encryption and decryption, MAC, signatures, key derivation, key
+wrapping and key import and export. No cryptanalysis, key recovery, offensive
+primitive or custom cryptography is included. Web Crypto bindings use the
+platform operation names and plain parameter data. Algorithm names, key types,
+formats and usages are strings checked when used.
 
 ```ts
 export class crypto {
     private constructor();
     static subtle(): SubtleCrypto;
-    static getRandomValues(bytes: mut<uint8[]>): void;
+    static getRandomValues(bytes: mut<Slice<uint8>>): void;
     static randomUUID(): string;
 }
 
-export class KeyUsage {
-    private constructor();
-    static encrypt(): KeyUsage;
-    static decrypt(): KeyUsage;
-    static sign(): KeyUsage;
-    static verify(): KeyUsage;
-    static deriveKey(): KeyUsage;
-    static deriveBits(): KeyUsage;
-    static wrapKey(): KeyUsage;
-    static unwrapKey(): KeyUsage;
-}
-
-export class KeyType {
-    private constructor();
-    static publicKey(): KeyType;
-    static privateKey(): KeyType;
-    static secret(): KeyType;
-}
-
-export class KeyFormat {
-    private constructor();
-    static raw(): KeyFormat;
-    static pkcs8(): KeyFormat;
-    static spki(): KeyFormat;
-}
-
-export class DigestAlgorithm {
-    private constructor();
-    static sha1(): DigestAlgorithm;
-    static sha256(): DigestAlgorithm;
-    static sha384(): DigestAlgorithm;
-    static sha512(): DigestAlgorithm;
-}
-
-export class AesAlgorithm {
-    private constructor();
-    static cbc(): AesAlgorithm;
-    static ctr(): AesAlgorithm;
-    static gcm(): AesAlgorithm;
-    static kw(): AesAlgorithm;
-}
-
 export class CryptoKeyAlgorithm {
-    private constructor();
-    name(): string;
-    hash(): DigestAlgorithm | null;
-    modulusLength(): int32 | null;
-    publicExponent(): uint8[] | null;
-    namedCurve(): string | null;
-    length(): int32 | null;
+    constructor(
+        name: string,
+        hash: string | null,
+        modulusLength: int32 | null,
+        publicExponent: uint8[] | null,
+        namedCurve: string | null,
+        length: int32 | null
+    );
+    readonly name: string;
+    readonly hash: string | null;
+    readonly modulusLength: int32 | null;
+    readonly publicExponent: uint8[] | null;
+    readonly namedCurve: string | null;
+    readonly length: int32 | null;
 }
 
 export class CryptoKey {
-    private constructor();
-    type(): KeyType;
-    extractable(): boolean;
-    algorithm(): CryptoKeyAlgorithm;
-    usages(): KeyUsage[];
+    constructor(handle: NativeCryptoKey);
+    readonly type: string;
+    readonly extractable: boolean;
+    readonly algorithm: CryptoKeyAlgorithm;
+    usages(): string[];
 }
 
 export class CryptoKeyPair {
-    private constructor();
-    publicKey(): CryptoKey;
-    privateKey(): CryptoKey;
+    constructor(publicKey: CryptoKey, privateKey: CryptoKey);
+    readonly publicKey: CryptoKey;
+    readonly privateKey: CryptoKey;
 }
 
 export class AesKeyGenParams {
-    constructor(algorithm: AesAlgorithm, length: int32);
-    readonly algorithm: AesAlgorithm;
+    constructor(name: string, length: int32);
+    readonly name: string;
     readonly length: int32;
 }
 
 export class AesKeyImportParams {
-    constructor(algorithm: AesAlgorithm);
-    readonly algorithm: AesAlgorithm;
+    constructor(name: string);
+    readonly name: string;
 }
 
 export class AesCbcParams {
-    constructor(iv: Slice<uint8>);
+    constructor(name: string, iv: Slice<uint8>);
+    readonly name: string;
     readonly iv: uint8[];
 }
 
 export class AesCtrParams {
-    constructor(counter: Slice<uint8>, length: int32);
+    constructor(name: string, counter: Slice<uint8>, length: int32);
+    readonly name: string;
     readonly counter: uint8[];
     readonly length: int32;
 }
 
 export class AesGcmParams {
-    constructor(iv: Slice<uint8>);
+    constructor(name: string, iv: Slice<uint8>);
+    readonly name: string;
     readonly iv: uint8[];
     additionalData: uint8[] | null;
     tagLength: int32 | null;
 }
 
 export class AesKwParams {
-    constructor();
+    constructor(name: string);
+    readonly name: string;
 }
 
 export class HmacParams {
-    constructor(hash: DigestAlgorithm);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string);
+    readonly name: string;
+}
+
+export class HmacImportParams {
+    constructor(name: string, hash: string);
+    readonly name: string;
+    readonly hash: string;
+    length: int32 | null;
 }
 
 export class HmacKeyGenParams {
-    constructor(hash: DigestAlgorithm);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string, hash: string);
+    readonly name: string;
+    readonly hash: string;
     length: int32 | null;
 }
 
 export class RsaHashedKeyGenParams {
-    constructor(modulusLength: int32, publicExponent: Slice<uint8>, hash: DigestAlgorithm);
+    constructor(name: string, modulusLength: int32, publicExponent: Slice<uint8>, hash: string);
+    readonly name: string;
     readonly modulusLength: int32;
     readonly publicExponent: uint8[];
-    readonly hash: DigestAlgorithm;
+    readonly hash: string;
 }
 
 export class RsaHashedImportParams {
-    constructor(hash: DigestAlgorithm);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string, hash: string);
+    readonly name: string;
+    readonly hash: string;
 }
 
 export class RsaPssParams {
-    constructor(saltLength: int32);
+    constructor(name: string, saltLength: int32);
+    readonly name: string;
     readonly saltLength: int32;
 }
 
 export class RsaOaepParams {
-    constructor();
+    constructor(name: string);
+    readonly name: string;
     label: uint8[] | null;
 }
 
 export class EcKeyGenParams {
-    constructor(namedCurve: string);
+    constructor(name: string, namedCurve: string);
+    readonly name: string;
     readonly namedCurve: string;
 }
 
 export class EcKeyImportParams {
-    constructor(namedCurve: string);
+    constructor(name: string, namedCurve: string);
+    readonly name: string;
     readonly namedCurve: string;
 }
 
 export class EcdsaParams {
-    constructor(hash: DigestAlgorithm);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string, hash: string);
+    readonly name: string;
+    readonly hash: string;
 }
 
 export class EcdhKeyDeriveParams {
-    constructor(publicKey: CryptoKey);
+    constructor(name: string, publicKey: CryptoKey);
+    readonly name: string;
     readonly publicKey: CryptoKey;
 }
 
 export class HkdfParams {
-    constructor(hash: DigestAlgorithm, salt: Slice<uint8>, info: Slice<uint8>);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string, hash: string, salt: Slice<uint8>, info: Slice<uint8>);
+    readonly name: string;
+    readonly hash: string;
     readonly salt: uint8[];
     readonly info: uint8[];
 }
 
 export class Pbkdf2Params {
-    constructor(hash: DigestAlgorithm, salt: Slice<uint8>, iterations: int32);
-    readonly hash: DigestAlgorithm;
+    constructor(name: string, hash: string, salt: Slice<uint8>, iterations: int32);
+    readonly name: string;
+    readonly hash: string;
     readonly salt: uint8[];
     readonly iterations: int32;
 }
 
 export class Ed25519Params {
-    constructor();
+    constructor(name: string);
+    readonly name: string;
 }
 
 export type ImportKeyAlgorithm =
     | AesKeyImportParams
-    | HmacParams
+    | HmacImportParams
     | RsaHashedImportParams
     | EcKeyImportParams
     | Ed25519Params;
 
 export class SubtleCrypto {
+    constructor(handle: NativeSubtleCrypto);
+    digest(algorithm: string, data: owned<uint8[]>): Task<uint8[]>;
+    encrypt(
+        algorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | RsaOaepParams>,
+        key: CryptoKey,
+        data: owned<uint8[]>
+    ): Task<uint8[]>;
+    decrypt(
+        algorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | RsaOaepParams>,
+        key: CryptoKey,
+        data: owned<uint8[]>
+    ): Task<uint8[]>;
+    sign(
+        algorithm: owned<HmacParams | RsaPssParams | EcdsaParams | Ed25519Params>,
+        key: CryptoKey,
+        data: owned<uint8[]>
+    ): Task<uint8[]>;
+    verify(
+        algorithm: owned<HmacParams | RsaPssParams | EcdsaParams | Ed25519Params>,
+        key: CryptoKey,
+        signature: owned<uint8[]>,
+        data: owned<uint8[]>
+    ): Task<boolean>;
+    generateKey(
+        algorithm: owned<AesKeyGenParams | HmacKeyGenParams>,
+        extractable: boolean,
+        usages: owned<string[]>
+    ): Task<CryptoKey>;
+    generateKey(
+        algorithm: owned<RsaHashedKeyGenParams | EcKeyGenParams | Ed25519Params>,
+        extractable: boolean,
+        usages: owned<string[]>
+    ): Task<CryptoKeyPair>;
+    importKey(
+        format: string,
+        keyData: owned<uint8[]>,
+        algorithm: owned<ImportKeyAlgorithm>,
+        extractable: boolean,
+        usages: owned<string[]>
+    ): Task<CryptoKey>;
+    exportKey(format: string, key: CryptoKey): Task<uint8[]>;
+    deriveBits(
+        algorithm: owned<HkdfParams | Pbkdf2Params | EcdhKeyDeriveParams>,
+        baseKey: CryptoKey,
+        length: int32 | null
+    ): Task<uint8[]>;
+    deriveKey(
+        algorithm: owned<HkdfParams | Pbkdf2Params | EcdhKeyDeriveParams>,
+        baseKey: CryptoKey,
+        derivedKeyAlgorithm: owned<AesKeyGenParams | HmacKeyGenParams>,
+        extractable: boolean,
+        usages: owned<string[]>
+    ): Task<CryptoKey>;
+    wrapKey(
+        format: string,
+        key: CryptoKey,
+        wrappingKey: CryptoKey,
+        wrapAlgorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | AesKwParams>
+    ): Task<uint8[]>;
+    unwrapKey(
+        format: string,
+        wrappedKey: owned<uint8[]>,
+        unwrappingKey: CryptoKey,
+        unwrapAlgorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | AesKwParams>,
+        unwrappedKeyAlgorithm: owned<ImportKeyAlgorithm>,
+        extractable: boolean,
+        usages: owned<string[]>
+    ): Task<CryptoKey>;
+}
+```
+
+```ts
+// src/internal/crypto.ts (internal handles, not exported from globals.ts)
+export class NativeSubtleCrypto {
     private constructor();
-    digest(algorithm: DigestAlgorithm, data: owned<uint8[]>): Task<uint8[]>;
-    encrypt(algorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams>, key: CryptoKey, data: owned<uint8[]>): Task<uint8[]>;
-    decrypt(algorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams>, key: CryptoKey, data: owned<uint8[]>): Task<uint8[]>;
-    sign(algorithm: owned<HmacParams | RsaPssParams | EcdsaParams | Ed25519Params>, key: CryptoKey, data: owned<uint8[]>): Task<uint8[]>;
-    verify(algorithm: owned<HmacParams | RsaPssParams | EcdsaParams | Ed25519Params>, key: CryptoKey, signature: owned<uint8[]>, data: owned<uint8[]>): Task<boolean>;
-    generateKey(algorithm: owned<AesKeyGenParams | HmacKeyGenParams>, extractable: boolean, usages: owned<KeyUsage[]>): Task<CryptoKey>;
-    generateKey(algorithm: owned<RsaHashedKeyGenParams | EcKeyGenParams | Ed25519Params>, extractable: boolean, usages: owned<KeyUsage[]>): Task<CryptoKeyPair>;
-    importKey(format: KeyFormat, keyData: owned<uint8[]>, algorithm: owned<ImportKeyAlgorithm>, extractable: boolean, usages: owned<KeyUsage[]>): Task<CryptoKey>;
-    exportKey(format: KeyFormat, key: CryptoKey): Task<uint8[]>;
-    deriveBits(algorithm: owned<HkdfParams | Pbkdf2Params | EcdhKeyDeriveParams>, baseKey: CryptoKey, length: int32 | null): Task<uint8[]>;
-    deriveKey(algorithm: owned<HkdfParams | Pbkdf2Params | EcdhKeyDeriveParams>, baseKey: CryptoKey, derivedKeyAlgorithm: owned<AesKeyGenParams | HmacKeyGenParams>, extractable: boolean, usages: owned<KeyUsage[]>): Task<CryptoKey>;
-    wrapKey(format: KeyFormat, key: CryptoKey, wrappingKey: CryptoKey, wrapAlgorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | AesKwParams>): Task<uint8[]>;
-    unwrapKey(format: KeyFormat, wrappedKey: owned<uint8[]>, unwrappingKey: CryptoKey, unwrapAlgorithm: owned<AesCbcParams | AesCtrParams | AesGcmParams | AesKwParams>, unwrappedKeyAlgorithm: owned<ImportKeyAlgorithm>, extractable: boolean, usages: owned<KeyUsage[]>): Task<CryptoKey>;
+}
+export class NativeCryptoKey {
+    private constructor();
 }
 ```
 
 **Behavior.** `getRandomValues` fills the caller's array in place and fails
-with `ERR_INVALID_ARG_VALUE` when its length exceeds 65536 bytes;
-`randomUUID` returns a version-4 UUID text. `subtle` is the platform Web Crypto
-implementation. AES key generation/import requires an `AesAlgorithm` mode
-(`cbc`, `ctr`, `gcm`, `kw`); the operation parameter classes identify their
-mode by class. `generateKey` returns one `CryptoKey` for AES/HMAC and a
-`CryptoKeyPair` for RSA/EC/Ed25519. `importKey` accepts `raw` bytes with
-`AesKeyImportParams`/`HmacParams` and `pkcs8`/`spki` bytes for
-RSA/EC/Ed25519 with a matching algorithm object;
-a format/algorithm mismatch fails at the task. `exportKey` requires an
-extractable key; otherwise the task fails with `ERR_INVALID_ACCESS`. `deriveBits`
-takes a length for HKDF/PBKDF2; a null length is accepted only for ECDH and
-means the full shared secret. `deriveKey` derives an AES or HMAC key.
-`wrapKey`/`unwrapKey` accept the four AES modes, including `AesKwParams` for
-AES-KW. Algorithm constructors copy `Slice<uint8>` parameters synchronously into
-stored `uint8[]` arrays; options with arrays use `uint8[] | null` or `uint8[]`.
+synchronously with `Error` prefix `ERR_INVALID_ARG_VALUE` when its length
+exceeds 65536 bytes. `randomUUID` returns a version-4 UUID text. `subtle` is
+the platform Web Crypto implementation. `CryptoKey.type` is one of the literal
+text values `public`, `private` or `secret`. `CryptoKey.usages()` returns an
+owned copy of the literal usage names `encrypt`, `decrypt`, `sign`, `verify`,
+`deriveKey`, `deriveBits`, `wrapKey` or `unwrapKey`. `CryptoKey.algorithm`
+returns an owned plain-data snapshot. `CryptoKeyPair` carries its two immutable
+keys. Every key usage input is an owned string array whose entries must be in
+that literal set.
 
-**Ownership and errors.** Every `subtle` operation returns a `Task`; invalid
-algorithm parameters, wrong key usage/type, malformed ciphertext, bad tags,
-unsupported formats and algorithm availability are task failures, not sync
-throws. Async byte inputs (`data`, `signature`, `keyData`, `wrappedKey`) are
-`owned<uint8[]>`; async algorithm objects and usage arrays are `owned<...>` so
-no input loan crosses the await. Results are owned `uint8[]`, `boolean` or
-owned keys. `CryptoKey` and `CryptoKeyPair` are immutable handles with no close
-duty; the platform owns their key material and concurrent reads are allowed.
-No key material is logged or included in error text. Key usages and algorithm
-mappings are closed; unknown usages are rejected by the compiler, not silently
-ignored.
+Formats are the literal strings `raw`, `pkcs8` and `spki`. Digest and hash
+names are `SHA-1`, `SHA-256`, `SHA-384` and `SHA-512`. Algorithm names are
+`AES-CBC`, `AES-CTR`, `AES-GCM`, `AES-KW`, `HMAC`, `RSA-OAEP`, `RSA-PSS`,
+`ECDSA`, `ECDH`, `HKDF`, `PBKDF2` and `Ed25519`. Named curves are `P-256`,
+`P-384` and `P-521`. Each operation checks the `name`, hash, format, curve and
+usage strings against the literal values for that operation when it uses them.
+A missing or mismatched value fails the returned task with `Error` prefix
+`ERR_INVALID_ARG_VALUE`.
 
-**JavaScript implementation.** `crypto.mjs` calls the platform global `crypto`, its
-`getRandomValues`, `randomUUID` and `subtle` methods, maps the closed algorithm
-classes to platform algorithm names and parameters, and rejects unsupported
-combinations. `crypto.rules.json` marks subtle operations asynchronous, failing,
-program-thread, no program callbacks, keys immutable, and owned inputs kept
-only for the task lifetime. The target converts tasks to and from Promises under design section 8; no runtime helper is added here.
-`crypto.subtle()` returns a runtime service. Only compile-time values can be static constants.
+AES key generation and import require the matching AES parameter class and
+name. `generateKey` returns one `CryptoKey` for `AES-CBC`, `AES-CTR`,
+`AES-GCM`, `AES-KW` and `HMAC`, and a `CryptoKeyPair` for `RSA-OAEP`,
+`RSA-PSS`, `ECDSA`, `ECDH` and `Ed25519`. `importKey` accepts `raw` bytes for
+AES and HMAC and `pkcs8` or `spki` bytes for asymmetric keys, with a matching
+algorithm parameter object. A format and algorithm mismatch fails the task.
+`exportKey` requires an extractable key. Otherwise the task fails with
+`Error` prefix `ERR_INVALID_ACCESS`. `encrypt` and `decrypt` use the four AES
+modes, including `AesKwParams` for AES-KW, or `RsaOaepParams` for RSA-OAEP.
+`sign` and `verify` use HMAC, RSA-PSS, ECDSA or Ed25519. `deriveBits` takes a
+length for HKDF and PBKDF2. A null length is accepted only for ECDH and means
+the full shared secret. `deriveKey` derives an AES or HMAC key.
+`wrapKey` and `unwrapKey` accept the four AES modes. Algorithm constructors
+copy `Slice<uint8>` parameters synchronously into stored `uint8[]` arrays.
+Options with arrays use `uint8[] | null` or `uint8[]`.
 
-**Omissions.** JWK import/export is omitted because JSON is not in the
-language. `X25519` key agreement is omitted because platform Web Crypto
-support and algorithm naming vary; ECDH P-256/P-384/P-521 is covered through
-`EcKeyGenParams`/`EcdhKeyDeriveParams`. Non-extractable key persistence,
-serialization, hardware key enumeration, non-standard primitives and algorithm
-parameter combinations outside the closed classes are omitted. SHA-1 digest is
-included only for standard compatibility and is not recommended for new
-signatures. No custom cryptography or offensive use is designed.
+**Ownership and errors.** Every `subtle` operation returns a `Task`.
+Invalid algorithm names, mismatched parameter names, invalid formats, invalid
+usages, wrong key usage or type, malformed ciphertext, bad tags, unsupported
+formats and algorithm availability are task failures, not sync throws. Async
+byte inputs (`data`, `signature`, `keyData`, `wrappedKey`) are `owned<uint8[]>`.
+Async algorithm objects and usage arrays are `owned<...>` so no input loan
+crosses the await. Results are owned `uint8[]`, `boolean` or owned keys.
+`CryptoKey` is an immutable handle with no close duty. The platform owns key
+material and concurrent reads are allowed. No key material is logged or
+included in error text. `CryptoKeyAlgorithm` and `CryptoKeyPair` are owned
+plain-data value snapshots. `CryptoKey.usages()` and result arrays are owned
+copies. Mutating an array inside a returned snapshot changes only that snapshot.
+
+**JavaScript implementation.** `crypto.mjs` calls the platform global `crypto`,
+its `getRandomValues`, `randomUUID` and `subtle` methods. It maps the plain
+algorithm classes to ordinary Web Crypto algorithm objects with the matching
+`name` and fields and calls the standard subtle methods. `crypto.ts` checks
+literal names, formats, types and usages with `ERR_INVALID_ARG_VALUE` before
+calling the bridge. `crypto.rules.json` marks subtle operations asynchronous,
+failing, program-thread, with no program callbacks, keys immutable, and owned
+inputs kept only for the task lifetime. Native calls return Promise and the
+target converts to Task under design section 8. No runtime helper is added
+here. `crypto.subtle()` returns a runtime service method. Only compile-time
+values can be static constants. No custom cryptographic algorithm or extra
+key store is implemented.
+
+**Omissions.** JWK import and export is omitted because JSON is not in the
+language. `X25519` key agreement is omitted because platform Web Crypto support
+and algorithm naming vary. ECDH P-256, P-384 and P-521 is covered through
+`EcKeyGenParams` and `EcdhKeyDeriveParams`. Legacy `RSAES-PKCS1-v1_5`
+encryption is omitted because RSA-OAEP is the supported public-key encryption
+binding. Non-extractable key persistence, serialization, hardware key
+enumeration and non-standard primitives are omitted. SHA-1 digest is included
+only for standard compatibility and is not recommended for new signatures. No
+custom cryptography or offensive use is designed.
 
 **Tests.** `contract/cases/crypto/random-values-length.ts`,
 `random-uuid-shape.ts`, `digest-sha256.ts`, `aes-gcm-round-trip.ts`,
@@ -262,4 +342,5 @@ signatures. No custom cryptography or offensive use is designed.
 `rsa-oaep-encrypt.ts`, `rsa-pss-sign-verify.ts`, `ecdsa-sign-verify.ts`,
 `pbkdf2-derive-bits.ts`, `hkdf-derive-key.ts`,
 `import-raw-export-raw.ts`, `non-extractable-export.ts`,
-`wrap-unwrap-key.ts`, `wrong-key-usage.ts`, `unsupported-algorithm.ts`.
+`wrap-unwrap-key.ts`, `wrong-key-usage.ts`, `unsupported-algorithm.ts`,
+`invalid-algorithm-name.ts`, `invalid-key-format.ts`, `invalid-usage.ts`.

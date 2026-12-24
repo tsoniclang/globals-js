@@ -36,7 +36,7 @@ Product source tree (exact):
       streams.ts, streams.mjs, streams.rules.json
       websocket.ts, websocket.mjs, websocket.rules.json
       abort.ts, abort.mjs, abort.rules.json
-      events.ts, events.mjs, events.rules.json
+      events.ts
       url.ts, url.mjs, url.rules.json
       timers.ts, timers.mjs, timers.rules.json
       performance.ts, performance.mjs, performance.rules.json
@@ -49,13 +49,24 @@ Product source tree (exact):
       console.ts, console.mjs, console.rules.json
       core.ts, core.mjs, core.rules.json
       uri.ts
+      internal/
+        wake.ts                shared waiter task and coalesced, cancellable wakes
+        events.ts              typed subscription cleanup handle
+        abort.ts               typed native abort handles
+        streams.ts             typed native stream controller, reader and writer handles
+        timers.ts              typed native timer handle
+        crypto.ts              typed native crypto handles
+        intl.ts                typed native Intl handles
 
 Native files are thin Node/JS bridges for platform operations that existing
 descriptions cannot express: fetch and body classes, web streams, WebSocket,
-platform event/abort objects, URL parser, timers and the event loop,
-performance clock and entries, Web Crypto and random source, Intl formatters,
-platform local-time conversion and the Math functions already bridged. No
-module runs code at import time. Each bridge has one rules file.
+platform abort objects, URL parser, timers and the event loop, performance
+clock and entries, Web Crypto and random source, Intl formatters, platform
+local-time conversion and the Math functions already bridged. Events are
+implemented in pure Tsonic and have no native file. No module runs code at
+import time. Each bridge has one rules file. A native bridge returns Promise,
+and the target converts it to Tsonic Task. Native byte values are Uint8Array,
+and native 64-bit integers are bigint.
 
 ## Common contracts
 
@@ -63,6 +74,8 @@ module runs code at import time. Each bridge has one rules file.
   `unsafe` or raw internal handle appears in a public signature.
 - `Task<T>` is the only asynchronous result. Every async failure is delivered
   by its task. Sync failures throw `Error` with the documented code prefix.
+  `AsyncSequence<T>` is an async iterable that yields one owned item per
+  request and closes early without waiting for another item.
 - Bytes: synchronous inputs are `Slice<uint8>`; retained or asynchronous byte
   inputs are `owned<uint8[]>`; byte results are owned `uint8[]`. Options with
   stored arrays use `T[]` or `T[] | null`. Async retained options are passed as
@@ -70,6 +83,16 @@ module runs code at import time. Each bridge has one rules file.
 - Retained callbacks are `owned<(...) => ...>`. Synchronous callbacks used only
   during one call may be borrowed for that call. No loan crosses an await or a
   later callback.
+- Immutable metadata uses readonly fields. Mutable values use `this:
+  mut<Class>` on methods that change their contents. Operations on external
+  resources such as timers, streams and sockets do not take a `mut` receiver.
+- Overloaded constructors are allowed. Each constructor initializes the whole
+  object and never delegates to another constructor. A class created by a
+  factory uses a public constructor with plain data, or a typed internal handle
+  from the listed `src/internal/` path. A private constructor is called only by
+  its own class. Static-only classes may have a private constructor.
+- String choices are checked when used. Literal names match the Web platform
+  and invalid values fail with `Error` prefix `ERR_INVALID_ARG_VALUE`.
 - Events are typed. `EventSubscription` is declared once in `events.md` with
   `close(): void` and `isClosed(): boolean`; abort, EventTarget and WebSocket
   reuse it. There are no other subscription classes.
@@ -82,6 +105,10 @@ module runs code at import time. Each bridge has one rules file.
 - Object identity is not promised for wrapper handles.
 - Strings are Tsonic `string`; no JavaScript value coercion or open
   dictionaries are exposed.
+- `src/internal/wake.ts` is the single private waiter module shared by async
+  wrappers. It supplies an empty task to a waiting operation, coalesces wakes
+  and makes waits cancellable and reusable. Payload stays in Tsonic. No family
+  adds another waiter or wake mechanism.
 - See [the native table](../design.md#8-javascript-implementation-boundary) for Promises, byte views, iterables and closing.
 
 ## Native globals and DOM-only names
@@ -102,7 +129,7 @@ DOM-only names are not globals on every target and are omitted: `window`,
 `sessionStorage`, `DOMParser`, `MutationObserver`, `ResizeObserver`,
 `IntersectionObserver`, `requestAnimationFrame`, `EventSource`. No DOM event
 classes are exposed. `DOMException` is omitted: Tsonic `throw`/`catch` use
-`Error` only, so a wrapper class could be neither thrown nor caught; error name
+`Error` only, so a wrapper class could be neither thrown nor caught. Error name
 and reason travel in the `Error` message prefix.
 
 ## Lane conflicts and dependencies
@@ -110,14 +137,14 @@ and reason travel in the `Error` message prefix.
 - `node:stream` owns `Readable`, `Writable` and `Duplex` for `node:stream`.
   This lane exposes the separate standard web stream globals as concrete
   byte-oriented classes. Conversion between them and `node:stream` wrappers is
-  a parent-level integration decision; no `DuplexLike` or duplicate
+  a parent-level integration decision. No `DuplexLike` or duplicate
   `node:stream` class is defined.
 - `node:worker_threads` owns `MessageChannel`, `MessagePort` and
   `BroadcastChannel`. `node:net` owns TCP sockets. `WebSocket` is the standard
   global protocol wrapper here and is not a `node:net` socket or a subclass of
   one.
-- `node:zlib` owns the `node:zlib` module; the standard global
-  `CompressionStream`/`DecompressionStream` are thin wrappers here. No
+- `node:zlib` owns the `node:zlib` module. The standard global
+  `CompressionStream` and `DecompressionStream` are thin wrappers here. No
   duplicate module API is added.
 - Tests are named in each file and use
   `contract/cases/<family>/<name>.ts`; they are written by the parent test
@@ -125,10 +152,14 @@ and reason travel in the `Error` message prefix.
 
 ## Language prerequisites
 
-1. Math and Number constants depend on compile-time class constants. Runtime services use methods.
+1. Static constants are readonly class fields with constant initializers.
+   Runtime services and target-varying static data use methods, and immutable
+   instance metadata uses readonly fields.
 2. The rest form of min, max and hypot preserves existing two-argument calls.
-3. Generic timer callbacks use owned arguments. The copy operation requires the Copyable bound.
-4. Async native methods and callbacks use the target conversion of Promises.
+3. Timer callbacks are owned `() => void` functions with no value parameters.
+   `structuredClone<T extends Copyable>` uses the language copy operation.
+4. Async bridge operations return Promise and the target converts to Task.
+   `AsyncSequence<T>` is a native async iterable.
 
 ## Global forms not included
 
