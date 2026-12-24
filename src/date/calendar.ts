@@ -16,7 +16,7 @@ function floorMod64(a: int64, b: int64): int64 {
     return a - q * b;
 }
 
-export function daysInMonth(year: int32, month: int32): int32 {
+function daysInMonth(year: int32, month: int32): int32 {
     if (month < 1 || month > 12) return 0;
     if (month === 2) {
         if (isLeapYear(year)) return 29;
@@ -104,8 +104,14 @@ export function momentOf(milliseconds: int64): Moment {
     );
 }
 
-export function millisecondsOf(moment: Moment): int64 | null {
-    if (moment.year < -271821 || moment.year > 275760) return null;
+// Whether a Date can have this moment.
+export function inRange(milliseconds: int64): boolean {
+    return milliseconds >= -8_640_000_000_000_000 && milliseconds <= 8_640_000_000_000_000;
+}
+
+// The milliseconds from 1970 to a moment, or null for one that does not exist. The year has at most six digits, so nothing
+// overflows. The result can be outside of the range of Date: the zone of a text can bring it back inside.
+export function localMilliseconds(moment: Moment): int64 | null {
     if (moment.month < 1 || moment.month > 12) return null;
     if (moment.day < 1 || moment.day > daysInMonth(moment.year, moment.month)) return null;
     if (moment.hours < 0 || moment.hours > 23) return null;
@@ -116,8 +122,12 @@ export function millisecondsOf(moment: Moment): int64 | null {
     const hoursMs = int64(moment.hours) * 3_600_000;
     const minutesMs = int64(moment.minutes) * 60_000;
     const secondsMs = int64(moment.seconds) * 1_000;
-    const time = hoursMs + minutesMs + secondsMs + int64(moment.milliseconds);
-    const total = days * 86_400_000 + time;
-    if (total < -8_640_000_000_000_000 || total > 8_640_000_000_000_000) return null;
-    return total;
+    return days * 86_400_000 + hoursMs + minutesMs + secondsMs + int64(moment.milliseconds);
+}
+
+// The same for a moment in UTC with any year.
+export function millisecondsOf(moment: Moment): int64 | null {
+    if (moment.year < -271821 || moment.year > 275760) return null;
+    const total = localMilliseconds(moment);
+    return total !== null && inRange(total) ? total : null;
 }

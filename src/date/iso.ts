@@ -1,9 +1,6 @@
 // ISO 8601 parsing and writing for Date.
 
-import { daysFrom, daysInMonth, Moment, momentOf } from "./calendar";
-
-const MIN_TIME: int64 = -8_640_000_000_000_000;
-const MAX_TIME: int64 = 8_640_000_000_000_000;
+import { inRange, localMilliseconds, Moment, momentOf } from "./calendar";
 
 function isDigit(code: uint32 | null): boolean {
     return code !== null && code >= "0".code && code <= "9".code;
@@ -118,27 +115,11 @@ function readZone(place: mut<Place>): int64 | null {
     return sign * (int64(hours) * 60 + int64(minutes));
 }
 
-function localMilliseconds(moment: Moment): int64 | null {
-    if (moment.month < 1 || moment.month > 12) return null;
-    if (moment.day < 1 || moment.day > daysInMonth(moment.year, moment.month)) return null;
-    if (moment.hours < 0 || moment.hours > 23) return null;
-    if (moment.minutes < 0 || moment.minutes > 59) return null;
-    if (moment.seconds < 0 || moment.seconds > 59) return null;
-    if (moment.milliseconds < 0 || moment.milliseconds > 999) return null;
-    const days = daysFrom(moment.year, moment.month, moment.day);
-    const hoursMs = int64(moment.hours) * 3_600_000;
-    const minutesMs = int64(moment.minutes) * 60_000;
-    const secondsMs = int64(moment.seconds) * 1_000;
-    const time = hoursMs + minutesMs + secondsMs + int64(moment.milliseconds);
-    return days * 86_400_000 + time;
-}
-
 function finish(moment: Moment, offsetMinutes: int64): int64 | null {
     const local = localMilliseconds(moment);
     if (local === null) return null;
     const total = local - offsetMinutes * 60_000;
-    if (total < MIN_TIME || total > MAX_TIME) return null;
-    return total;
+    return inRange(total) ? total : null;
 }
 
 function finishDate(year: int32, month: int32, day: int32): int64 | null {

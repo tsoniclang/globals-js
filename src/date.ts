@@ -1,9 +1,6 @@
 // Owns the Date API: range checks, construction, accessors, and ISO conversion.
-import { daysFrom, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
+import { daysFrom, inRange, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
 import { parse, write } from "./date/iso";
-
-const MIN_TIME: int64 = -8_640_000_000_000_000;
-const MAX_TIME: int64 = 8_640_000_000_000_000;
 
 declare function nativeNow(): int64;
 
@@ -11,7 +8,7 @@ export class Date {
     private milliseconds: int64;
 
     constructor(milliseconds: int64) {
-        if (milliseconds < MIN_TIME || milliseconds > MAX_TIME) {
+        if (!inRange(milliseconds)) {
             throw new Error("Date is outside the supported range");
         }
         this.milliseconds = milliseconds;
