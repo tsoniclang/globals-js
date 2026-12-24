@@ -38,7 +38,7 @@ export class Math {
 
 **Behavior.** Constants have the IEEE-754 values of JavaScript: `E`, `LN10`,
 `LN2`, `LOG10E`, `LOG2E`, `PI`, `SQRT1_2`, `SQRT2`. `clz32` applies the
-JavaScript 32-bit unsigned conversion to its `float64` input and returns the
+JavaScript 32-bit unsigned conversion to its `int32` input and returns the
 leading-zero count 0-32. `imul` applies the 32-bit integer conversion to both
 inputs, multiplies modulo 2^32 and returns the signed `int32` result. `fround`
 rounds to the nearest binary32 value and returns it as `float64`. `log1p`,
@@ -60,7 +60,8 @@ reproducibility guarantee.
 functions. Constants are evaluated by Tsonic. `math.rules.json` keeps `fails: false`,
 `reenters: false`, `thread: program`, `requires: nothing`, and no input
 retention; each rest form has one read-slice input that the bridge never
-stores.
+stores. The bridge uses bounded calls for long inputs so a list can exceed
+the engine’s argument limit.
 
 **Language dependencies.** Static readonly constants require constant
 initializers and are supported. Rest parameters replace the two-argument

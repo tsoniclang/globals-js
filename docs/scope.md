@@ -23,9 +23,9 @@ The declarations below and the [stream and fetch declarations](scope/web.md) mak
         static sign(x: float64): float64;
         static sqrt(x: float64): float64;
         static cbrt(x: float64): float64;
-        static hypot(x: float64, y: float64): float64;
-        static min(x: float64, y: float64): float64;
-        static max(x: float64, y: float64): float64;
+        static hypot(...values: Slice<float64>): float64;
+        static min(...values: Slice<float64>): float64;
+        static max(...values: Slice<float64>): float64;
         static pow(x: float64, y: float64): float64;
         static exp(x: float64): float64;
         static log(x: float64): float64;

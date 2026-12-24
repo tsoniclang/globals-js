@@ -9,9 +9,9 @@ declare function nativeRound(x: float64): float64;
 declare function nativeSign(x: float64): float64;
 declare function nativeSqrt(x: float64): float64;
 declare function nativeCbrt(x: float64): float64;
-declare function nativeHypot(x: float64, y: float64): float64;
-declare function nativeMin(x: float64, y: float64): float64;
-declare function nativeMax(x: float64, y: float64): float64;
+declare function nativeHypot(values: Slice<float64>): float64;
+declare function nativeMin(values: Slice<float64>): float64;
+declare function nativeMax(values: Slice<float64>): float64;
 declare function nativePow(x: float64, y: float64): float64;
 declare function nativeExp(x: float64): float64;
 declare function nativeLog(x: float64): float64;
@@ -57,9 +57,9 @@ export class Math {
     static sign(x: float64): float64 { return nativeSign(x); }
     static sqrt(x: float64): float64 { return nativeSqrt(x); }
     static cbrt(x: float64): float64 { return nativeCbrt(x); }
-    static hypot(x: float64, y: float64): float64 { return nativeHypot(x, y); }
-    static min(x: float64, y: float64): float64 { return nativeMin(x, y); }
-    static max(x: float64, y: float64): float64 { return nativeMax(x, y); }
+    static hypot(...values: Slice<float64>): float64 { return nativeHypot(values); }
+    static min(...values: Slice<float64>): float64 { return nativeMin(values); }
+    static max(...values: Slice<float64>): float64 { return nativeMax(values); }
     static pow(x: float64, y: float64): float64 { return nativePow(x, y); }
     static exp(x: float64): float64 { return nativeExp(x); }
     static log(x: float64): float64 { return nativeLog(x); }
