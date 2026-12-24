@@ -1,3 +1,4 @@
+import { platformOptions, invalidValueFailure } from "./intl/shared.mjs";
 // Owns the native clock, local-time conversion and platform Date text helpers.
 
 function platformDate(milliseconds) {
@@ -28,19 +29,26 @@ export function nativeToTimeString(milliseconds) {
     return platformDate(milliseconds).toTimeString();
 }
 
-export function nativeLocaleString(milliseconds, hasLocale, locales) {
+function formatLocal(milliseconds, locale, options, method) {
     const date = platformDate(milliseconds);
-    return hasLocale ? date.toLocaleString(locales) : date.toLocaleString();
+    if (locale !== null) Intl.getCanonicalLocales(locale);
+    try {
+        return method.call(date, locale ?? undefined, platformOptions(options));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time options");
+    }
 }
 
-export function nativeLocaleDateString(milliseconds, hasLocale, locales) {
-    const date = platformDate(milliseconds);
-    return hasLocale ? date.toLocaleDateString(locales) : date.toLocaleDateString();
+export function nativeLocaleString(milliseconds, locale, options) {
+    return formatLocal(milliseconds, locale, options, Date.prototype.toLocaleString);
 }
 
-export function nativeLocaleTimeString(milliseconds, hasLocale, locales) {
-    const date = platformDate(milliseconds);
-    return hasLocale ? date.toLocaleTimeString(locales) : date.toLocaleTimeString();
+export function nativeLocaleDateString(milliseconds, locale, options) {
+    return formatLocal(milliseconds, locale, options, Date.prototype.toLocaleDateString);
+}
+
+export function nativeLocaleTimeString(milliseconds, locale, options) {
+    return formatLocal(milliseconds, locale, options, Date.prototype.toLocaleTimeString);
 }
 
 export function nativeLocalToMilliseconds({ data, start, count }) {

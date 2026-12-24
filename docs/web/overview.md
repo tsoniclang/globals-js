@@ -44,7 +44,12 @@ Product source tree (exact):
       crypto.ts, crypto.mjs, crypto.rules.json
       text.ts, text.mjs, text.rules.json
       clone.ts
-      intl.ts (js:intl module entry), intl.mjs, intl.rules.json
+      intl.ts (js:intl module entry)
+      intl/
+        common, collator, date-time-format, number-format, display-names,
+        duration-format, list-format, locale, plural-rules, relative-time-format,
+        segmenter              each has .ts, .mjs and .rules.json
+        shared.ts, shared.mjs  locale lists, option records, errors and parts
       date.ts, date/calendar.ts, date/iso.ts, date/local.ts, date.mjs, date.rules.json
       math.ts, math.mjs, math.rules.json
       console.ts, console.mjs, console.rules.json
@@ -57,7 +62,6 @@ Product source tree (exact):
         streams.ts             typed native stream controller, reader and writer handles
         timers.ts              typed native timer handle
         crypto.ts              typed native crypto handles
-        intl.ts                typed native Intl handles
 
 Native files are thin Node/JS bridges for platform operations that existing
 descriptions cannot express: fetch and body classes, web streams, WebSocket,

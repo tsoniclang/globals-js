@@ -1,3 +1,4 @@
+import { dateTimeFormatOptionsOf, DateTimeFormatOptions, NativeDateTimeFormatOptions } from "./intl/date-time-format";
 // Owns the Date API: range checks, construction, accessors, and ISO conversion.
 import { daysFrom, inRange, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
 import { localMoment } from "./date/local";
@@ -10,9 +11,9 @@ declare function nativeToUTCString(milliseconds: int64): string;
 declare function nativeToString(milliseconds: int64): string;
 declare function nativeToDateString(milliseconds: int64): string;
 declare function nativeToTimeString(milliseconds: int64): string;
-declare function nativeLocaleString(milliseconds: int64, hasLocale: boolean, locales: string): string;
-declare function nativeLocaleDateString(milliseconds: int64, hasLocale: boolean, locales: string): string;
-declare function nativeLocaleTimeString(milliseconds: int64, hasLocale: boolean, locales: string): string;
+declare function nativeLocaleString(milliseconds: int64, locales: string | null, options: NativeDateTimeFormatOptions | null): string;
+declare function nativeLocaleDateString(milliseconds: int64, locales: string | null, options: NativeDateTimeFormatOptions | null): string;
+declare function nativeLocaleTimeString(milliseconds: int64, locales: string | null, options: NativeDateTimeFormatOptions | null): string;
 
 function localOf(milliseconds: int64): Moment {
     return localMoment(milliseconds, nativeLocalOffset(milliseconds));
@@ -188,26 +189,38 @@ export class Date {
     }
 
     toLocaleString(): string {
-        return nativeLocaleString(this.milliseconds, false, "");
+        return nativeLocaleString(this.milliseconds, null, null);
     }
 
     toLocaleString(locales: string): string {
-        return nativeLocaleString(this.milliseconds, true, locales);
+        return nativeLocaleString(this.milliseconds, locales, null);
+    }
+
+    toLocaleString(locales: string, options: DateTimeFormatOptions): string {
+        return nativeLocaleString(this.milliseconds, locales, dateTimeFormatOptionsOf(options));
     }
 
     toLocaleDateString(): string {
-        return nativeLocaleDateString(this.milliseconds, false, "");
+        return nativeLocaleDateString(this.milliseconds, null, null);
     }
 
     toLocaleDateString(locales: string): string {
-        return nativeLocaleDateString(this.milliseconds, true, locales);
+        return nativeLocaleDateString(this.milliseconds, locales, null);
+    }
+
+    toLocaleDateString(locales: string, options: DateTimeFormatOptions): string {
+        return nativeLocaleDateString(this.milliseconds, locales, dateTimeFormatOptionsOf(options));
     }
 
     toLocaleTimeString(): string {
-        return nativeLocaleTimeString(this.milliseconds, false, "");
+        return nativeLocaleTimeString(this.milliseconds, null, null);
     }
 
     toLocaleTimeString(locales: string): string {
-        return nativeLocaleTimeString(this.milliseconds, true, locales);
+        return nativeLocaleTimeString(this.milliseconds, locales, null);
+    }
+
+    toLocaleTimeString(locales: string, options: DateTimeFormatOptions): string {
+        return nativeLocaleTimeString(this.milliseconds, locales, dateTimeFormatOptionsOf(options));
     }
 }

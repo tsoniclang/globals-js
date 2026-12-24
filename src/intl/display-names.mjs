@@ -1,0 +1,34 @@
+// Owns the JavaScript natives for DisplayNames over the platform Intl.DisplayNames.
+import {
+    checkedLocaleTags,
+    invalidValueFailure,
+    platformOptions
+} from "./shared.mjs";
+
+export function nativeCreateDisplayNames(locales, options) {
+    const tags = checkedLocaleTags(locales);
+    try {
+        return new Intl.DisplayNames(tags, platformOptions(options));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid display names options");
+    }
+}
+
+export function nativeDisplayNamesOf(display, code) {
+    try {
+        const result = display.of(code);
+        return result === undefined ? null : result;
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid display name code");
+    }
+}
+
+export function nativeDisplayNamesResolvedOptions(display) {
+    const resolved = display.resolvedOptions();
+    return {
+        locale: resolved.locale,
+        style: resolved.style,
+        type: resolved.type,
+        fallback: resolved.fallback
+    };
+}

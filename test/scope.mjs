@@ -84,6 +84,7 @@ function compare(path, wanted) {
     assert.deepEqual(actual.sort(), wanted.toSorted(), path + " exports and docs/scope.md");
 }
 for (const [path, wanted] of groups) compare(path, wanted);
-const globals = [...groups.values()].flat();
+const globals = [...groups].filter(([path]) => path !== "intl").flatMap(([, members]) => members);
+console.log(groups.get("intl").length + " public signatures and members in js:intl");
 compare("globals", globals);
 console.log(globals.length + " public signatures and members in js:globals");

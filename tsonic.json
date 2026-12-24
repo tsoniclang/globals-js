@@ -21,6 +21,18 @@
         "internal/streams",
         "internal/timers",
         "internal/url",
-        "internal/websocket"
+        "internal/websocket",
+        "intl/collator",
+        "intl/common",
+        "intl/date-time-format",
+        "intl/display-names",
+        "intl/duration-format",
+        "intl/list-format",
+        "intl/locale",
+        "intl/number-format",
+        "intl/plural-rules",
+        "intl/relative-time-format",
+        "intl/segmenter",
+        "intl/shared"
     ]
 }

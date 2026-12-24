@@ -85,8 +85,8 @@ export class DateTimeResolvedOptions {
         calendar: string,
         numberingSystem: string,
         timeZone: string,
-        hour12: boolean,
-        hourCycle: string,
+        hour12: boolean | null,
+        hourCycle: string | null,
         dateStyle: string | null,
         timeStyle: string | null
     );
@@ -94,8 +94,8 @@ export class DateTimeResolvedOptions {
     readonly calendar: string;
     readonly numberingSystem: string;
     readonly timeZone: string;
-    readonly hour12: boolean;
-    readonly hourCycle: string;
+    readonly hour12: boolean | null;
+    readonly hourCycle: string | null;
     readonly dateStyle: string | null;
     readonly timeStyle: string | null;
 }
@@ -144,8 +144,10 @@ export class NumberResolvedOptions {
         unit: string | null,
         notation: string,
         minimumIntegerDigits: int32,
-        minimumFractionDigits: int32,
-        maximumFractionDigits: int32
+        minimumFractionDigits: int32 | null,
+        maximumFractionDigits: int32 | null,
+        minimumSignificantDigits: int32 | null,
+        maximumSignificantDigits: int32 | null
     );
     readonly locale: string;
     readonly numberingSystem: string;
@@ -154,8 +156,10 @@ export class NumberResolvedOptions {
     readonly unit: string | null;
     readonly notation: string;
     readonly minimumIntegerDigits: int32;
-    readonly minimumFractionDigits: int32;
-    readonly maximumFractionDigits: int32;
+    readonly minimumFractionDigits: int32 | null;
+    readonly maximumFractionDigits: int32 | null;
+    readonly minimumSignificantDigits: int32 | null;
+    readonly maximumSignificantDigits: int32 | null;
 }
 
 export class NumberFormat {
@@ -187,14 +191,18 @@ export class PluralRulesResolvedOptions {
         locale: string,
         type: string,
         minimumIntegerDigits: int32,
-        minimumFractionDigits: int32,
-        maximumFractionDigits: int32
+        minimumFractionDigits: int32 | null,
+        maximumFractionDigits: int32 | null,
+        minimumSignificantDigits: int32 | null,
+        maximumSignificantDigits: int32 | null
     );
     readonly locale: string;
     readonly type: string;
     readonly minimumIntegerDigits: int32;
-    readonly minimumFractionDigits: int32;
-    readonly maximumFractionDigits: int32;
+    readonly minimumFractionDigits: int32 | null;
+    readonly maximumFractionDigits: int32 | null;
+    readonly minimumSignificantDigits: int32 | null;
+    readonly maximumSignificantDigits: int32 | null;
 }
 
 export class PluralRules {
@@ -431,39 +439,7 @@ export class Locale {
 }
 ```
 
-```ts
-// src/internal/intl.ts (internal handles, private to js:intl and not exported)
-export class NativeCollator {
-    private constructor();
-}
-export class NativeDateTimeFormat {
-    private constructor();
-}
-export class NativeNumberFormat {
-    private constructor();
-}
-export class NativePluralRules {
-    private constructor();
-}
-export class NativeRelativeTimeFormat {
-    private constructor();
-}
-export class NativeDurationFormat {
-    private constructor();
-}
-export class NativeListFormat {
-    private constructor();
-}
-export class NativeSegmenter {
-    private constructor();
-}
-export class NativeDisplayNames {
-    private constructor();
-}
-export class NativeLocale {
-    private constructor();
-}
-```
+The resolved digit fields are nullable. Significant-digit rounding can omit both fraction fields and fraction rounding can omit both significant fields. Date-only output can omit hourCycle and hour12. Preserve these absences as null.
 
 **Behavior.** The module `js:intl` exports the standard named formatter and
 locale classes and the top-level functions `supportedValuesOf` and
@@ -494,7 +470,7 @@ new `Locale` handles built through a private handle constructor inside
 `Locale`. Formatter handles are not closeable. They own platform state and
 release with their owner. `IntlPart`, resolved option classes, `SegmentData`
 and `Segments` are owned plain-data snapshots. Formatter and `Locale` instances
-keep typed internal handles from `src/internal/intl.ts` as private
+keep typed internal handles in their private modules as private
 implementation details. Public constructors take only locale data and options.
 
 **Ownership and errors.** Options classes and locale slices are copied
@@ -507,17 +483,7 @@ unknown keys or units fail with `ERR_INVALID_ARG_VALUE`. `ListFormat.format`
 takes `Slice<string>` synchronously and never stores it. `Segments.toArray`
 returns a new owned array, and `containing` returns a copied snapshot or null.
 
-**JavaScript implementation.** `intl.mjs` calls the platform `Intl`
-constructors, `Intl.supportedValuesOf` and `Intl.getCanonicalLocales`.
-It maps option fields to a closed option request without dynamic values and
-rejects unknown field combinations before calling. `intl.ts` is the `js:intl`
-module entry and checks literal option strings and units with
-`ERR_INVALID_ARG_VALUE`. Public constructors build platform state from locale
-data and option fields. `intl.rules.json` records synchronous, non-reentrant,
-program-thread, non-failing except documented validation, and no input
-retention. Class names and behavior stay standard. Formatter and `Locale`
-instances store typed native handles listed in `src/internal/intl.ts` only as
-private implementation details. `Date.toLocale*` uses `DateTimeFormat`.
+**JavaScript implementation.** The private modules in `src/intl/` own typed scalar option records, the corresponding native handle, its operations and synchronous rules. The public entry `src/intl.ts` exports only the named classes and functions. Use the common option conversion in `src/intl/shared.mjs` to omit null fields from each record. No class of the program is inspected in JavaScript. Date methods use the same date and time options as the formatter and the platform's own defaults for date, time or both. Invalid locale tags and option values remain distinct failures.
 
 `DurationFormat` uses the platform locale and unit display options. Omitted
 parts are absent. At least one part must be present, all nonzero parts have

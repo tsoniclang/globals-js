@@ -1,0 +1,62 @@
+// Owns the JavaScript natives for DateTimeFormat over the platform Intl.DateTimeFormat.
+import {
+    checkedLocaleTags,
+    invalidValueFailure,
+    partsToRecords,
+    platformOptions
+} from "./shared.mjs";
+
+export function nativeCreateDateTimeFormat(locales, options) {
+    const tags = checkedLocaleTags(locales);
+    try {
+        return new Intl.DateTimeFormat(tags, platformOptions(options));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time format options");
+    }
+}
+
+export function nativeDateTimeFormatFormat(formatter, milliseconds) {
+    try {
+        return formatter.format(Number(milliseconds));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time value");
+    }
+}
+
+export function nativeDateTimeFormatFormatToParts(formatter, milliseconds) {
+    try {
+        return partsToRecords(formatter.formatToParts(Number(milliseconds)));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time value");
+    }
+}
+
+export function nativeDateTimeFormatFormatRange(formatter, start, end) {
+    try {
+        return formatter.formatRange(Number(start), Number(end));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time range");
+    }
+}
+
+export function nativeDateTimeFormatFormatRangeToParts(formatter, start, end) {
+    try {
+        return partsToRecords(formatter.formatRangeToParts(Number(start), Number(end)));
+    } catch (error) {
+        throw invalidValueFailure(error, "Invalid date time range");
+    }
+}
+
+export function nativeDateTimeFormatResolvedOptions(formatter) {
+    const resolved = formatter.resolvedOptions();
+    return {
+        locale: resolved.locale,
+        calendar: resolved.calendar,
+        numberingSystem: resolved.numberingSystem,
+        timeZone: resolved.timeZone,
+        hour12: resolved.hour12 ?? null,
+        hourCycle: resolved.hourCycle ?? null,
+        dateStyle: resolved.dateStyle ?? null,
+        timeStyle: resolved.timeStyle ?? null
+    };
+}

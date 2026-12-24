@@ -160,12 +160,15 @@ The declarations below and the [stream and fetch declarations](scope/web.md) mak
         toTimeString(): string;
         toLocaleString(): string;
         toLocaleString(locales: string): string;
+        toLocaleString(locales: string, options: DateTimeFormatOptions): string;
 
         toLocaleDateString(): string;
         toLocaleDateString(locales: string): string;
+        toLocaleDateString(locales: string, options: DateTimeFormatOptions): string;
 
         toLocaleTimeString(): string;
         toLocaleTimeString(locales: string): string;
+        toLocaleTimeString(locales: string, options: DateTimeFormatOptions): string;
 
     }
 

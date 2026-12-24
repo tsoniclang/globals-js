@@ -76,7 +76,7 @@ can change between calls, local getters are evaluated when called; the stored
 milliseconds never change. `toISOString` keeps the existing ISO writer.
 `toUTCString` uses the platform UTC text form. `toString`, `toDateString` and
 `toTimeString` use the platform local text forms. `toLocale*` delegate to
-`Intl.DateTimeFormat` with the given locale and options; without a locale the
+the native Date locale methods with the same typed options as `Intl.DateTimeFormat`; without a locale the
 platform default is used, and the result is plain text.
 
 **Ownership and errors.** `Date` is a value class: it owns only an `int64` and
