@@ -1,0 +1,21 @@
+{
+  "name": "@tsonic/globals-js",
+  "version": "0.1.0",
+  "description": "The library js:globals for programs in Tsonic: Math, Date, console and the functions for URIs.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tsoniclang/globals-js.git"
+  },
+  "files": [
+    "src",
+    "tsonic.json"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node test/run.mjs"
+  }
+}

@@ -1,0 +1,15 @@
+min(1, NaN) is NaN: true
+min(NaN, 1) is NaN: true
+max(1, NaN) is NaN: true
+max(NaN, 1) is NaN: true
+min(0, -0) is negative zero: true
+min(-0, 0) is negative zero: true
+max(0, -0) is positive zero: true
+max(-0, 0) is positive zero: true
+min(-inf, 5) is -inf: true
+max(inf, 5) is inf: true
+min(inf, 5) is 5: true
+max(-inf, 5) is 5: true
+min(1e308, -1e308) is -1e308: true
+max(1e308, -1e308) is 1e308: true
+min(1e308, 1e307) is 1e307: true
