@@ -87,18 +87,17 @@ with `Error` for an invalid locale (platform message) or invalid option
 
 **JavaScript implementation.** `date.mjs` already provides the clock. It adds
 `nativeLocalOffset(milliseconds: int64): int32`,
-`nativeLocalToMilliseconds(year: int32, month: int32, day: int32, hours: int32, minutes: int32, seconds: int32, milliseconds: int32): int64 | null`
+`nativeLocalToMilliseconds(parts: Slice<int32>): int64 | null`
 using platform local Date operations (`getTimezoneOffset`, local Date with
 `setFullYear` so years 0-99 stay literal), and local/UTC text helpers for the
 platform text forms. `date.rules.json` marks the offset/text queries
-non-failing for in-range milliseconds, local-to-milliseconds failing only by
-returning null for out-of-range results, thread program, and no input
-retention. `date/local.ts` computes local wall parts in Tsonic
+non-failing for in-range milliseconds. Both offset and conversion can run on
+any thread and retain no inputs. Conversion requires exactly seven parts
+(year as written, zero-based month, day, hours, minutes, seconds, milliseconds).
+It throws on a wrong count and returns null for an out-of-range instant. `date/local.ts` computes local wall parts in Tsonic
 from the offset and the existing calendar; the bridge text helpers supply the
 platform local/UTC text forms; `date/iso.ts` keeps strict parsing and ISO
-writing. No `Date.parse` local-time form is added. The existing
-`docs/design.md` §5 sentence that local time is not offered must be updated
-when these local forms land; its immutability rules stay unchanged.
+writing. No `Date.parse` local-time form is added.
 
 **Omissions.** All mutating setters (`setTime`, `set*`, `setUTC*`) are omitted
 because `Date` is immutable by design; use a new `Date` value. Legacy

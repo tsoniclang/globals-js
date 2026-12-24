@@ -62,9 +62,9 @@ functions. Constants are evaluated by Tsonic. `math.rules.json` keeps `fails: fa
 retention; each rest form has one read-slice input that the bridge never
 stores.
 
-**Language dependencies.** Class constants use the rule for static readonly
-members of a class with a body. Rest parameters replace the two-argument
-overloads when the compiler supports them.
+**Language dependencies.** Static readonly constants require constant
+initializers and are supported. Rest parameters replace the two-argument
+overloads while keeping existing two-argument calls source compatible.
 
 ### Number
 
@@ -85,9 +85,9 @@ export class Number {
 
 `src/math.ts` owns both classes. The predicates take a number without
 coercion, are total and keep nothing. Check both safe-integer limits, their
-next neighbors, fractions, negative zero, infinity and NaN. Nonfinite
-constants require a constant expression for each special floating value.
-No boxed Number object, string coercion or mutable static field is exposed.
+next neighbors, fractions, negative zero, infinity and NaN. Each static
+constant has a constant initializer. No boxed Number object, string coercion or
+mutable static field is exposed.
 
 **Tests.** `contract/cases/math/constants.ts`, `clz32-edges.ts`,
 `imul-overflow.ts`, `fround-precision.ts`, `log1p-small.ts`,

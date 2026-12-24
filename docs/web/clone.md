@@ -20,6 +20,6 @@ state. The same source contract applies on every target.
 
 ### Cases
 
-Check a scalar, independent copies of a list of values and a record, a class
+Check a scalar, an independent record copy, a class
 with copy permission and a copied handle with shared identity. Check rejection
-of an owner without Copyable separately from the successful programs.
+of a list and of an owner without Copyable separately from the successful programs.

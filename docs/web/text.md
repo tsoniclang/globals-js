@@ -7,7 +7,7 @@ export class TextEncoder {
     constructor();
     readonly encoding: string;
     encode(text: string): uint8[];
-    encodeInto(text: string, destination: mut<uint8[]>): TextEncodeIntoResult;
+    encodeInto(text: string, destination: mut<Slice<uint8>>): TextEncodeIntoResult;
 }
 
 export class TextEncodeIntoResult {
@@ -34,40 +34,46 @@ export class TextDecoder {
     readonly encoding: string;
     readonly fatal: boolean;
     readonly ignoreBOM: boolean;
-    decode(): string;
-    decode(input: Slice<uint8>): string;
-    decode(input: Slice<uint8>, options: TextDecodeOptions): string;
+    decode(this: mut<TextDecoder>): string;
+    decode(this: mut<TextDecoder>, input: Slice<uint8>): string;
+    decode(
+        this: mut<TextDecoder>,
+        input: Slice<uint8>,
+        options: TextDecodeOptions
+    ): string;
 }
 ```
 
 **Behavior.** `TextEncoder` always encodes UTF-8. `encode` returns a new owned
 byte array. `encodeInto` writes as many complete UTF-8 bytes as fit in
 `destination` without resizing it and returns the UTF-16 code units read and
-bytes written; it never splits a code point across the end. `TextDecoder`
-supports platform labels; `encoding` returns the canonical name. `decode()`
+bytes written. It never splits a code point across the end. `TextDecoder`
+supports platform labels. `encoding` returns the canonical name. `decode()`
 with no input finishes a streaming decoder and returns any remaining text.
-With `stream: true`, trailing incomplete bytes are kept for the next call; with
-`stream` false or absent, incomplete trailing bytes fail or become replacement
-characters according to `fatal`. `fatal` defaults false and `ignoreBOM` false.
-The BOM is stripped unless `ignoreBOM` is true.
+With `stream: true`, trailing incomplete bytes are kept for the next call.
+With `stream` false or absent, incomplete trailing bytes fail or become
+replacement characters according to `fatal`. `fatal` defaults false and
+`ignoreBOM` false. The BOM is stripped unless `ignoreBOM` is true. Every
+`decode` overload changes the decoder's streaming state and therefore requires
+`this: mut<TextDecoder>`.
 
-**Ownership and errors.** `TextEncoder` and `TextDecoder` are handles; the
-decoder keeps streaming state between calls. Neither has a platform close
-operation, so no close duty or finalizer is added. Byte inputs are
-`Slice<uint8>` used only during the call and never retained. Results are owned
-`uint8[]` or `string`. Unknown labels, invalid option values and invalid UTF-8
-with `fatal: true` throw `Error` with prefixes `ERR_INVALID_ARG_VALUE` or
-`ERR_ENCODING_INVALID`.
+**Ownership and errors.** `TextEncoder` and `TextDecoder` are handles. The
+decoder keeps streaming state between calls and changes that state through
+`this: mut<TextDecoder>`. Neither has a platform close operation, so no close
+duty or finalizer is added. Byte inputs are `Slice<uint8>` used only during
+the call and never retained. Results are owned `uint8[]` or `string`. Unknown
+labels, invalid option values and invalid UTF-8 with `fatal: true` throw
+`Error` with prefixes `ERR_INVALID_ARG_VALUE` or `ERR_ENCODING_INVALID`.
 
-**JavaScript implementation.** `text.mjs` calls global `TextEncoder` and `TextDecoder`.
-`text.rules.json` marks the calls synchronous and failing only for the
-documented label/option/decoding errors, thread program, keeping no input
-loans, and the decoder as a handle with no finalizer duty. `encodeInto` writes
-only the destination contents and reports counts; it does not replace the
-destination array.
+**JavaScript implementation.** `text.mjs` calls global `TextEncoder` and
+`TextDecoder`. `text.rules.json` marks the calls synchronous and failing only
+for the documented label, option and decoding errors, thread program, keeping
+no input loans, and the decoder as a handle with no finalizer duty. `encodeInto`
+writes only the destination contents and reports counts. It does not replace
+the destination array.
 
 **Omissions.** `TextEncoderStream` and `TextDecoderStream` are omitted until
-streams can carry typed text chunks; `streams.md` defines concrete byte-only
+streams can carry typed text chunks. `streams.md` defines concrete byte-only
 web streams, so adding text stream classes would introduce duplicate stream
 ownership or open generic chunks. Programs combine `TextEncoder.encode` or
 `TextDecoder.decode` with byte streams. Direct access to internal decoder state
