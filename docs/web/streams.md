@@ -42,16 +42,18 @@ export class ReadableStreamReadResult {
     readonly value: uint8[] | null;
 }
 
-export class ReadableStreamDefaultReader implements ImplicitlyCopyable {
-    constructor(handle: NativeReadableStreamDefaultReader);
+export class ReadableStreamDefaultReader implements Copyable {
+    constructor(handle: NativeReadableStreamDefaultReader, lease: owned<Shared<StreamLifetime> | null>);
     read(): Task<ReadableStreamReadResult>;
     cancel(reason: string): Task<void>;
     releaseLock(): void;
     closed(): Task<void>;
 }
 
-export class ReadableStream implements ImplicitlyCopyable {
+export class ReadableStream implements Copyable {
     constructor(handle: NativeReadableStream);
+    constructor(source: owned<AsyncSequence<uint8[]>>, lifetime: owned<StreamLifetime>);
+    constructor(handle: NativeReadableStream, lease: owned<Shared<StreamLifetime> | null>);
     constructor();
     constructor(source: owned<ReadableStreamSource>);
     constructor(source: owned<ReadableStreamSource>, strategy: StreamStrategy);
@@ -122,7 +124,7 @@ export class TransformStream implements ImplicitlyCopyable {
     constructor();
     constructor(transformer: owned<TransformStreamTransformer>);
     constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
-    pipeFrom(source: NativeReadableStream): ReadableStream;
+    pipeFrom(source: NativeReadableStream, lease: owned<Shared<StreamLifetime> | null>): ReadableStream;
     readable(): ReadableStream;
     writable(): WritableStream;
 }
@@ -211,9 +213,12 @@ with `ERR_INVALID_ARG_VALUE`. All stream controllers, readers and writers take
 typed internal handles from `src/internal/streams.ts`. Programs obtain them
 through their stream constructors or callbacks.
 
-**Ownership and errors.** All stream, reader, writer, controller and transform
-handles have explicit consumption, cancel or abort paths. There are no
-finalizers. `enqueue` and `write` take `owned<uint8[]>`. Reader results return
+**Ownership and errors.** Ordinary streams have explicit consumption,
+cancel or abort paths. A fetch body additionally owns its cancellation
+guard. A stream or reader capable of carrying that guard is `Copyable`.
+Use `copy` to retain another owner. Only fetch bodies allocate a shared
+lifetime. It follows the reader, pending read, iterator, pipe or tee branches
+until the last owner releases it. No garbage collector finalizer is used. `enqueue` and `write` take `owned<uint8[]>`. Reader results return
 owned `uint8[] | null`. The source, sink and transformer fields are read
 synchronously when the stream is constructed and the installed callbacks are
 retained by the stream. No loan crosses a callback or await. `pipeTo` reads its

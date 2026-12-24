@@ -31,6 +31,11 @@ function exportsOf(path, parents = []) {
             }
             continue;
         }
+        const alias = source.match(/^type (\w+) = [^;]+;/);
+        if (alias) {
+            add(alias[1], [plain(alias[0].slice(0, -1))]);
+            continue;
+        }
         const [, kind, name] = source.match(/^(?:async )?(function|class|interface) (\w+)/) ?? assert.fail(path + " unrecognized export " + source.split("\n")[0]);
         const open = source.indexOf("{");
         assert(open > 0, path + " missing declaration body for " + name);
@@ -45,7 +50,9 @@ function exportsOf(path, parents = []) {
     return found;
 }
 
-const page = readFileSync(join(root, "docs/scope.md"), "utf8");
+const folder = join(root, "docs/scope");
+const pages = [join(root, "docs/scope.md"), ...readdirSync(folder).filter(file => file.endsWith(".md")).sort().map(file => join(folder, file))];
+const page = pages.map(file => readFileSync(file, "utf8")).join("\n");
 const groups = new Map();
 for (const section of page.split(/^## /m)) {
     const heading = section.match(/^([\w/]+)\.ts\n/);

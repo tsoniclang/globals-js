@@ -15,7 +15,7 @@ export class HeaderEntry {
     readonly value: string;
 }
 
-export class Headers {
+export class Headers implements ImplicitlyCopyable {
     constructor();
     constructor(pairs: Slice<HeaderPair>);
     constructor(init: Headers);
@@ -32,7 +32,9 @@ export class Headers {
     forEach(callback: (entry: HeaderEntry) => void): void;
 }
 
-export class Blob {
+export class Blob implements ImplicitlyCopyable {
+    constructor(handle: NativeBlob);
+    prepare(target: mut<FetchInput<NativeBlob>>): void;
     constructor(data: Slice<uint8>, mediaType: string);
     constructor(text: string, mediaType: string);
     readonly size: int64;
@@ -45,7 +47,8 @@ export class Blob {
     slice(start: int64, end: int64, mediaType: string): Blob;
 }
 
-export class File {
+export class File implements ImplicitlyCopyable {
+    prepare(target: mut<FetchInput<NativeBlob>>): void;
     constructor(data: Slice<uint8>, name: string, mediaType: string, lastModified: int64);
     readonly name: string;
     readonly lastModified: int64;
@@ -73,7 +76,9 @@ export class FormDataEntry {
     readonly fileName: string | null;
 }
 
-export class FormData {
+export class FormData implements ImplicitlyCopyable {
+    constructor(handle: NativeFormData);
+    prepare(target: mut<FetchInput<NativeFormData>>): void;
     constructor();
     append(this: mut<FormData>, name: string, value: string): void;
     append(this: mut<FormData>, name: string, value: Slice<uint8>, fileName: string): void;
@@ -115,7 +120,8 @@ export class RequestInit {
     priority: string | null;
 }
 
-export class Request {
+export class Request implements ImplicitlyCopyable {
+    prepare(target: mut<FetchInput<NativeRequest>>): void;
     constructor(input: string);
     constructor(input: string, init: RequestInit);
     constructor(input: URL);
@@ -153,6 +159,7 @@ export class ResponseInit {
 }
 
 export class Response {
+    constructor(handle: NativeResponse, hold: owned<BodyHold>);
     constructor();
     constructor(body: Slice<uint8>);
     constructor(body: Slice<uint8>, init: ResponseInit);
@@ -266,6 +273,12 @@ owns its reader and early sequence close releases that reader. `Headers`,
 `Blob`, `File` and `FormData` are handles without a close duty. `Blob.bytes`
 and `Blob.text` results are owned copies.
 
+**Library-only inputs.** Programs cannot name the internal handle types,
+`BodyHold` or `FetchInput`. Preparation transfers a reference to an opaque
+platform object within the library. Form serialization uses the same
+entry storage, retaining file names and media types. An active body guard
+owns its abort registration. Completion or release removes that registration.
+
 **JavaScript implementation.** `fetch.mjs` calls global `fetch`, `Headers`,
 `Request`, `Response`, `Blob`, `File`, `FormData` and platform body streams by
 their standard names only inside the wrapper. Native calls return Promise and
@@ -276,7 +289,7 @@ cancel. `Blob.stream`, `File.stream`, `Response.body` and `Request.body` wrap
 the platform byte stream in the `streams.ts` handle without a second stream
 implementation. Body async iterables become `AsyncSequence<uint8[]>` through
 the target conversion. The target converts tasks to and from Promises under
-design section 8. Internal waits use the single `src/internal/wake.ts` module.
+design section 8.
 
 **Omissions.** `Response.json`, `Request.json` and `Response.arrayBuffer`/
 `Request.arrayBuffer`/`Blob.arrayBuffer` are omitted: JSON is not in the
@@ -302,6 +315,10 @@ are absent.
 `response-last-owner.ts`, `form-data-get-all.ts`,
 `request-response-no-init.ts`.
 
+
+The installed examples in `contract/cases/fetch` check data URLs,
+multipart files and media types, empty streams, cloning, chunk reads,
+repeated use, abort and loopback connection lifetime.
 
 ### Response lifetime
 

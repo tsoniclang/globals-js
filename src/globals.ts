@@ -13,3 +13,4 @@ export { EventInit, Event, EventTarget, AddEventListenerOptions, EventSubscripti
 export { AbortController, AbortSignal } from "./abort";
 export { WebSocket, WebSocketMessage, WebSocketCloseEvent } from "./websocket";
 export { StreamStrategy, PipeToOptions, ReadableStreamDefaultController, ReadableStreamSource, ReadableStreamReadResult, ReadableStreamDefaultReader, ReadableStream, WritableStreamDefaultController, WritableStreamSink, WritableStreamDefaultWriter, WritableStream, TransformStreamDefaultController, TransformStreamTransformer, TransformStream, CompressionStream, DecompressionStream } from "./streams";
+export { Headers, Blob, File, FormData, Request, Response, HeaderEntry, HeaderPair, FormDataEntry, RequestInit, ResponseInit, fetch } from "./fetch";

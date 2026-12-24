@@ -1,0 +1,74 @@
+import { console, fetch, RequestInit, AbortController, ReadableStreamDefaultReader } from "js:globals";
+
+async function before(url: string): Task<void> {
+    const pending = fetch(url + "/early");
+    let check = await fetch(url + "/wait");
+    console.log(await check.text());
+}
+
+async function after(url: string): Task<void> {
+    let pending = await fetch(url + "/unread");
+    if (pending.status !== 200) throw new Error("headers");
+}
+
+async function values(url: string): Task<void> {
+    let pending = await fetch(url + "/values");
+    const sequence = pending.values();
+}
+
+async function reader(url: string): Task<void> {
+    let pending = await fetch(url + "/reader");
+    const body = pending.body();
+    if (body !== null) {
+        const source = body.getReader();
+        const item = source.read();
+    }
+}
+
+async function idle(url: string): Task<void> {
+    let request = await fetch(url + "/idle");
+    const body = request.body();
+    if (body === null) throw new Error("no body");
+    const first = body.getReader();
+    const last = copy(first);
+}
+
+async function copied(url: string): Task<ReadableStreamDefaultReader> {
+    let request = await fetch(url + "/slow");
+    const body = request.body();
+    if (body === null) throw new Error("no body");
+    const first = body.getReader();
+    return copy(first);
+}
+
+export async function main(): Task<void> {
+    const url = "http://127.0.0.1:0";
+    await before(url);
+    await after(url);
+    await values(url);
+    await reader(url);
+    await idle(url);
+    const last = await copied(url);
+    const first = await last.read();
+    if (first.value === null || first.value.count !== 7) throw new Error("copy closed too early");
+    const eof = await last.read();
+    if (!eof.done) throw new Error("expected EOF");
+    let response = await fetch(url + "/slow");
+    let clone = response.clone();
+    response.cancelBody();
+    console.log(await clone.text());
+    let init = new RequestInit();
+    init.method = "POST";
+    init.body = "sent";
+    let echo = await fetch(url + "/echo", move(init));
+    console.log(await echo.text());
+    let controller = new AbortController();
+    let options = new RequestInit();
+    options.signal = controller.signal;
+    let stalled = await fetch(url + "/stall", move(options));
+    const read = stalled.readChunk();
+    controller.abort("stop");
+    try { const data = await move(read); } catch (error) { console.log(error.message); }
+    let check = await fetch(url + "/check");
+    console.log(await check.text());
+}

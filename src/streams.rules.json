@@ -1,5 +1,4 @@
 {
-    "NativeReadableStream": {"category": "handle", "identity": true, "sendable": false, "shareable": false},
     "NativeWritableStream": {"category": "handle", "identity": true, "sendable": false, "shareable": false},
     "NativeTransformStream": {"category": "handle", "identity": true, "sendable": false, "shareable": false},
     "NativePipeAbort": {"category": "handle", "identity": true, "sendable": false, "shareable": false},

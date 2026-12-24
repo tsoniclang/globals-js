@@ -3,6 +3,8 @@ import { AbortSignal } from "./abort";
 import { EventSubscription } from "./events";
 import type { NativeAbortSignal } from "./internal/abort";
 import {
+    NativeReadableStream,
+    StreamLifetime,
     NativeReadableStreamDefaultController,
     NativeReadableStreamDefaultReader,
     NativeWritableStreamDefaultController,
@@ -10,7 +12,6 @@ import {
     NativeTransformStreamDefaultController
 } from "./internal/streams";
 
-declare class NativeReadableStream implements ImplicitlyCopyable {}
 declare class NativeWritableStream implements ImplicitlyCopyable {}
 declare class NativeTransformStream implements ImplicitlyCopyable {}
 declare class NativePipeAbort implements ImplicitlyCopyable {}
@@ -146,20 +147,23 @@ export class ReadableStreamReadResult {
     }
 }
 
-async function readFromReader(handle: NativeReadableStreamDefaultReader): Task<ReadableStreamReadResult> {
-    const ownedHandle = copy(handle);
-    const result = await nativeReaderRead(ownedHandle);
+async function readFromReader(handle: NativeReadableStreamDefaultReader, lease: owned<Shared<StreamLifetime> | null>): Task<ReadableStreamReadResult> {
+    const result = await nativeReaderRead(handle);
     const { done, value } = move(result);
     return new ReadableStreamReadResult(done, move(value));
 }
 
-export class ReadableStreamDefaultReader implements ImplicitlyCopyable {
+export class ReadableStreamDefaultReader implements Copyable {
+    private readonly lease: Shared<StreamLifetime> | null;
     private readonly handle: NativeReadableStreamDefaultReader;
-    constructor(handle: NativeReadableStreamDefaultReader) { this.handle = handle; }
-    read(): Task<ReadableStreamReadResult> { return readFromReader(this.handle); }
+    constructor(handle: NativeReadableStreamDefaultReader, lease: owned<Shared<StreamLifetime> | null>) {
+        this.handle = handle;
+        this.lease = move(lease);
+    }
+    read(): Task<ReadableStreamReadResult> { return readFromReader(this.handle, copy(this.lease)); }
     cancel(reason: string): Task<void> { return nativeReaderCancel(this.handle, reason); }
     releaseLock(): void { nativeReaderReleaseLock(this.handle); }
-    closed(): Task<void> { return nativeReaderClosed(this.handle); }
+    closed(): Task<void> { return whileLive(nativeReaderClosed(this.handle), copy(this.lease)); }
 }
 
 function wrapReadableStart(callback: owned<ReadablePublicStart>): ReadStart {
@@ -222,16 +226,37 @@ async function pipeToTask(
     }
 }
 
-export class ReadableStream implements ImplicitlyCopyable {
+async function whileLive(task: owned<Task<void>>, lease: owned<Shared<StreamLifetime> | null>): Task<void> {
+    await move(task);
+}
+
+async function* valuesWhileLive(
+    source: owned<AsyncSequence<uint8[]>>, lease: owned<Shared<StreamLifetime>>
+): AsyncSequence<uint8[]> {
+    for await (const chunk of move(source)) yield move(chunk);
+}
+
+export class ReadableStream implements Copyable {
+    private readonly lease: Shared<StreamLifetime> | null;
     private readonly handle: NativeReadableStream;
-    constructor() { this.handle = nativeReadableStreamEmpty(); }
+    constructor() { this.handle = nativeReadableStreamEmpty(); this.lease = null; }
     constructor(source: owned<ReadableStreamSource>) {
+        this.lease = null;
         this.handle = createReadableStream(move(source), false, 0);
     }
     constructor(source: owned<ReadableStreamSource>, strategy: StreamStrategy) {
+        this.lease = null;
         this.handle = createReadableStream(move(source), true, strategy.highWaterMark);
     }
-    constructor(handle: NativeReadableStream) { this.handle = handle; }
+    constructor(handle: NativeReadableStream) { this.handle = handle; this.lease = null; }
+    constructor(source: owned<AsyncSequence<uint8[]>>, lifetime: owned<StreamLifetime>) {
+        this.handle = nativeReadableStreamFromSequence(move(source));
+        this.lease = new Shared<StreamLifetime>(move(lifetime));
+    }
+    constructor(handle: NativeReadableStream, lease: owned<Shared<StreamLifetime> | null>) {
+        this.handle = handle;
+        this.lease = move(lease);
+    }
     static from(source: owned<AsyncSequence<uint8[]>>): ReadableStream {
         return new ReadableStream(nativeReadableStreamFromSequence(move(source)));
     }
@@ -240,27 +265,31 @@ export class ReadableStream implements ImplicitlyCopyable {
     }
     values(): AsyncSequence<uint8[]> {
         if (this.locked()) throw new Error("ERR_STREAM_LOCKED: ReadableStream is locked");
-        return nativeReadableStreamValues(this.handle);
+        const source = nativeReadableStreamValues(this.handle);
+        if (this.lease === null) return move(source);
+        return valuesWhileLive(move(source), copy(this.lease));
     }
     getReader(): ReadableStreamDefaultReader {
         if (this.locked()) throw new Error("ERR_STREAM_LOCKED: ReadableStream is locked");
-        return new ReadableStreamDefaultReader(nativeReadableStreamGetReader(this.handle));
+        return new ReadableStreamDefaultReader(nativeReadableStreamGetReader(this.handle), copy(this.lease));
     }
     locked(): boolean { return nativeReadableStreamLocked(this.handle); }
     cancel(reason: string): Task<void> { return nativeReadableStreamCancel(this.handle, reason); }
     pipeTo(destination: WritableStream): Task<void> {
-        return destination.pipeFrom(this.handle, new PipeToOptions());
+        return this.pipeTo(destination, new PipeToOptions());
     }
     pipeTo(destination: WritableStream, options: PipeToOptions): Task<void> {
-        return destination.pipeFrom(this.handle, options);
+        const task = destination.pipeFrom(this.handle, options);
+        if (this.lease === null) return move(task);
+        return whileLive(move(task), copy(this.lease));
     }
     pipeThrough(transform: TransformStream): ReadableStream {
-        return transform.pipeFrom(this.handle);
+        return transform.pipeFrom(this.handle, copy(this.lease));
     }
     tee(): ReadableStream[] {
         const handles = nativeReadableStreamTee(this.handle);
         let result: ReadableStream[] = [];
-        for (const handle of handles) result.add(new ReadableStream(copy(handle)));
+        for (const handle of handles) result.add(new ReadableStream(copy(handle), copy(this.lease)));
         return move(result);
     }
 }
@@ -434,9 +463,9 @@ export class TransformStream implements ImplicitlyCopyable {
             move(transformer), true, writableStrategy.highWaterMark, readableStrategy.highWaterMark
         );
     }
-    pipeFrom(source: NativeReadableStream): ReadableStream {
+    pipeFrom(source: NativeReadableStream, lease: owned<Shared<StreamLifetime> | null>): ReadableStream {
         nativePipeThrough(source, this.handle);
-        return this.readable();
+        return new ReadableStream(nativeTransformReadable(this.handle), move(lease));
     }
     readable(): ReadableStream { return new ReadableStream(nativeTransformReadable(this.handle)); }
     writable(): WritableStream { return new WritableStream(nativeTransformWritable(this.handle)); }
