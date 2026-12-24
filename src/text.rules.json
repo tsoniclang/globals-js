@@ -3,8 +3,7 @@
     "category": "handle",
     "identity": true,
     "sendable": false,
-    "shareable": false,
-    "contains": [["nothing"]]
+    "shareable": false
   },
   "nativeCreateTextDecoder": {
     "fails": true,
