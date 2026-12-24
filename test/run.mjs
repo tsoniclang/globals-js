@@ -1,6 +1,7 @@
 // Builds each case of contract/ as a package that has this library installed, runs it, and compares the output.
 //   node test/run.mjs [PART…]
 // TSONIC_JS is the start file of another tsonic-js. Without it the installed command is used.
+import { withFrames } from "./websocket.mjs";
 import { urlCases } from "./url-cases.mjs";
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, copyFileSync, writeFileSync } from "node:fs";
@@ -25,13 +26,19 @@ function difference(wanted, given) {
     return at < 0 ? `more output: ${JSON.stringify(b[a.length])}` : `line ${at + 1}: wanted ${JSON.stringify(a[at])}, is ${JSON.stringify(b[at])}`;
 }
 
-async function check(name, folder) {
+async function check(name, folder, socketUrl) {
+    if (name === "websocket/frames.ts" && socketUrl === undefined) {
+        return withFrames(url => check(name, folder, url));
+    }
     mkdirSync(join(folder, "src"), { recursive: true });
     mkdirSync(join(folder, "node_modules/@tsonic"), { recursive: true });
     symlinkSync(root, join(folder, "node_modules", library), "dir");
     const generated = name === urls ? urlCases() : null;
     if (generated) writeFileSync(join(folder, "src/main.ts"), generated.source);
-    else copyFileSync(join(cases, name), join(folder, "src/main.ts"));
+    else if (socketUrl) {
+        const program = readFileSync(join(cases, name), "utf8").replace("ws://127.0.0.1:0", socketUrl);
+        writeFileSync(join(folder, "src/main.ts"), program);
+    } else copyFileSync(join(cases, name), join(folder, "src/main.ts"));
     writeFileSync(join(folder, "package.json"), JSON.stringify({ private: true, type: "module", dependencies: { [library]: "*" } }));
     writeFileSync(join(folder, "tsonic.json"), JSON.stringify({ main: "src/main.ts", targets: ["js"] }));
     const built = await run([...command, "build"], folder);

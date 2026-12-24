@@ -11,6 +11,7 @@
         "internal/events",
         "internal/reporterror",
         "internal/timers",
-        "internal/url"
+        "internal/url",
+        "internal/websocket"
     ]
 }

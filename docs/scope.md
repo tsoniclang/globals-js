@@ -404,3 +404,40 @@ None. They belong to the language ([design](design.md), section 4).
         throwIfAborted(): void;
         onAbort(this: mut<AbortSignal>, listener: owned<() => void>): EventSubscription;
     }
+
+## websocket.ts
+
+    export class WebSocketMessage {
+        constructor(data: string);
+        constructor(data: Slice<uint8>);
+        readonly data: string | uint8[];
+    }
+
+    export class WebSocketCloseEvent {
+        constructor(code: int32, reason: string, wasClean: boolean);
+        readonly code: int32;
+        readonly reason: string;
+        readonly wasClean: boolean;
+    }
+
+    export class WebSocket {
+        static readonly CONNECTING: uint8 = 0;
+        static readonly OPEN: uint8 = 1;
+        static readonly CLOSING: uint8 = 2;
+        static readonly CLOSED: uint8 = 3;
+        constructor(url: string);
+        constructor(url: string, protocols: Slice<string>);
+        readonly url: string;
+        protocol(): string;
+        extensions(): string;
+        readyState(): uint8;
+        bufferedAmount(): int64;
+        send(data: string): void;
+        send(data: Slice<uint8>): void;
+        close(): void;
+        close(code: int32, reason: string): void;
+        onOpen(listener: owned<() => void>): EventSubscription;
+        onMessage(listener: owned<(message: WebSocketMessage) => void>): EventSubscription;
+        onError(listener: owned<(error: Error) => void>): EventSubscription;
+        onClose(listener: owned<(event: WebSocketCloseEvent) => void>): EventSubscription;
+    }
