@@ -1,0 +1,16 @@
+{
+  "NativeTimer": {
+    "category": "handle",
+    "identity": true,
+    "sendable": false,
+    "shareable": false,
+    "contains": [["nothing"]]
+  },
+  "NativeTimer.constructor": {
+    "fails": false,
+    "reenters": false,
+    "thread": "program",
+    "requires": "nothing",
+    "inputs": []
+  }
+}

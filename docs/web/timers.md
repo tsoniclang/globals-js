@@ -3,7 +3,7 @@
 ### Timers and scheduling
 
 ```ts
-export class Timer {
+export class Timer implements ImplicitlyCopyable {
     constructor(handle: NativeTimer);
     cancel(): void;
     refresh(): void;
@@ -27,7 +27,7 @@ export function queueMicrotask(callback: owned<() => void>): void;
 
 ```ts
 // src/internal/timers.ts (internal handle, not exported from globals.ts)
-export class NativeTimer {
+export declare class NativeTimer implements ImplicitlyCopyable {
     private constructor();
 }
 ```

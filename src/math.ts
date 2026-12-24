@@ -40,6 +40,15 @@ declare function nativeRandom(): float64;
 export class Math {
     private constructor() {}
 
+    static readonly E: float64 = 2.718281828459045;
+    static readonly LN10: float64 = 2.302585092994046;
+    static readonly LN2: float64 = 0.6931471805599453;
+    static readonly LOG10E: float64 = 0.4342944819032518;
+    static readonly LOG2E: float64 = 1.4426950408889634;
+    static readonly PI: float64 = 3.141592653589793;
+    static readonly SQRT1_2: float64 = 0.7071067811865476;
+    static readonly SQRT2: float64 = 1.4142135623730951;
+
     static abs(x: float64): float64 { return nativeAbs(x); }
     static ceil(x: float64): float64 { return nativeCeil(x); }
     static floor(x: float64): float64 { return nativeFloor(x); }
@@ -79,6 +88,12 @@ export class Math {
 
 export class Number {
     private constructor() {}
+
+    static readonly EPSILON: float64 = 2.220446049250313e-16;
+    static readonly MAX_VALUE: float64 = 1.7976931348623157e308;
+    static readonly MIN_VALUE: float64 = 5e-324;
+    static readonly MAX_SAFE_INTEGER: float64 = 9007199254740991;
+    static readonly MIN_SAFE_INTEGER: float64 = -9007199254740991;
 
     static isFinite(value: float64): boolean {
         return finiteValue(value);
