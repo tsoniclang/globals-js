@@ -16,6 +16,6 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node test/scope.mjs && node test/run.mjs"
+    "test": "node test/scope.mjs && node test/streams.mjs && node test/run.mjs"
   }
 }

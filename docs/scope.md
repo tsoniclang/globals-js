@@ -441,3 +441,136 @@ None. They belong to the language ([design](design.md), section 4).
         onError(listener: owned<(error: Error) => void>): EventSubscription;
         onClose(listener: owned<(event: WebSocketCloseEvent) => void>): EventSubscription;
     }
+
+## streams.ts
+
+    export class StreamStrategy implements ImplicitlyCopyable {
+        constructor(highWaterMark: int64);
+        readonly highWaterMark: int64;
+    }
+
+    export class PipeToOptions implements ImplicitlyCopyable {
+        constructor();
+        preventClose: boolean | null;
+        preventAbort: boolean | null;
+        preventCancel: boolean | null;
+        signal: AbortSignal | null;
+    }
+
+    export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+        constructor(handle: NativeReadableStreamDefaultController);
+        enqueue(chunk: owned<uint8[]>): void;
+        close(): void;
+        error(message: string): void;
+        desiredSize(): int64 | null;
+    }
+
+    export class ReadableStreamSource {
+        constructor();
+        start: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
+        pull: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
+        cancel: ((reason: string) => Task<void>) | null;
+    }
+
+    export class ReadableStreamReadResult {
+        constructor(done: boolean, value: owned<uint8[] | null>);
+        readonly done: boolean;
+        readonly value: uint8[] | null;
+    }
+
+    export class ReadableStreamDefaultReader implements ImplicitlyCopyable {
+        constructor(handle: NativeReadableStreamDefaultReader);
+        read(): Task<ReadableStreamReadResult>;
+        cancel(reason: string): Task<void>;
+        releaseLock(): void;
+        closed(): Task<void>;
+    }
+
+    export class ReadableStream implements ImplicitlyCopyable {
+        constructor(handle: NativeReadableStream);
+        constructor();
+        constructor(source: owned<ReadableStreamSource>);
+        constructor(source: owned<ReadableStreamSource>, strategy: StreamStrategy);
+        static from(source: owned<AsyncSequence<uint8[]>>): ReadableStream;
+        static from(data: owned<uint8[]>): ReadableStream;
+        values(): AsyncSequence<uint8[]>;
+        getReader(): ReadableStreamDefaultReader;
+        locked(): boolean;
+        cancel(reason: string): Task<void>;
+        pipeTo(destination: WritableStream): Task<void>;
+        pipeTo(destination: WritableStream, options: PipeToOptions): Task<void>;
+        pipeThrough(transform: TransformStream): ReadableStream;
+        tee(): ReadableStream[];
+    }
+
+    export class WritableStreamDefaultController implements ImplicitlyCopyable {
+        constructor(handle: NativeWritableStreamDefaultController);
+        error(message: string): void;
+        signal(): AbortSignal;
+    }
+
+    export class WritableStreamSink {
+        constructor();
+        write: ((chunk: owned<uint8[]>, controller: WritableStreamDefaultController) => Task<void>) | null;
+        close: (() => Task<void>) | null;
+        abort: ((reason: string) => Task<void>) | null;
+    }
+
+    export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+        constructor(handle: NativeWritableStreamDefaultWriter);
+        write(chunk: owned<uint8[]>): Task<void>;
+        close(): Task<void>;
+        abort(reason: string): Task<void>;
+        releaseLock(): void;
+        closed(): Task<void>;
+        ready(): Task<void>;
+        desiredSize(): int64 | null;
+    }
+
+    export class WritableStream implements ImplicitlyCopyable {
+        constructor(handle: NativeWritableStream);
+        constructor();
+        constructor(sink: owned<WritableStreamSink>);
+        constructor(sink: owned<WritableStreamSink>, strategy: StreamStrategy);
+        pipeFrom(source: NativeReadableStream, options: PipeToOptions): Task<void>;
+        getWriter(): WritableStreamDefaultWriter;
+        locked(): boolean;
+        abort(reason: string): Task<void>;
+        close(): Task<void>;
+    }
+
+    export class TransformStreamDefaultController implements ImplicitlyCopyable {
+        constructor(handle: NativeTransformStreamDefaultController);
+        enqueue(chunk: owned<uint8[]>): void;
+        terminate(): void;
+        error(message: string): void;
+        desiredSize(): int64 | null;
+    }
+
+    export class TransformStreamTransformer {
+        constructor();
+        start: ((controller: TransformStreamDefaultController) => Task<void>) | null;
+        transform: ((chunk: owned<uint8[]>, controller: TransformStreamDefaultController) => Task<void>) | null;
+        flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
+    }
+
+    export class TransformStream implements ImplicitlyCopyable {
+        constructor();
+        constructor(transformer: owned<TransformStreamTransformer>);
+        constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
+        pipeFrom(source: NativeReadableStream): ReadableStream;
+        readable(): ReadableStream;
+        writable(): WritableStream;
+    }
+
+    export class CompressionStream implements ImplicitlyCopyable {
+        constructor(format: string);
+        readable(): ReadableStream;
+        writable(): WritableStream;
+    }
+
+    export class DecompressionStream implements ImplicitlyCopyable {
+        constructor(format: string);
+        readable(): ReadableStream;
+        writable(): WritableStream;
+    }

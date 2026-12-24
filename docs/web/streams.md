@@ -8,12 +8,12 @@ wrappers remain in `node-js`. Use `Readable.from(web.values())` and
 `ReadableStream.from(node.values())` to connect the two stream families.
 
 ```ts
-export class StreamStrategy {
+export class StreamStrategy implements ImplicitlyCopyable {
     constructor(highWaterMark: int64);
     readonly highWaterMark: int64;
 }
 
-export class PipeToOptions {
+export class PipeToOptions implements ImplicitlyCopyable {
     constructor();
     preventClose: boolean | null;
     preventAbort: boolean | null;
@@ -21,7 +21,7 @@ export class PipeToOptions {
     signal: AbortSignal | null;
 }
 
-export class ReadableStreamDefaultController {
+export class ReadableStreamDefaultController implements ImplicitlyCopyable {
     constructor(handle: NativeReadableStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     close(): void;
@@ -42,7 +42,7 @@ export class ReadableStreamReadResult {
     readonly value: uint8[] | null;
 }
 
-export class ReadableStreamDefaultReader {
+export class ReadableStreamDefaultReader implements ImplicitlyCopyable {
     constructor(handle: NativeReadableStreamDefaultReader);
     read(): Task<ReadableStreamReadResult>;
     cancel(reason: string): Task<void>;
@@ -50,7 +50,8 @@ export class ReadableStreamDefaultReader {
     closed(): Task<void>;
 }
 
-export class ReadableStream {
+export class ReadableStream implements ImplicitlyCopyable {
+    constructor(handle: NativeReadableStream);
     constructor();
     constructor(source: owned<ReadableStreamSource>);
     constructor(source: owned<ReadableStreamSource>, strategy: StreamStrategy);
@@ -66,7 +67,7 @@ export class ReadableStream {
     tee(): ReadableStream[];
 }
 
-export class WritableStreamDefaultController {
+export class WritableStreamDefaultController implements ImplicitlyCopyable {
     constructor(handle: NativeWritableStreamDefaultController);
     error(message: string): void;
     signal(): AbortSignal;
@@ -79,7 +80,7 @@ export class WritableStreamSink {
     abort: ((reason: string) => Task<void>) | null;
 }
 
-export class WritableStreamDefaultWriter {
+export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
     constructor(handle: NativeWritableStreamDefaultWriter);
     write(chunk: owned<uint8[]>): Task<void>;
     close(): Task<void>;
@@ -90,17 +91,19 @@ export class WritableStreamDefaultWriter {
     desiredSize(): int64 | null;
 }
 
-export class WritableStream {
+export class WritableStream implements ImplicitlyCopyable {
+    constructor(handle: NativeWritableStream);
     constructor();
     constructor(sink: owned<WritableStreamSink>);
     constructor(sink: owned<WritableStreamSink>, strategy: StreamStrategy);
+    pipeFrom(source: NativeReadableStream, options: PipeToOptions): Task<void>;
     getWriter(): WritableStreamDefaultWriter;
     locked(): boolean;
     abort(reason: string): Task<void>;
     close(): Task<void>;
 }
 
-export class TransformStreamDefaultController {
+export class TransformStreamDefaultController implements ImplicitlyCopyable {
     constructor(handle: NativeTransformStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     terminate(): void;
@@ -115,21 +118,22 @@ export class TransformStreamTransformer {
     flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
 }
 
-export class TransformStream {
+export class TransformStream implements ImplicitlyCopyable {
     constructor();
     constructor(transformer: owned<TransformStreamTransformer>);
     constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
+    pipeFrom(source: NativeReadableStream): ReadableStream;
     readable(): ReadableStream;
     writable(): WritableStream;
 }
 
-export class CompressionStream {
+export class CompressionStream implements ImplicitlyCopyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;
 }
 
-export class DecompressionStream {
+export class DecompressionStream implements ImplicitlyCopyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;
@@ -224,6 +228,14 @@ errors the stream. No uncaught error is silently dropped. `releaseLock`,
 with the platform stream error text. Stream operations do not take a `mut`
 receiver because each handle is an external resource.
 
+**Library-only inputs.** The stream constructors taking native handles and
+both `pipeFrom` methods accept types private to the library. This connects
+each transform to its original two endpoints. Piping uses the platform
+queues and backpressure directly. Byte streams use the platform tee directly.
+For a default stream, the first branch to consume a given chunk receives
+a copy. The other receives the original. Ordinary reads, iteration,
+writes and transforms transfer the owned array without copying.
+
 **JavaScript implementation.** `streams.mjs` wraps platform `ReadableStream`,
 `WritableStream`, `TransformStream`, `CompressionStream`,
 `DecompressionStream` and their readers, writers and controllers. Native
@@ -233,8 +245,7 @@ Source `values()` async iterables become `AsyncSequence<uint8[]>` through the
 target conversion. `streams.rules.json` states callbacks are owned and called
 later, repeatedly, on the program thread, serialized per stream, with failures
 delivered to the stream. Byte chunks are moved and never lent. Stream handles
-are program-thread. No module code runs at import time. Internal waits use
-`src/internal/wake.ts`.
+are program-thread. No module code runs at import time.
 
 **Omissions.** `TextEncoderStream` and `TextDecoderStream` are omitted because
 chunks are byte-only here. Encoding text is done with `TextEncoder` and
@@ -243,10 +254,7 @@ chunks are byte-only here. Encoding text is done with `TextEncoder` and
 high-water mark. Compression stream formats are limited to the three standard
 names. The `node:zlib` module remains separate.
 
-**Tests.** `contract/cases/streams/read-bytes.ts`, `read-eof.ts`,
-`read-cancel.ts`, `release-lock.ts`, `values-sequence.ts`, `from-sequence.ts`,
-`write-bytes.ts`, `write-close.ts`, `write-abort.ts`, `transform-bytes.ts`,
-`pipe-to.ts`, `pipe-through.ts`, `tee-stream.ts`,
-`compression-round-trip.ts`, `invalid-compression-format.ts`,
-`source-pull.ts`, `source-null-fields.ts`, `source-settable-fields.ts`,
-`locked-stream.ts`, `from-bytes.ts`, `pipe-to-options.ts`.
+**Tests.** `contract/cases/streams/` covers locks, independent reader and
+pipe branches, transform backpressure, abort, close and compression.
+`test/streams.mjs` checks byte identity, both consumption orders and
+cancellation at the native boundary.

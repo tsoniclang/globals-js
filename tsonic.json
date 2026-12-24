@@ -10,6 +10,7 @@
         "internal/abort",
         "internal/events",
         "internal/reporterror",
+        "internal/streams",
         "internal/timers",
         "internal/url",
         "internal/websocket"

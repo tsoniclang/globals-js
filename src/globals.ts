@@ -12,3 +12,4 @@ export { performance, PerformanceEntry, PerformanceMarkOptions, PerformanceMeasu
 export { EventInit, Event, EventTarget, AddEventListenerOptions, EventSubscription } from "./events";
 export { AbortController, AbortSignal } from "./abort";
 export { WebSocket, WebSocketMessage, WebSocketCloseEvent } from "./websocket";
+export { StreamStrategy, PipeToOptions, ReadableStreamDefaultController, ReadableStreamSource, ReadableStreamReadResult, ReadableStreamDefaultReader, ReadableStream, WritableStreamDefaultController, WritableStreamSink, WritableStreamDefaultWriter, WritableStream, TransformStreamDefaultController, TransformStreamTransformer, TransformStream, CompressionStream, DecompressionStream } from "./streams";
