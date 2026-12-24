@@ -1,0 +1,16 @@
+{
+  "NativeURL": {
+    "category": "handle",
+    "identity": true,
+    "sendable": false,
+    "shareable": false,
+    "contains": [["nothing"]]
+  },
+  "NativeURLSearchParams": {
+    "category": "handle",
+    "identity": true,
+    "sendable": false,
+    "shareable": false,
+    "contains": [["nothing"]]
+  }
+}
