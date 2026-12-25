@@ -48,7 +48,10 @@ export class TextDecoder {
 byte array. `encodeInto` writes as many complete UTF-8 bytes as fit in
 `destination` without resizing it and returns the UTF-16 code units read and
 bytes written. It never splits a code point across the end. `TextDecoder`
-uses UTF-8 by default and recognizes platform encoding labels. `encoding` returns the canonical name. `decode()`
+uses UTF-8 by default. A program for every target can use UTF-8, UTF-16LE,
+UTF-16BE and windows-1252 with their Encoding Standard labels. JavaScript
+also accepts other labels supported by the host. The `encoding` field
+returns the canonical name. `decode()`
 with no input finishes a streaming decoder and returns any remaining text.
 With `stream: true`, trailing incomplete bytes are kept for the next call.
 With `stream` false or absent, incomplete trailing bytes fail or become
