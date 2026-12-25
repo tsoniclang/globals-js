@@ -370,3 +370,13 @@ and release after the last reader. See [Fetch cancellation](https://developer.mo
 - `src/fetch/request.mjs`, `src/fetch/request.rules.json`, `src/fetch/request.ts`
 - `src/fetch/response.mjs`, `src/fetch/response.rules.json`, `src/fetch/response.ts`
 - `src/fetch/validation.ts`
+
+### Files of native-fetch
+
+- `test/fetch/cancellation.mjs`
+
+Cancellation releases the active reader or, when no reader exists, the
+underlying body. A single cancellation consumes any rejection of the host
+operation. The synchronous release remains non-throwing. The native check
+uses a rejecting source to verify both paths, repeated cancellation and the
+message observed by a later read.
