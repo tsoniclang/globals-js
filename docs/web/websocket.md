@@ -90,8 +90,13 @@ The token is passed through the internal `src/subscriptions/handle.ts` handle so
 every listener returns the shared pure Tsonic `EventSubscription`.
 `websocket.rules.json` states retained callbacks are owned, called later,
 repeatedly, possibly never after an error, on the program thread, serialized
-and with native uncaught error handling. Send copies input bytes during the
-call. Close and subscription removal do not fail for live handles. No input
+and with native uncaught error handling. Tsonic checks the ready state immediately before sending.
+The program thread cannot dispatch an event between that check and
+the call. Node copies a byte view during `send`. Supply that view
+directly and keep no loan. A listener is removed exactly once at explicit
+close or socket close. A close event supplies its own code, reason and
+clean flag. For an error event prefer the underlying error message,
+then the event message and finally the text `WebSocket error`. Close and subscription removal do not fail for live handles. No input
 loans are kept. No import-time work is added.
 
 **Omissions.** `addEventListener`, `removeEventListener`, `onopen`, `onmessage`,
@@ -108,7 +113,12 @@ is not added.
 and `send.ts`. The loopback peer reads and checks the text and binary messages
 and both close frames, replies to each close, and refuses a third handshake.
 The client checks clean close events, removal of a close listener and delivery
-of the refusal to the error listener.
+of the refusal to the error listener. The four error clients throw from
+one listener and check that a second one runs before the process exits
+with that uncaught error. The JavaScript runner repeats `invalid.ts`
+with the WebSocket global disabled and checks `ERR_NOT_SUPPORTED`.
+Registrations made on a closed socket return closed subscriptions.
+The 123-byte limit for a close reason is checked on multibyte text.
 
 **Required checks.** connect open, ready state constants, send text receive,
 send bytes receive, close event, error on refused, subscription close, invalid
@@ -118,6 +128,10 @@ the library.
 
 ### Files of websocket
 
+- `contract/cases/websocket/open-error.out`, `contract/cases/websocket/open-error.ts`
+- `contract/cases/websocket/message-error.out`, `contract/cases/websocket/message-error.ts`
+- `contract/cases/websocket/connection-error.out`, `contract/cases/websocket/connection-error.ts`
+- `contract/cases/websocket/close-error.out`, `contract/cases/websocket/close-error.ts`
 - `contract/cases/websocket/frames.out`, `contract/cases/websocket/frames.ts`
 - `contract/cases/websocket/invalid.out`, `contract/cases/websocket/invalid.ts`
 - `contract/cases/websocket/send.out`, `contract/cases/websocket/send.ts`

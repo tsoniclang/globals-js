@@ -120,7 +120,8 @@ observer callback is owned, called later, repeatedly and on the program thread,
 with native error handling. Mark and measure allocate owned entries and keep no
 input loans. A measure with just a name uses zero and the current
 timestamp, so it cannot fail validation. Explicit negative timestamps
-and unknown marks fail during the native call. `now` is non-failing and monotonic per process. `disconnect` and
+and unknown marks fail during the native call. The platform supplies
+a message with each timestamp, mark or observer-mode error. `now` is non-failing and monotonic per process. `disconnect` and
 `takeRecords` do not fail for a live observer. Runtime-valued static data uses
 the method because a static constant requires a constant initializer.
 

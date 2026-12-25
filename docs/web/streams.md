@@ -218,7 +218,9 @@ literal format names `gzip`, `deflate` and `deflate-raw`. Any other format
 fails synchronously with `Error` prefix `ERR_INVALID_ARG_VALUE`.
 `StreamStrategy.highWaterMark` must be non-negative. A negative value fails
 with `ERR_INVALID_ARG_VALUE`. All stream controllers, readers and writers take
-typed internal handles from `src/streams/handles.ts`. Programs obtain them
+typed internal handles from `src/streams/handles.ts`. Validate compression
+formats in Tsonic. Node accepts each of the three formats. Calls with
+an invalid format never reach the platform constructor. Programs obtain them
 through their stream constructors or callbacks.
 
 **Ownership and errors.** Ordinary streams have explicit consumption,
@@ -271,7 +273,11 @@ names. The `node:zlib` module remains separate.
 pipe branches, transform backpressure, abort, close and compression.
 `test/streams/identity.mjs` checks byte identity. `test/streams/tee.mjs` checks both consumption orders and
 cancellation and propagation of a source error to both branches at the
-native boundary. The pipe client aborts both before and during transfer.
+native boundary. Cancellation while a branch read is pending must end
+that read and leave the other branch live. The pipe client aborts both
+before and during transfer. Test a fetch body piped through to completion,
+locks, the null desired size of an errored writer and the three supported
+compression formats in both directions.
 
 ### Files of streams
 

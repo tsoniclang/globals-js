@@ -83,7 +83,8 @@ is not exposed.
 
 **Required checks.** encode ascii, encode utf8 multibyte, encode into short
 buffer, encode into full buffer, decode utf8, decode bom, decode stream split,
-decode fatal invalid, decode replacement, bad label.
+decode fatal invalid, decode replacement, bad label and an incomplete
+suffix with a fresh options object.
 
 ### Files of text
 
