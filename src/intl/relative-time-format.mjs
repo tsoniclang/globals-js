@@ -8,11 +8,7 @@ import {
 
 export function nativeCreateRelativeTimeFormat(locales, options) {
     const tags = checkedLocaleTags(locales);
-    try {
-        return new Intl.RelativeTimeFormat(tags, platformOptions(options));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid relative time format options");
-    }
+    return new Intl.RelativeTimeFormat(tags, platformOptions(options));
 }
 
 export function nativeRelativeTimeFormatFormat(formatter, value, unit) {

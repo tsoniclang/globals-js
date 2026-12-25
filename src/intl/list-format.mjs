@@ -1,7 +1,6 @@
 // Owns the JavaScript natives for ListFormat over the platform Intl.ListFormat.
 import {
     checkedLocaleTags,
-    invalidValueFailure,
     partsToRecords,
     sliceValues,
     platformOptions
@@ -9,11 +8,7 @@ import {
 
 export function nativeCreateListFormat(locales, options) {
     const tags = checkedLocaleTags(locales);
-    try {
-        return new Intl.ListFormat(tags, platformOptions(options));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid list format options");
-    }
+    return new Intl.ListFormat(tags, platformOptions(options));
 }
 
 export function nativeListFormatFormat(formatter, items) {

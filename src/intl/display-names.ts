@@ -85,9 +85,6 @@ function displayNamesOptionsOf(options: DisplayNamesOptions): NativeDisplayNames
         && languageDisplay !== "standard") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid display names languageDisplay");
     }
-    if (languageDisplay !== null && type !== "language") {
-        throw new Error("ERR_INVALID_ARG_VALUE: languageDisplay requires language type");
-    }
     return {
         type: type,
         localeMatcher: localeMatcher,

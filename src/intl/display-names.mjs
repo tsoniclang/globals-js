@@ -7,11 +7,7 @@ import {
 
 export function nativeCreateDisplayNames(locales, options) {
     const tags = checkedLocaleTags(locales);
-    try {
-        return new Intl.DisplayNames(tags, platformOptions(options));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid display names options");
-    }
+    return new Intl.DisplayNames(tags, platformOptions(options));
 }
 
 export function nativeDisplayNamesOf(display, code) {

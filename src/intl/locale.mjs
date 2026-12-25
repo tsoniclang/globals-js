@@ -55,8 +55,7 @@ export function nativeLocaleCaseFirst(locale) {
 }
 
 export function nativeLocaleNumeric(locale) {
-    const value = locale.numeric;
-    return typeof value === "boolean" ? value : null;
+    return locale.numeric;
 }
 
 export function nativeLocaleNumberingSystem(locale) {
