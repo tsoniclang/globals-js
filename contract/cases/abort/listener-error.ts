@@ -1,6 +1,6 @@
-import { AbortController, console } from "js:globals";
+import { AbortController, console, ReadableStream } from "js:globals";
 
-export function main(): void {
+export async function main(): Task<void> {
     let controller = new AbortController();
     let signal = controller.signal;
     const first = signal.onAbort((): void => { throw new Error("listener failure"); });
@@ -8,4 +8,9 @@ export function main(): void {
     controller.abort();
     if (!first.isClosed() || !last.isClosed()) throw new Error("subscription open");
     console.log("returned");
+    // Stay in main until the failed listener reaches the uncaught error path.
+    const stream = new ReadableStream();
+    const reader = stream.getReader();
+    await reader.read();
+    throw new Error("missing listener error");
 }

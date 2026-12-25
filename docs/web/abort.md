@@ -65,6 +65,11 @@ no extra subscription or listener list is added. The platform releases the
 dependency links when the derived signal aborts or its inputs are no longer
 reachable.
 
+A native listener token owns one retained callback. The signal clears
+the token before dispatch and ends the callback on return or failure.
+Closing its subscription first removes the platform listener and ends
+the callback without delivering it. Neither path can run it again.
+
 **JavaScript implementation.** `abort.mjs` calls global `AbortController`,
 `AbortSignal`, its `abort`, `timeout` and `any` operations. It returns typed
 native handles for controller and signal objects and one native removal token
@@ -84,6 +89,10 @@ unconstrained value. No second subscription type is defined for composite
 signals, because `AbortSignal.any` uses the platform composition operation and
 does not create a Tsonic listener list.
 
+A shared client tests timeout delivery before `main` returns and
+checks that a long timer is pending. The JavaScript host test checks
+Node's distinct timeout overflow behavior after return.
+
 **Installed clients.** `contract/cases/abort` contains `reason.ts` and `listener-error.ts`. The error client checks that the later listener runs and the program then exits with an uncaught listener failure.
 
 **Required checks.** abort before, listener close, timeout, timeout too large,
@@ -92,6 +101,7 @@ empty.
 
 ### Files of abort
 
+- `contract/cases/abort/release.out`, `contract/cases/abort/release.ts`
 - `contract/cases/abort/listener-error.out`, `contract/cases/abort/listener-error.ts`
 - `contract/cases/abort/reason.out`, `contract/cases/abort/reason.ts`
 - `src/abort.mjs`, `src/abort.rules.json`, `src/abort.ts`

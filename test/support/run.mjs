@@ -17,7 +17,9 @@ const inventory = readdirSync(cases, { recursive: true }).filter(name => name.en
 const urls = "url/platform.ts";
 const dates = "date/zone.ts";
 inventory.push(urls, dates);
-const names = inventory.filter(name => !parts.length || parts.some(part => name.includes(part)));
+const local = join(root, "test/javascript");
+const host = driver => driver ? [] : readdirSync(local).filter(file => file.endsWith(".ts")).map(file => "javascript/" + file);
+const names = [...inventory, ...host(process.env.TSONIC_DRIVER)].filter(name => !parts.length || parts.some(part => name.includes(part)));
 const driver = process.env.TSONIC_DRIVER;
 if (Boolean(driver) !== Boolean(process.env.TSONIC_PROVIDER)) throw new Error("Specify TSONIC_DRIVER and TSONIC_PROVIDER together");
 const provider = resolve(process.env.TSONIC_PROVIDER ?? root);
@@ -89,18 +91,19 @@ async function check(name, folder, endpoint) {
         return withFrames(url => check(name, folder, url));
     }
     mkdirSync(join(folder, "src"), { recursive: true });
+    const origin = name.startsWith("javascript/") ? join(root, "test") : cases;
     const generated = name === urls ? urlCases() : name === dates ? dateCase() : null;
     if (generated) writeFileSync(join(folder, "src/main.ts"), generated.source);
     else if (endpoint) {
-        const program = readFileSync(join(cases, name), "utf8").replace(/(?:ws|http):\/\/127\.0\.0\.1:0/, endpoint);
+        const program = readFileSync(join(origin, name), "utf8").replace(/(?:ws|http):\/\/127\.0\.0\.1:0/, endpoint);
         writeFileSync(join(folder, "src/main.ts"), program);
-    } else copyFileSync(join(cases, name), join(folder, "src/main.ts"));
+    } else copyFileSync(join(origin, name), join(folder, "src/main.ts"));
     const { ok, code, output, errors } = await runClient(folder, provider);
     if (!ok) {
         if (pending.has(name) && code === "build" && unresolved(name, errors + output)) return undefined;
         return output + errors + "exit " + code;
     }
-    const wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
+    const wanted = generated?.expected ?? readFileSync(join(origin, name.replace(/ts$/, "out")), "utf8");
     if (name === "websocket/invalid.ts" && !driver) {
         const disabled = await run([process.execPath, "--no-experimental-websocket", "out/js/start.mjs"], folder);
         if (disabled.code !== 0 || disabled.output !== "unsupported\n") return "Missing WebSocket check failed " + disabled.errors;
@@ -134,7 +137,7 @@ async function worker() {
             if (reason === undefined) waiting.push(`PENDING ${name} needs ${pending.get(name).module}`);
             else if (reason !== null) failed.push(`FAIL ${name}\n${reason}`);
             else if (pending.has(name)) failed.push(`FAIL ${name} passes but is listed as pending`);
-            else clients?.push(readFileSync(join(folder, "src/main.ts"), "utf8"));
+            else if (!name.startsWith("javascript/")) clients?.push(readFileSync(join(folder, "src/main.ts"), "utf8"));
         } catch (error) {
             failed.push(`FAIL ${name}\n${error.message}`);
         }

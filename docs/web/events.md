@@ -179,6 +179,7 @@ failure and ordinary and delayed results.
 
 ### Files of subscriptions
 
+- `contract/cases/subscriptions/release.out`, `contract/cases/subscriptions/release.ts`
 - `contract/cases/subscriptions/listener-error.out`, `contract/cases/subscriptions/listener-error.ts`
 - `contract/cases/subscriptions/signal.out`, `contract/cases/subscriptions/signal.ts`
 - `src/subscriptions/handle.ts`

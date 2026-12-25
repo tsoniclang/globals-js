@@ -1,6 +1,6 @@
-import { AbortSignal, AbortController, console, setTimeout } from "js:globals";
+import { AbortSignal, AbortController, console, setTimeout, ReadableStream, ReadableStreamSource, ReadableStreamDefaultController } from "js:globals";
 
-export function main(): void {
+function signalChecks(): void {
     let controller = new AbortController();
     let other = new AbortController();
     const signals: AbortSignal[] = [controller.signal, other.signal];
@@ -18,14 +18,28 @@ export function main(): void {
     if (!late.isClosed()) throw new Error("late subscription");
     const zero = AbortSignal.timeout(0);
     if (zero.aborted()) throw new Error("synchronous zero");
-    let timeout = AbortSignal.timeout(2147483648);
-    if (timeout.aborted()) throw new Error("synchronous timeout");
-    const keepAlive = setTimeout((): void => { throw new Error("timeout missing"); }, 1000);
-    const timed = timeout;
-    const fired = timeout.onAbort(move((): void => {
-        if (!zero.aborted()) throw new Error("zero timer");
-        keepAlive.cancel();
-        if ((timed.reason() ?? "") !== "TimeoutError") throw new Error("timeout reason");
-        console.log("timeout");
-    }));
+    const long = AbortSignal.timeout(2147483648);
+    if (long.aborted()) throw new Error("synchronous timeout");
+}
+
+export async function main(): Task<void> {
+    signalChecks();
+    let source = new ReadableStreamSource();
+    source.start = move(async (channel: ReadableStreamDefaultController): Task<void> => {
+        const done = copy(channel);
+        let timeout = AbortSignal.timeout(2);
+        const keepAlive = setTimeout((): void => { throw new Error("timeout missing"); }, 1000);
+        const timed = timeout;
+        const fired = timeout.onAbort(move((): void => {
+            keepAlive.cancel();
+            if ((timed.reason() ?? "") !== "TimeoutError") throw new Error("timeout reason");
+            console.log("timeout");
+            done.close();
+        }));
+    });
+    const stream = new ReadableStream(move(source));
+    const reader = stream.getReader();
+    const result = await reader.read();
+    if (!result.done) throw new Error("unexpected data");
+    reader.releaseLock();
 }

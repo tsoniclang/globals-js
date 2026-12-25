@@ -56,6 +56,7 @@ declare function nativePerformanceObserverObserveType(
     buffered: boolean
 ): void;
 declare function nativePerformanceObserverDisconnect(observer: NativePerformanceObserver): void;
+declare function nativePerformanceObserverEnd(observer: NativePerformanceObserver): void;
 declare function nativePerformanceObserverTakeRecords(
     observer: NativePerformanceObserver
 ): NativePerformanceEntry[];
@@ -183,8 +184,21 @@ export class PerformanceObserverEntryList {
     }
 }
 
+class ObserverHold {
+    readonly handle: NativePerformanceObserver;
+
+    constructor(handle: NativePerformanceObserver) {
+        this.handle = handle;
+    }
+
+    @drop
+    release(this: mut<ObserverHold>): void {
+        nativePerformanceObserverEnd(this.handle);
+    }
+}
+
 export class PerformanceObserver {
-    private readonly handle: NativePerformanceObserver;
+    private readonly owner: ObserverHold;
 
     constructor(callback: owned<(list: PerformanceObserverEntryList) => void>) {
         const handler = move((records: NativePerformanceEntry[]): void => {
@@ -193,7 +207,7 @@ export class PerformanceObserver {
             callback(list);
         });
         const observer = nativePerformanceObserverCreate(move(handler));
-        this.handle = move(observer);
+        this.owner = new ObserverHold(observer);
     }
 
     static supportedEntryTypes(): string[] {
@@ -208,21 +222,21 @@ export class PerformanceObserver {
             if (entryTypes !== null) {
                 throw new Error("ERR_INVALID_ARG_VALUE: options cannot contain both type and entryTypes");
             }
-            nativePerformanceObserverObserveType(this.handle, type, buffered);
+            nativePerformanceObserverObserveType(this.owner.handle, type, buffered);
             return;
         }
         if (entryTypes === null) {
             throw new Error("ERR_INVALID_ARG_VALUE: options must contain either type or entryTypes");
         }
-        nativePerformanceObserverObserveEntryTypes(this.handle, entryTypes);
+        nativePerformanceObserverObserveEntryTypes(this.owner.handle, entryTypes);
     }
 
     disconnect(this: mut<PerformanceObserver>): void {
-        nativePerformanceObserverDisconnect(this.handle);
+        nativePerformanceObserverDisconnect(this.owner.handle);
     }
 
     takeRecords(this: mut<PerformanceObserver>): PerformanceEntry[] {
-        return entriesFromNative(nativePerformanceObserverTakeRecords(this.handle));
+        return entriesFromNative(nativePerformanceObserverTakeRecords(this.owner.handle));
     }
 }
 

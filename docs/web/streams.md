@@ -287,6 +287,7 @@ reason, including empty text. Forward that reason unchanged to the pipe.
 
 ### Files of streams
 
+- `contract/cases/streams/release.out`, `contract/cases/streams/release.ts`
 - `contract/cases/streams/backpressure.out`, `contract/cases/streams/backpressure.ts`
 - `contract/cases/streams/branches.out`, `contract/cases/streams/branches.ts`
 - `contract/cases/streams/codec.out`, `contract/cases/streams/codec.ts`
@@ -297,7 +298,26 @@ reason, including empty text. Forward that reason unchanged to the pipe.
 - `src/streams.mjs`, `src/streams.rules.json`, `src/streams.ts`
 - `src/streams/handles.rules.json`, `src/streams/handles.ts`
 
+### Native callback lifetime
+
+The controller identifies its stream's retained functions. The subscription
+helper takes ownership before the host constructor runs. End all retained
+functions if construction fails. Start is a single call. Pull, write and
+transform may run again. A controller close, error or termination, a
+failed operation, cancellation, abort, sink close or final flush ends
+the group, even if the application supplied no callback for that event.
+A reader or writer releasing its lock leaves the stream usable. Never end
+the group just for that operation.
+
+The serial queue waits for each callback's promise. A callback that ends
+its own stream retains its captures through completion or rejection.
+Release all functions even if one release fails. Propagate a release
+failure through the operation that ended it. Controller entries use weak
+keys, since the index itself owns no stream. Check these transitions in
+`test/streams/lifetime.mjs` and the installed release client.
+
 ### Files of native-streams
 
 - `test/streams/identity.mjs`
+- `test/streams/lifetime.mjs`
 - `test/streams/tee.mjs`

@@ -105,6 +105,13 @@
     "requires": "nothing",
     "inputs": [{}, {}, {}]
   },
+  "nativePerformanceObserverEnd": {
+    "fails": false,
+    "reenters": false,
+    "thread": "program",
+    "requires": "nothing",
+    "inputs": [{}]
+  },
   "nativePerformanceObserverDisconnect": {
     "fails": false,
     "reenters": false,

@@ -35,7 +35,7 @@ The test column names installed clients, grouped by module.
 | values | url | URL, search parameters and their shared state | — | `src`, `src/url` | `src/url.ts` | `docs/web/url.md` | `contract/cases/url` |
 | values | crypto | Key objects and cryptographic operations | — | `src`, `src/crypto` | `src/crypto.ts` | `docs/web/crypto.md` | `contract/cases/crypto` |
 | delivery | subscriptions | Subscription lifetime and delivery of listener errors | — | `src/subscriptions` | — | `docs/web/events.md` | `contract/cases/subscriptions` |
-| delivery | performance | Performance marks, measures and observers | — | `src` | `src/performance.ts` | `docs/web/performance.md` | `contract/cases/performance` |
+| delivery | performance | Performance marks, measures and observers | subscriptions | `src` | `src/performance.ts` | `docs/web/performance.md` | `contract/cases/performance` |
 | delivery | abort | Cancellation signals, reasons and timeouts | subscriptions | `src`, `src/abort` | `src/abort.ts` | `docs/web/abort.md` | `contract/cases/abort` |
 | delivery | events | Event registration and dispatch | abort, performance, subscriptions | `src` | `src/events.ts` | `docs/web/events.md` | `contract/cases/events` |
 | delivery | timers | Timers and microtasks | subscriptions | `src`, `src/timers` | `src/timers.ts` | `docs/web/timers.md` | `contract/cases/timers` |
@@ -46,6 +46,7 @@ The test column names installed clients, grouped by module.
 | exports | globals | Re-exports for js:globals | abort, base64, clone, console, crypto, date, events, fetch, math, number, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
 | tests | contract | Package structure, signatures and checked client uses | — | `test/contract` | — | `docs/design.md` | `test/contract` |
 | tests | native-subscriptions | Lifetime of retained callbacks | subscriptions | `test/subscriptions` | — | `docs/web/events.md` | `test/subscriptions` |
+| tests | javascript | Host behavior after return and host numeric operations | — | `test/javascript` | — | `docs/design.md` | `test/javascript` |
 | tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/fetch` | — | `docs/web/fetch.md` | `test/fetch` |
 | tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
 | tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
@@ -122,6 +123,14 @@ signal propagation in `events/combined.ts`, and event option values in
 `events/listeners.ts`. Exercise stream controller calls, both directions
 of failure propagation and the output produced at flush in
 `streams/controllers.ts` and `streams/flush.ts`.
+
+A shared client awaiting an event keeps `main` active with a public
+stream read. Its last callback closes the controller or supplies the
+final byte. Error clients wait for the uncaught error. A synchronous
+return ends a Mojo program. The separate clients in `test/javascript`
+check Node behavior after return, including timer reference flags,
+overflow and delivery order. These clients run on JavaScript only,
+and never add declarations to the shared use count.
 
 ### Shared client coverage
 
@@ -211,6 +220,10 @@ and the copy operation in `src/clone.ts` are independent of a platform.
 Other implementations can verify their copies byte for byte. Keep the
 clock, time zone conversion and host services in their respective native
 operations. Do not split a host-backed class solely to share a declaration.
+
+### Files of javascript
+
+- `test/javascript/after-main.ts`, `test/javascript/after-main.out`
 
 ### Files of contract
 

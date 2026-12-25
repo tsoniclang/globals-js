@@ -1,4 +1,4 @@
-import { WebSocket, WebSocketMessage, WebSocketCloseEvent, console } from "js:globals";
+import { WebSocket, WebSocketMessage, WebSocketCloseEvent, console, ReadableStream, ReadableStreamSource, ReadableStreamDefaultController } from "js:globals";
 
 function check(condition: boolean, message: string): void {
     if (!condition) throw new Error(message);
@@ -41,10 +41,7 @@ function records(): void {
     check(closeRecord.wasClean, "close record clean");
 }
 
-export function main(): void {
-    records();
-    const endpoint = "ws://127.0.0.1:0";
-    const socket = new Shared<WebSocket>(new WebSocket(endpoint));
+function checkEarlyFrames(socket: Shared<WebSocket>, endpoint: string): void {
     check(socket.value.url === endpoint + "/", "url");
     check(socket.value.readyState() === WebSocket.CONNECTING, "state connecting");
     check(socket.value.protocol() === "", "protocol");
@@ -94,7 +91,10 @@ export function main(): void {
     if (!after.isClosed() || opened.isClosed()) throw new Error("remove later listener");
     removed.close();
     check(removed.isClosed(), "removed subscription");
+}
 
+function subscribeFrames(socket: Shared<WebSocket>, done: ReadableStreamDefaultController): void {
+    const finish = copy(done);
     const messages = socket.value.onMessage((event: WebSocketMessage): void => {
         if (is<string>(event.data)) {
             console.log(event.data);
@@ -129,6 +129,28 @@ export function main(): void {
         const d = closing.value.onClose((closed: WebSocketCloseEvent): void => { console.log("late close"); });
         check(a.isClosed() && b.isClosed() && c.isClosed() && d.isClosed(), "late subscriptions");
         console.log("closed");
+        finish.close();
     }));
     check(!close.isClosed(), "close subscription");
+}
+
+function setupFrames(done: ReadableStreamDefaultController): void {
+    const endpoint = "ws://127.0.0.1:0";
+    const socket = new Shared<WebSocket>(new WebSocket(endpoint));
+    checkEarlyFrames(socket, endpoint);
+    subscribeFrames(socket, done);
+}
+
+export async function main(): Task<void> {
+    records();
+    let source = new ReadableStreamSource();
+    source.start = move(async (controller: ReadableStreamDefaultController): Task<void> => {
+        const done = copy(controller);
+        setupFrames(done);
+    });
+    const stream = new ReadableStream(move(source));
+    const reader = stream.getReader();
+    const result = await reader.read();
+    if (!result.done) throw new Error("unexpected data");
+    reader.releaseLock();
 }

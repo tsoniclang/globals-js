@@ -84,6 +84,12 @@ without a native global `WebSocket`, the constructor fails with `Error` prefix
 added. WebSocket operations do not take a `mut` receiver because the socket is
 an external resource.
 
+A removal token keeps the listener separately from conversion of the
+event arguments. Open and close listeners detach before their only call
+and end on return or failure. Other registrations end at removal or
+through the close cleanup, including listeners never called. A listener
+detaching itself retains its captures until it returns.
+
 **JavaScript implementation.** `websocket.mjs` calls the standard global
 `WebSocket` only inside the wrapper. It sets binary message handling so binary
 frames are copied to bytes and returns one native removal token per listener.
@@ -130,6 +136,7 @@ the library.
 
 ### Files of websocket
 
+- `contract/cases/websocket/release.out`, `contract/cases/websocket/release.ts`
 - `contract/cases/websocket/open-error.out`, `contract/cases/websocket/open-error.ts`
 - `contract/cases/websocket/message-error.out`, `contract/cases/websocket/message-error.ts`
 - `contract/cases/websocket/connection-error.out`, `contract/cases/websocket/connection-error.ts`

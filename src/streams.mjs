@@ -1,3 +1,4 @@
+import { keep } from "./subscriptions/kept.mjs";
 // Owns the thin JavaScript platform bridge for the web stream globals.
 
 function reasonText(reason) {
@@ -12,60 +13,57 @@ function sizeToInt64(value) {
     return BigInt(value);
 }
 
-function serialRunner() {
+const lifetimes = new WeakMap();
+
+function propagate(error) {
+    throw error;
+}
+
+// One queue for all the operations of a stream. Terminal operations run
+// even with no user callback, so that they release the other functions.
+function construct(create, operations) {
     let chain = Promise.resolve();
-    return function wrap(callback) {
-        return function serialized(...args) {
-            const next = chain.then(() => callback(...args));
-            chain = next.then(() => { }, () => { });
+    const held = [];
+    const handlers = {};
+    function end() {
+        let failed;
+        for (const call of held) {
+            try { call.end(); }
+            catch (error) { failed = error; }
+        }
+        if (failed !== undefined) throw failed;
+    }
+    for (const [name, callback, final] of operations) {
+        if (!callback && !final) continue;
+        const call = callback ? keep(callback, propagate) : null;
+        if (call) held.push(call);
+        handlers[name] = (...args) => {
+            const next = chain.then(async () => {
+                let success = false;
+                try {
+                    if (!final) lifetimes.set(args.at(-1), end);
+                    if (name === "abort" || name === "cancel") args = args.map(reasonText);
+                    if (call) await call(...args);
+                    success = true;
+                } finally {
+                    if (final || !success) end();
+                    else if (name === "start") call.end();
+                }
+            });
+            chain = next.then(() => {}, () => {});
             return next;
         };
-    };
+    }
+    try { return create(handlers); }
+    catch (error) {
+        end();
+        throw error;
+    }
 }
 
-function readableSource(start, pull, cancel) {
-    const serial = serialRunner();
-    const source = {};
-    if (start !== null && start !== undefined) {
-        source.start = serial((controller) => start(controller));
-    }
-    if (pull !== null && pull !== undefined) {
-        source.pull = serial((controller) => pull(controller));
-    }
-    if (cancel !== null && cancel !== undefined) {
-        source.cancel = serial((reason) => cancel(reasonText(reason)));
-    }
-    return source;
-}
-
-function writableSink(write, close, abort) {
-    const serial = serialRunner();
-    const sink = {};
-    if (write !== null && write !== undefined) {
-        sink.write = serial((chunk, controller) => write(chunk, controller));
-    }
-    if (close !== null && close !== undefined) {
-        sink.close = serial(() => close());
-    }
-    if (abort !== null && abort !== undefined) {
-        sink.abort = serial((reason) => abort(reasonText(reason)));
-    }
-    return sink;
-}
-
-function transformCallbacks(start, transform, flush) {
-    const serial = serialRunner();
-    const transformer = {};
-    if (start !== null && start !== undefined) {
-        transformer.start = serial((controller) => start(controller));
-    }
-    if (transform !== null && transform !== undefined) {
-        transformer.transform = serial((chunk, controller) => transform(chunk, controller));
-    }
-    if (flush !== null && flush !== undefined) {
-        transformer.flush = serial((controller) => flush(controller));
-    }
-    return transformer;
+function finish(controller) {
+    lifetimes.get(controller)?.();
+    lifetimes.delete(controller);
 }
 
 export function nativeReadableStreamEmpty() {
@@ -73,14 +71,12 @@ export function nativeReadableStreamEmpty() {
 }
 
 export function nativeReadableStreamCreate(start, pull, cancel) {
-    return new ReadableStream(readableSource(start, pull, cancel));
+    return nativeReadableStreamCreateWithStrategy(start, pull, cancel, 1);
 }
 
 export function nativeReadableStreamCreateWithStrategy(start, pull, cancel, highWaterMark) {
-    return new ReadableStream(
-        readableSource(start, pull, cancel),
-        { highWaterMark: Number(highWaterMark) }
-    );
+    return construct(source => new ReadableStream(source, { highWaterMark: Number(highWaterMark) }),
+        [["start", start], ["pull", pull], ["cancel", cancel, true]]);
 }
 
 export function nativeReadableStreamFromSequence(source) {
@@ -165,10 +161,12 @@ export function nativeReadableControllerEnqueue(controller, chunk) {
 
 export function nativeReadableControllerClose(controller) {
     controller.close();
+    finish(controller);
 }
 
 export function nativeReadableControllerError(controller, message) {
     controller.error(new Error(message));
+    finish(controller);
 }
 
 export function nativeReadableControllerDesiredSize(controller) {
@@ -198,14 +196,12 @@ export function nativeWritableStreamEmpty() {
 }
 
 export function nativeWritableStreamCreate(write, close, abort) {
-    return new WritableStream(writableSink(write, close, abort));
+    return nativeWritableStreamCreateWithStrategy(write, close, abort, 1);
 }
 
 export function nativeWritableStreamCreateWithStrategy(write, close, abort, highWaterMark) {
-    return new WritableStream(
-        writableSink(write, close, abort),
-        { highWaterMark: Number(highWaterMark) }
-    );
+    return construct(sink => new WritableStream(sink, { highWaterMark: Number(highWaterMark) }),
+        [["write", write], ["close", close, true], ["abort", abort, true]]);
 }
 
 export function nativeWritableStreamGetWriter(stream) {
@@ -226,6 +222,7 @@ export async function nativeWritableStreamClose(stream) {
 
 export function nativeWritableControllerError(controller, message) {
     controller.error(new Error(message));
+    finish(controller);
 }
 
 export function nativeWritableControllerSignal(controller) {
@@ -261,17 +258,15 @@ export function nativeWriterDesiredSize(writer) {
 }
 
 export function nativeTransformStreamCreate(start, transform, flush) {
-    return new TransformStream(transformCallbacks(start, transform, flush));
+    return nativeTransformStreamCreateWithStrategies(start, transform, flush, 1, 0);
 }
 
 export function nativeTransformStreamCreateWithStrategies(
     start, transform, flush, writableHighWaterMark, readableHighWaterMark
 ) {
-    return new TransformStream(
-        transformCallbacks(start, transform, flush),
-        { highWaterMark: Number(writableHighWaterMark) },
-        { highWaterMark: Number(readableHighWaterMark) }
-    );
+    return construct(transformer => new TransformStream(transformer,
+        { highWaterMark: Number(writableHighWaterMark) }, { highWaterMark: Number(readableHighWaterMark) }),
+        [["start", start], ["transform", transform], ["flush", flush, true], ["cancel", null, true]]);
 }
 
 export function nativeTransformReadable(transform) { return transform.readable; }
@@ -284,10 +279,12 @@ export function nativeTransformControllerEnqueue(controller, chunk) {
 
 export function nativeTransformControllerTerminate(controller) {
     controller.terminate();
+    finish(controller);
 }
 
 export function nativeTransformControllerError(controller, message) {
     controller.error(new Error(message));
+    finish(controller);
 }
 
 export function nativeTransformControllerDesiredSize(controller) {
