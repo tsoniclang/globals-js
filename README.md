@@ -1,6 +1,7 @@
 # globals-js
 
 A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
+This package requires Node.js 26.13.1 or later.
 
 | Module | Contents |
 | --- | --- |

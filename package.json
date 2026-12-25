@@ -4,6 +4,9 @@
   "description": "The library js:globals for programs in Tsonic: Math, Date, console and the functions for URIs.",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=26.13.1"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tsoniclang/globals-js.git"
