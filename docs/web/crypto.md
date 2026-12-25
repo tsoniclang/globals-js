@@ -342,9 +342,12 @@ Byte key formats are `raw`, `pkcs8` and `spki`. The `Jwk` overload of
 names are `SHA-1`, `SHA-256`, `SHA-384` and `SHA-512`. Algorithm names are
 `AES-CBC`, `AES-CTR`, `AES-GCM`, `AES-KW`, `HMAC`, `RSA-OAEP`, `RSA-PSS`,
 `ECDSA`, `ECDH`, `HKDF`, `PBKDF2`, `Ed25519` and `X25519`. Named curves are
-`P-256`, `P-384` and `P-521`. Each operation checks the `name`, hash, format,
-curve and usage strings against the literal values for that operation when it
-uses them. A missing or mismatched value fails the returned task with `Error`
+`P-256`, `P-384` and `P-521`. At the operation boundary Tsonic matches algorithm and hash
+names without regard to ASCII case. It preserves the spelling stored in
+the parameter object, sends the canonical name to the provider and rejects
+spaces or non-ASCII substitutes such as long s in `ſha-256`. Node accepts
+`sha-256` and `aEs-GcM`. The format, usage, curve and JWK fields remain
+case-sensitive, as in Node. A missing or mismatched value fails the returned task with `Error`
 prefix `ERR_INVALID_ARG_VALUE`.
 
 AES key generation and import require the matching AES parameter class and
@@ -366,11 +369,12 @@ Tsonic overload cannot differ only by the runtime format text. `encrypt` and `de
 `sign` and `verify` use HMAC, RSA-PSS, ECDSA or Ed25519. `Ed25519` and
 `X25519` are platform Web Crypto operations. `X25519Params` names X25519 for
 key generation and import. `X25519KeyDeriveParams` carries the X25519 name and
-peer public key for `deriveBits` and `deriveKey`. X25519 `deriveBits` requires
-length 256 and other lengths fail with `ERR_INVALID_ARG_VALUE`. No curve
-arithmetic is implemented in Tsonic.
-`deriveBits` takes a length for HKDF and PBKDF2. A null length is accepted only
-for ECDH and means the full shared secret. `deriveKey` derives an AES or HMAC
+peer public key for `deriveBits` and `deriveKey`. ECDH and X25519 accept a null
+length for the full result. The provider handles explicit lengths. For example,
+X25519 on Node returns 32 bytes for null or 256 and 16 for 128, and rejects
+512 with an operation error mapped to `ERR_INVALID_ARG_VALUE`. No curve
+arithmetic is implemented in Tsonic. HKDF and PBKDF2 require a length.
+`deriveKey` derives an AES or HMAC
 key from HKDF, PBKDF2, ECDH or X25519.
 `wrapKey` and `unwrapKey` accept the four AES modes. Algorithm constructors
 copy `Slice<uint8>` parameters synchronously into stored `uint8[]` arrays.
@@ -441,7 +445,10 @@ cryptography or offensive use is designed.
 - options checks parameter fields and copies of byte inputs.
 - pairs checks key pair construction and public fields with ephemeral keys.
 - interchange checks byte and JWK imports of ephemeral keys, including optional metadata.
-- validation checks parameter names, formats, usage, key access and error classes at await. Tests never log key material.
+- validation checks mixed case, exact formats and usages, full and shorter
+  X25519 output, key access and errors at await. Wrap and derive cover the
+  provider rejecting incompatible usages. Public-key encryption checks the
+  default and explicit label. Tests never log key material.
 
 ### Files of crypto
 
