@@ -22,5 +22,10 @@ export function main(): void {
     console.groupEnd();
     console.log("middle");
     console.groupEnd();
+    console.group();
+    console.groupCollapsed("caption", "here");
+    console.log("nested");
+    console.groupEnd();
+    console.groupEnd();
     console.dir("done");
 }

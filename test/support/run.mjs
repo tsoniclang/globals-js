@@ -85,7 +85,7 @@ async function check(name, folder, endpoint) {
     if (name === "fetch/live.ts" && endpoint === undefined) {
         return withFetch(url => check(name, folder, url));
     }
-    if (name === "websocket/frames.ts" && endpoint === undefined) {
+    if ((name === "websocket/frames.ts" || name === "websocket/send.ts") && endpoint === undefined) {
         return withFrames(url => check(name, folder, url));
     }
     mkdirSync(join(folder, "src"), { recursive: true });
@@ -112,7 +112,7 @@ async function check(name, folder, endpoint) {
         if (errors !== stderr) return "stderr " + difference(stderr, errors);
     }
     if (name === "console/timing.ts") {
-        if (!errors.startsWith("Trace: end here\n    at ")) return "missing trace " + errors;
+        if (!errors.startsWith("Trace: end here\n    at ") || !errors.includes("\nTrace\n    at ")) return "missing trace " + errors;
         const labels = output.replace(/^(default|watch): [0-9.]+(?:ms|s)$/gm, "$1");
         return labels === wanted ? null : difference(wanted, labels);
     }

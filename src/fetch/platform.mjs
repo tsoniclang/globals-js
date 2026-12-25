@@ -61,24 +61,11 @@ export function cancelWrapper(wrapper, message) {
     wrapper.used = true;
     wrapper.consumer = "canceled";
     wrapper.eof = true;
-    const reader = wrapper.reader;
+    const target = wrapper.reader ?? bodyStream(wrapper);
     wrapper.reader = null;
-    try {
-        if (reader !== null) {
-            const result = reader.cancel();
-            if (result !== null && result !== undefined && typeof result.catch === "function") {
-                result.catch(() => { });
-            }
-            return;
-        }
-        const stream = bodyStream(wrapper);
-        if (stream !== null && stream !== undefined) {
-            const result = stream.cancel();
-            if (result !== null && result !== undefined && typeof result.catch === "function") {
-                result.catch(() => { });
-            }
-        }
-    } catch {
+    if (target !== null) {
+        // Release cannot fail or await the host's asynchronous completion.
+        target.cancel().catch(() => {});
     }
 }
 

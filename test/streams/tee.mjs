@@ -25,3 +25,9 @@ let reason;
 const [a, b] = nativeReadableStreamTee(new ReadableStream({ cancel(value) { reason = value; } }));
 await Promise.all([a.cancel("a"), b.cancel("b")]);
 assert.deepEqual(reason, ["a", "b"]);
+
+const failure = new Error("tee failed");
+const broken = nativeReadableStreamTee(new ReadableStream({
+    pull(controller) { controller.error(failure); }
+}));
+await Promise.all(broken.map(branch => assert.rejects(branch.getReader().read(), error => error === failure)));

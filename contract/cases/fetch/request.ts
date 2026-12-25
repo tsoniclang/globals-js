@@ -1,4 +1,4 @@
-import { console, Request, Response, RequestInit, ResponseInit, FormData, URL } from "js:globals";
+import { console, Request, Response, RequestInit, ResponseInit, FormData, URL, Blob, Headers } from "js:globals";
 function check(condition: boolean, message: string): void {
     if (!condition) throw new Error(message);
 }
@@ -82,6 +82,7 @@ async function requestMore(): Task<void> {
 export async function main(): Task<void> {
     await requestBasics();
     await requestMore();
+    await streamingPost();
     const u = "https://example.invalid/";
     let ri = new ResponseInit();
     ri.status = 201;
@@ -123,4 +124,33 @@ export async function main(): Task<void> {
     }
     check(failed, "response null status body");
     console.log("records-request ok");
+}
+
+async function streamingPost(): Task<void> {
+    const url = "https://example.invalid/";
+    let headers = new Headers();
+    headers.set("x-id", "sent");
+    let init = new RequestInit();
+    init.method = "POST";
+    init.headers = headers;
+    init.body = new Blob("from blob", "text/plain");
+    let upload = new Request(url, init);
+    check((upload.headers.get("x-id") ?? "") === "sent", "initial request header");
+    check((upload.headers.get("content-type") ?? "") === "text/plain", "request blob media type");
+    check((await upload.text()) === "from blob", "blob request");
+    let options = new ResponseInit();
+    options.headers = headers;
+    let response = new Response("from stream", options);
+    check((response.headers.get("x-id") ?? "") === "sent", "initial response header");
+    let body = response.body();
+    if (body === null) throw new Error("missing upload stream");
+    init.duplex = "half";
+    init.body = move(body);
+    let streamed = new Request(url, init);
+    check((await streamed.text()) === "from stream", "stream request");
+    let refused = false;
+    try { new Request("invalid"); } catch (error) {
+        refused = error.message.startsWith("ERR_INVALID_ARG_VALUE:");
+    }
+    check(refused, "malformed request URL");
 }
