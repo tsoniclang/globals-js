@@ -119,7 +119,7 @@ for (const section of page.split(/^## /m)) {
 }
 if (mojo) {
     // The observers and decoder belong to the remaining web groups. Locale formatting needs Intl.
-    const enabled = ["console", "math", "core", "uri", "text", "date", "performance", "url"];
+    const enabled = ["console", "math", "number", "base64", "uri", "text", "date", "performance", "url"];
     for (const [path, members] of groups) {
         if (!enabled.includes(path)) groups.delete(path);
         else groups.set(path, members.filter(line => !/^(?:class )?(?:PerformanceObserver\w*|TextDecoder)(?:[: ]|$)|^Date: toLocale/.test(line)));

@@ -1,36 +1,4 @@
-// Owns the URI, base64 and numeric global functions.
-
-declare function nativeEncodeURI(text: string): string;
-declare function nativeDecodeURI(text: string): string;
-declare function nativeEscape(text: string): string;
-declare function nativeUnescape(text: string): string;
-declare function nativeAtob(data: string): string;
-declare function nativeBtoa(data: string): string;
 declare function nativeParseFloat(text: string): float64;
-
-export function encodeURI(text: string): string {
-    return nativeEncodeURI(text);
-}
-
-export function decodeURI(text: string): string {
-    return nativeDecodeURI(text);
-}
-
-export function escape(text: string): string {
-    return nativeEscape(text);
-}
-
-export function unescape(text: string): string {
-    return nativeUnescape(text);
-}
-
-export function atob(data: string): string {
-    return nativeAtob(data);
-}
-
-export function btoa(data: string): string {
-    return nativeBtoa(data);
-}
 
 export function parseFloat(text: string): float64 | null {
     const value = nativeParseFloat(text);
