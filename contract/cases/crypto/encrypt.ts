@@ -9,7 +9,7 @@ import {
 
 export async function main(): Task<void> {
     const subtle = crypto.subtle();
-    let keyParams = new AesKeyGenParams("AES-GCM", 256);
+    let keyParams = new AesKeyGenParams("aeS-Gcm", 256);
     let usages: string[] = [];
     usages.add("encrypt");
     usages.add("decrypt");
@@ -27,7 +27,7 @@ export async function main(): Task<void> {
     const message = "Tsonic Web Crypto synthetic text";
     let plain = encoder.encode(message);
     const plainLength = plain.count;
-    let encryptParams = new AesGcmParams("AES-GCM", iv);
+    let encryptParams = new AesGcmParams("aes-gcm", iv);
     encryptParams.additionalData = "header".toBytes();
     encryptParams.tagLength = 128;
     let cipher = await subtle.encrypt(move(encryptParams), key, move(plain));

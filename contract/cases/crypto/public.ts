@@ -27,6 +27,9 @@ export async function main(): Task<void> {
     const pair = await api.generateKey(
         new RsaHashedKeyGenParams("RSA-OAEP", 2048, exponent, "SHA-256"), false, ["encrypt", "decrypt"]
     );
+    const defaultLabel = await api.encrypt(new RsaOaepParams("rsa-oaep"), pair.publicKey, message.toBytes());
+    const clear = await api.decrypt(new RsaOaepParams("RSA-OAEP"), pair.privateKey, move(defaultLabel));
+    if ((string.fromBytes(clear) ?? "") !== message) throw new Error("default label");
     let encrypt = new RsaOaepParams("RSA-OAEP");
     encrypt.label = "public message".toBytes();
     let decrypt = new RsaOaepParams("RSA-OAEP");

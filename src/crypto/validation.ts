@@ -8,7 +8,6 @@ import {
     HmacKeyGenParams,
     HmacParams,
     RsaHashedImportParams,
-    RsaHashedKeyGenParams,
     RsaPssParams,
     EcdsaParams,
     X25519Params,
@@ -20,14 +19,27 @@ export function failInvalid(detail: string): never {
     throw new Error("ERR_INVALID_ARG_VALUE: " + detail);
 }
 
-export function checkName(actual: string, expected: string, label: string): void {
+function checkName(actual: string, expected: string, label: string): void {
     if (actual !== expected) failInvalid(label + " does not match " + expected);
 }
 
-export function checkDigestName(name: string, label: string): void {
+function algorithmName(input: string): string {
+    for (const code of input) {
+        if (code > 127) failInvalid("Algorithm names must use ASCII");
+    }
+    return input.upper();
+}
+
+export function checkAlgorithm(actual: string, expected: string, label: string): void {
+    checkName(algorithmName(actual), expected, label);
+}
+
+export function checkDigestName(input: string, label: string): string {
+    const name = algorithmName(input);
     if (name !== "SHA-1" && name !== "SHA-256" && name !== "SHA-384" && name !== "SHA-512") {
         failInvalid(label + " hash is not supported");
     }
+    return name;
 }
 
 export function checkCurveName(curve: string, label: string): void {
@@ -36,22 +48,28 @@ export function checkCurveName(curve: string, label: string): void {
     }
 }
 
-export function checkAesModeName(name: string, label: string): void {
+export function checkAesModeName(input: string, label: string): string {
+    const name = algorithmName(input);
     if (name !== "AES-CBC" && name !== "AES-CTR" && name !== "AES-GCM" && name !== "AES-KW") {
         failInvalid(label + " name is not supported");
     }
+    return name;
 }
 
-export function checkRsaHashedName(name: string, label: string): void {
+export function checkRsaHashedName(input: string, label: string): string {
+    const name = algorithmName(input);
     if (name !== "RSA-OAEP" && name !== "RSA-PSS") {
         failInvalid(label + " name is not supported");
     }
+    return name;
 }
 
-export function checkEcName(name: string, label: string): void {
+export function checkEcName(input: string, label: string): string {
+    const name = algorithmName(input);
     if (name !== "ECDSA" && name !== "ECDH") {
         failInvalid(label + " name is not supported");
     }
+    return name;
 }
 
 export function checkUsageValue(usage: string): void {
@@ -124,24 +142,25 @@ export function validateImportAlgorithm(
     }
     switch (algorithm) {
         case is<string>: {
-            if (algorithm !== "HKDF" && algorithm !== "PBKDF2") {
+            const name = algorithmName(algorithm);
+            if (name !== "HKDF" && name !== "PBKDF2") {
                 failInvalid("String imports require HKDF or PBKDF2");
             }
             checkRawFormat(format, algorithm);
-            return { name: algorithm, hash: null, namedCurve: null, length: null };
+            return { name, hash: null, namedCurve: null, length: null };
         }
         case is<AesKeyImportParams>: {
-            checkAesModeName(algorithm.name, "AES import algorithm");
+            const name = checkAesModeName(algorithm.name, "AES import algorithm");
             if (jwk !== null) {
                 checkName(jwk.kty, "oct", "JWK key type");
             } else {
                 checkRawFormat(format, "AES import");
             }
-            return { name: algorithm.name, hash: null, namedCurve: null, length: null };
+            return { name, hash: null, namedCurve: null, length: null };
         }
         case is<HmacImportParams>: {
-            checkName(algorithm.name, "HMAC", "HMAC import algorithm");
-            checkDigestName(algorithm.hash, "HMAC import");
+            checkAlgorithm(algorithm.name, "HMAC", "HMAC import algorithm");
+            const hash = checkDigestName(algorithm.hash, "HMAC import");
             if (jwk !== null) {
                 checkName(jwk.kty, "oct", "JWK key type");
             } else {
@@ -149,28 +168,28 @@ export function validateImportAlgorithm(
             }
             return {
                 name: "HMAC",
-                hash: algorithm.hash,
+                hash,
                 namedCurve: null,
                 length: algorithm.length
             };
         }
         case is<RsaHashedImportParams>: {
-            checkRsaHashedName(algorithm.name, "RSA import algorithm");
-            checkDigestName(algorithm.hash, "RSA import");
+            const name = checkRsaHashedName(algorithm.name, "RSA import algorithm");
+            const hash = checkDigestName(algorithm.hash, "RSA import");
             if (jwk !== null) {
                 checkName(jwk.kty, "RSA", "JWK key type");
             } else {
                 checkAsymmetricFormat(format, "RSA import");
             }
             return {
-                name: algorithm.name,
-                hash: algorithm.hash,
+                name,
+                hash,
                 namedCurve: null,
                 length: null
             };
         }
         case is<EcKeyImportParams>: {
-            checkEcName(algorithm.name, "EC import algorithm");
+            const name = checkEcName(algorithm.name, "EC import algorithm");
             checkCurveName(algorithm.namedCurve, "EC import");
             if (jwk !== null) {
                 checkName(jwk.kty, "EC", "JWK key type");
@@ -182,14 +201,14 @@ export function validateImportAlgorithm(
                 if (format !== "raw") checkAsymmetricFormat(format, "EC import");
             }
             return {
-                name: algorithm.name,
+                name,
                 hash: null,
                 namedCurve: algorithm.namedCurve,
                 length: null
             };
         }
         case is<Ed25519Params>: {
-            checkName(algorithm.name, "Ed25519", "Ed25519 import algorithm");
+            checkAlgorithm(algorithm.name, "ED25519", "Ed25519 import algorithm");
             if (jwk !== null) {
                 checkName(jwk.kty, "OKP", "JWK key type");
                 const crv = jwk.crv;
@@ -202,7 +221,7 @@ export function validateImportAlgorithm(
             return { name: "Ed25519", hash: null, namedCurve: null, length: null };
         }
         case is<X25519Params>: {
-            checkName(algorithm.name, "X25519", "X25519 import algorithm");
+            checkAlgorithm(algorithm.name, "X25519", "X25519 import algorithm");
             if (jwk !== null) {
                 checkName(jwk.kty, "OKP", "JWK key type");
                 const crv = jwk.crv;
@@ -228,13 +247,13 @@ export function validateSymmetricKeyGen(
 ): SymmetricKeyGenInfo {
     switch (algorithm) {
         case is<AesKeyGenParams>: {
-            checkAesModeName(algorithm.name, "AES key generation");
-            return { name: algorithm.name, length: algorithm.length, hash: null };
+            const name = checkAesModeName(algorithm.name, "AES key generation");
+            return { name, length: algorithm.length, hash: null };
         }
         case is<HmacKeyGenParams>: {
-            checkName(algorithm.name, "HMAC", "HMAC key generation");
-            checkDigestName(algorithm.hash, "HMAC key generation");
-            return { name: "HMAC", length: algorithm.length, hash: algorithm.hash };
+            checkAlgorithm(algorithm.name, "HMAC", "HMAC key generation");
+            const hash = checkDigestName(algorithm.hash, "HMAC key generation");
+            return { name: "HMAC", length: algorithm.length, hash };
         }
     }
 }
@@ -250,27 +269,22 @@ export function validateSignAlgorithm(
 ): SignAlgorithmInfo {
     switch (algorithm) {
         case is<HmacParams>: {
-            checkName(algorithm.name, "HMAC", "HMAC algorithm");
+            checkAlgorithm(algorithm.name, "HMAC", "HMAC algorithm");
             return { name: "HMAC", hash: null, saltLength: null };
         }
         case is<RsaPssParams>: {
-            checkName(algorithm.name, "RSA-PSS", "RSA-PSS algorithm");
+            checkAlgorithm(algorithm.name, "RSA-PSS", "RSA-PSS algorithm");
             if (algorithm.saltLength < 0) failInvalid("RSA-PSS saltLength must be non-negative");
             return { name: "RSA-PSS", hash: null, saltLength: algorithm.saltLength };
         }
         case is<EcdsaParams>: {
-            checkName(algorithm.name, "ECDSA", "ECDSA algorithm");
-            checkDigestName(algorithm.hash, "ECDSA");
-            return { name: "ECDSA", hash: algorithm.hash, saltLength: null };
+            checkAlgorithm(algorithm.name, "ECDSA", "ECDSA algorithm");
+            const hash = checkDigestName(algorithm.hash, "ECDSA");
+            return { name: "ECDSA", hash, saltLength: null };
         }
         case is<Ed25519Params>: {
-            checkName(algorithm.name, "Ed25519", "Ed25519 algorithm");
+            checkAlgorithm(algorithm.name, "ED25519", "Ed25519 algorithm");
             return { name: "Ed25519", hash: null, saltLength: null };
         }
     }
-}
-
-export function validateRsaKeyGen(algorithm: RsaHashedKeyGenParams): void {
-    checkRsaHashedName(algorithm.name, "RSA key generation");
-    checkDigestName(algorithm.hash, "RSA key generation");
 }

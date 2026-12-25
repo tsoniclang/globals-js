@@ -4,6 +4,18 @@ export async function main(): Task<void> {
     const api = crypto.subtle();
     const wrapping = await api.generateKey(new AesKeyGenParams("AES-KW", 256), false, ["wrapKey", "unwrapKey"]);
     const key = await api.generateKey(new AesKeyGenParams("AES-GCM", 256), true, ["encrypt", "decrypt"]);
+    const invalid = await api.wrapKey("raw", key, wrapping, new AesKwParams("aes-kw"));
+    let refused = false;
+    try {
+        await api.unwrapKey(
+            "raw", move(invalid), wrapping, new AesKwParams("AES-KW"),
+            new AesKeyImportParams("AES-GCM"), false, ["sign"]
+        );
+    } catch (error) {
+        if (!error.message.startsWith("ERR_INVALID_ARG_VALUE:")) throw move(error);
+        refused = true;
+    }
+    if (!refused) throw new Error("invalid key usage");
     const blob = await api.wrapKey("raw", key, wrapping, new AesKwParams("AES-KW"));
     const unwrapped = await api.unwrapKey(
         "raw", move(blob), wrapping, new AesKwParams("AES-KW"),

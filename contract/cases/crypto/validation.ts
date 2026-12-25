@@ -25,7 +25,20 @@ async function refused(operation: owned<Operation>, code: string): Task<void> {
 
 async function options(): Task<void> {
     const api = crypto.subtle();
+    const digest = await api.digest("sha-256", []);
+    if (digest.count !== 32) throw new Error("digest case");
+    const mac = new HmacKeyGenParams("hMac", "sha-256");
+    if (mac.name !== "hMac" || mac.hash !== "sha-256") throw new Error("written name");
+    const symmetric = await api.generateKey(move(mac), false, ["sign"]);
+    if (symmetric.algorithm.name !== "HMAC" || (symmetric.algorithm.hash ?? "") !== "SHA-256") {
+        throw new Error("canonical name");
+    }
     await refused(api.digest("unknown", []), "ERR_INVALID_ARG_VALUE");
+    await refused(api.digest("ſha-256", []), "ERR_INVALID_ARG_VALUE");
+    await refused(api.digest(" SHA-256", []), "ERR_INVALID_ARG_VALUE");
+    await refused(api.generateKey(new EcKeyGenParams("ECDSA", "p-256"), false, ["sign"]), "ERR_INVALID_ARG_VALUE");
+    await refused(api.generateKey(new AesKeyGenParams("AES-GCM", 256), false, ["ENCRYPT"]), "ERR_INVALID_ARG_VALUE");
+    await refused(api.importKey("RAW", "fixture".toBytes(), "hkdf", false, ["deriveBits"]), "ERR_INVALID_ARG_VALUE");
     await refused(api.generateKey(new AesKeyGenParams("unknown", 256), false, ["encrypt"]), "ERR_INVALID_ARG_VALUE");
     await refused(api.generateKey(new AesKeyGenParams("AES-GCM", 17), false, ["encrypt"]), "ERR_INVALID_ARG_VALUE");
     await refused(api.generateKey(new HmacKeyGenParams("unknown", "SHA-256"), false, ["sign"]), "ERR_INVALID_ARG_VALUE");
@@ -95,7 +108,14 @@ async function lengths(): Task<void> {
     await refused(api.deriveBits(new EcdhKeyDeriveParams("ECDH", peer.publicKey), ec.privateKey, -1), "ERR_INVALID_ARG_VALUE");
     const first = await api.generateKey(new X25519Params("X25519"), false, ["deriveBits", "deriveKey"]);
     const last = await api.generateKey(new X25519Params("X25519"), false, ["deriveBits"]);
-    await refused(api.deriveBits(new X25519KeyDeriveParams("X25519", last.publicKey), first.privateKey, null), "ERR_INVALID_ARG_VALUE");
+    const whole = await api.deriveBits(new X25519KeyDeriveParams("x25519", last.publicKey), first.privateKey, null);
+    const partial = await api.deriveBits(new X25519KeyDeriveParams("X25519", last.publicKey), first.privateKey, 128);
+    if (whole.count !== 32 || partial.count !== 16) throw new Error("X25519 length");
+    await refused(api.deriveBits(new X25519KeyDeriveParams("X25519", last.publicKey), first.privateKey, 512), "ERR_INVALID_ARG_VALUE");
+    await refused(api.deriveKey(
+        new X25519KeyDeriveParams("X25519", last.publicKey), first.privateKey,
+        new AesKeyGenParams("AES-GCM", 256), false, ["sign"]
+    ), "ERR_INVALID_ARG_VALUE");
     const key = await api.deriveKey(
         new X25519KeyDeriveParams("X25519", last.publicKey), first.privateKey,
         new AesKeyGenParams("AES-GCM", 256), false, ["encrypt"]
