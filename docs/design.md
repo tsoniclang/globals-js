@@ -69,6 +69,30 @@ constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
 platform omission requires its own reason.
 
+### Shared client coverage
+
+Each public function, overload, constructor, method, field or constant
+requires a use in a checked common client. Aliases share the declaration
+they forward. Type names and headings alone do not count. A field read
+or write counts. A library body calling another library member supplies
+no client evidence. This check of the closed client bodies does not
+establish which paths execute. Ordinary, limit and error cases still
+have to run.
+
+Once per full JavaScript run, `test/run.mjs` supplies the exact client
+sources, including generated programs, to the test reader in
+`tsonic-js/test/support/uses.mjs`. The reader uses the Tsonic compiler's
+selected calls, fields and constants. `test/scope.mjs` matches each by
+declaring module and source offset. An interface call names its interface
+and ordered slot. A target that the compiler cannot identify counts for
+no declaration. No target-specific provider repeats this check.
+
+`test/uncovered.json` lists outstanding signatures by defining file.
+Reject missing, duplicate, stale or already covered entries. Report
+covered and outstanding totals independently of client execution results.
+Each completed group removes its outstanding entries. The completed
+suite leaves the list empty.
+
 ## 7. Files and handles
 
 `src/globals.ts` re-exports each global name once. `src/intl.ts` owns the
