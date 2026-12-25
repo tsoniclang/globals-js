@@ -34,21 +34,19 @@ type RequestDetails = {
     referrer: string, referrerPolicy: string
 };
 
+type RequestOptions = {
+    method: string | null, headerPairs: HeaderRecord[] | null, redirect: string | null,
+    mode: string | null, credentials: string | null, cache: string | null,
+    integrity: string | null, keepalive: boolean | null, referrer: string | null,
+    referrerPolicy: string | null, duplex: string | null, priority: string | null
+};
+type RequestBody = { text: string | null, form: NativeFormData | null };
 declare function nativeRequestCreate(
-    base: NativeRequest | null, url: string, method: string | null,
-    headersPairs: HeaderRecord[] | null, bodyText: string | null, bodyBytes: uint8[] | null,
-    bodyForm: NativeFormData | null, redirect: string | null, mode: string | null,
-    credentials: string | null, cache: string | null, integrity: string | null,
-    keepalive: boolean | null, referrer: string | null, referrerPolicy: string | null,
-    duplex: string | null, priority: string | null
+    base: NativeRequest | null, url: string, options: RequestOptions, body: RequestBody, bytes: uint8[] | null
 ): NativeRequest;
 declare function nativeRequestCreateStream(
-    base: NativeRequest | null, url: string, method: string | null,
-    headersPairs: HeaderRecord[] | null, sequence: owned<AsyncSequence<uint8[]>>,
-    blobType: string, redirect: string | null, mode: string | null,
-    credentials: string | null, cache: string | null, integrity: string | null,
-    keepalive: boolean | null, referrer: string | null, referrerPolicy: string | null,
-    duplex: string | null, priority: string | null
+    base: NativeRequest | null, url: string, options: RequestOptions,
+    sequence: owned<AsyncSequence<uint8[]>>, blobType: string
 ): NativeRequest;
 declare function nativeRequestDetails(request: NativeRequest): RequestDetails;
 declare function nativeRequestHeaderPairs(request: NativeRequest): HeaderRecord[];
@@ -59,69 +57,50 @@ declare function nativeRequestReplaceHeaders(request: NativeRequest, pairs: Head
 declare function nativeRequestReadAll(request: NativeRequest): Task<uint8[]>;
 declare function nativeRequestTakeSequence(request: NativeRequest): AsyncSequence<uint8[]>;
 
+function requestOptions(init: RequestInit | null): RequestOptions {
+    if (init === null) {
+        return {
+            method: null, headerPairs: null, redirect: null, mode: null, credentials: null, cache: null,
+            integrity: null, keepalive: null, referrer: null, referrerPolicy: null, duplex: null, priority: null
+        };
+    }
+    let headerPairs: HeaderRecord[] | null = null;
+    if (init.headers !== null) headerPairs = recordsOf(init.headers);
+    return {
+        method: init.method, headerPairs: move(headerPairs), redirect: checkRedirect(init.redirect),
+        mode: checkMode(init.mode), credentials: checkCredentials(init.credentials), cache: checkCache(init.cache),
+        integrity: init.integrity, keepalive: init.keepalive, referrer: init.referrer,
+        referrerPolicy: checkReferrerPolicy(init.referrerPolicy), duplex: checkDuplex(init.duplex),
+        priority: checkPriority(init.priority)
+    };
+}
+
 export function createNativeRequest(
     base: NativeRequest | null,
     url: string,
     init: RequestInit | null
 ): NativeRequest {
-    let method: string | null = null;
-    let headerPairs: HeaderRecord[] | null = null;
-    let redirect: string | null = null;
-    let mode: string | null = null;
-    let credentials: string | null = null;
-    let cache: string | null = null;
-    let integrity: string | null = null;
-    let keepalive: boolean | null = null;
-    let referrer: string | null = null;
-    let referrerPolicy: string | null = null;
-    let duplex: string | null = null;
-    let priority: string | null = null;
-    if (init !== null) {
-        method = init.method;
-        if (init.headers !== null) headerPairs = recordsOf(init.headers);
-        redirect = checkRedirect(init.redirect);
-        mode = checkMode(init.mode);
-        credentials = checkCredentials(init.credentials);
-        cache = checkCache(init.cache);
-        integrity = init.integrity;
-        keepalive = init.keepalive;
-        referrer = init.referrer;
-        referrerPolicy = checkReferrerPolicy(init.referrerPolicy);
-        duplex = checkDuplex(init.duplex);
-        priority = checkPriority(init.priority);
-        if (init.body !== null) {
-            if (is<string>(init.body)) {
-                return nativeRequestCreate(base, url, method, headerPairs, init.body, null, null,
-                    redirect, mode, credentials, cache, integrity, keepalive, referrer,
-                    referrerPolicy, duplex, priority);
-            }
-            if (is<uint8[]>(init.body)) {
-                return nativeRequestCreate(base, url, method, headerPairs, null, init.body, null,
-                    redirect, mode, credentials, cache, integrity, keepalive, referrer,
-                    referrerPolicy, duplex, priority);
-            }
-            if (is<FormData>(init.body)) {
-                let form = nativeFormFromPublic(init.body);
-                return nativeRequestCreate(base, url, method, headerPairs, null, null, form,
-                    redirect, mode, credentials, cache, integrity, keepalive, referrer,
-                    referrerPolicy, duplex, priority);
-            }
-            if (is<Blob>(init.body)) {
-                let stream = init.body.stream();
-                let sequence = stream.values();
-                return nativeRequestCreateStream(base, url, method, headerPairs, move(sequence),
-                    init.body.type, redirect, mode, credentials, cache, integrity, keepalive,
-                    referrer, referrerPolicy, duplex, priority);
-            }
-            let sequence = init.body.values();
-            return nativeRequestCreateStream(base, url, method, headerPairs, move(sequence),
-                "", redirect, mode, credentials, cache, integrity, keepalive,
-                referrer, referrerPolicy, duplex, priority);
+    const options = requestOptions(init);
+    if (init !== null && init.body !== null) {
+        if (is<string>(init.body)) {
+            return nativeRequestCreate(base, url, options, { text: init.body, form: null }, null);
         }
+        if (is<uint8[]>(init.body)) {
+            return nativeRequestCreate(base, url, options, { text: null, form: null }, init.body);
+        }
+        if (is<FormData>(init.body)) {
+            let form = nativeFormFromPublic(init.body);
+            return nativeRequestCreate(base, url, options, { text: null, form }, null);
+        }
+        if (is<Blob>(init.body)) {
+            let stream = init.body.stream();
+            let sequence = stream.values();
+            return nativeRequestCreateStream(base, url, options, move(sequence), init.body.type);
+        }
+        let sequence = init.body.values();
+        return nativeRequestCreateStream(base, url, options, move(sequence), "");
     }
-    return nativeRequestCreate(base, url, method, headerPairs, null, null, null,
-        redirect, mode, credentials, cache, integrity, keepalive, referrer,
-        referrerPolicy, duplex, priority);
+    return nativeRequestCreate(base, url, options, { text: null, form: null }, null);
 }
 
 export class Request implements Copyable {

@@ -1,6 +1,6 @@
 import { URL, URLSearchParams, URLSearchParamsEntry, console } from "js:globals";
 
-export function main(): void {
+function checkURL(): void {
     const url = new URL("https://user:pass@example.com:8080/dir/page?b=2&a=1#frag");
     if (url.protocol() !== "https:") throw new Error("URL.protocol mismatch: " + url.protocol());
     if (url.username() !== "user") throw new Error("URL.username mismatch: " + url.username());
@@ -15,7 +15,9 @@ export function main(): void {
     if (url.href() !== expectedURL) throw new Error("URL.href mismatch: " + url.href());
     if (url.toString() !== expectedURL) throw new Error("URL.toString mismatch: " + url.toString());
     if (url.toJSON() !== expectedURL) throw new Error("URL.toJSON mismatch: " + url.toJSON());
+}
 
+function checkURLSearchParams(): void {
     const empty = new URLSearchParams();
     if (empty.size() !== 0) throw new Error("URLSearchParams empty size mismatch");
     if (empty.toString() !== "") throw new Error("URLSearchParams empty toString mismatch");
@@ -60,4 +62,9 @@ export function main(): void {
     if (params.toString() !== "b=2") throw new Error("URLSearchParams delete toString mismatch: " + params.toString());
 
     console.log("url components ok");
+}
+
+export function main(): void {
+    checkURL();
+    checkURLSearchParams();
 }

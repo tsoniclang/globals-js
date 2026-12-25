@@ -57,7 +57,7 @@ function rejectSegmenter(options: SegmenterOptions, message: string): void {
     throw new Error("accepted " + message);
 }
 
-export function main(): void {
+function checkCollatorErrors(): void {
     let collatorLocaleMatcher = new CollatorOptions();
     collatorLocaleMatcher.localeMatcher = "invalid";
     rejectCollator(collatorLocaleMatcher, "Invalid collator localeMatcher");
@@ -73,7 +73,9 @@ export function main(): void {
     let collatorCaseFirst = new CollatorOptions();
     collatorCaseFirst.caseFirst = "invalid";
     rejectCollator(collatorCaseFirst, "Invalid collator caseFirst");
+}
 
+function checkListFormatErrors(): void {
     let listLocaleMatcher = new ListFormatOptions();
     listLocaleMatcher.localeMatcher = "invalid";
     rejectListFormat(listLocaleMatcher, "Invalid list format localeMatcher");
@@ -85,7 +87,9 @@ export function main(): void {
     let listStyle = new ListFormatOptions();
     listStyle.style = "invalid";
     rejectListFormat(listStyle, "Invalid list format style");
+}
 
+function checkDisplayNamesErrors(): void {
     let displayType = new DisplayNamesOptions("invalid");
     rejectDisplayNames(displayType, "Invalid display names type");
 
@@ -109,7 +113,9 @@ export function main(): void {
     displayRegionDialect.languageDisplay = "dialect";
     const display = new DisplayNames("en-US", displayRegionDialect);
     if ((display.of("US") ?? "") !== "United States") throw new Error("region with dialect");
+}
 
+function checkLocaleErrors(): void {
     let unusedMatcher = new LocaleOptions();
     unusedMatcher.localeMatcher = "invalid";
     const locale = new Locale("en-US", unusedMatcher);
@@ -122,7 +128,9 @@ export function main(): void {
     let localeCaseFirst = new LocaleOptions();
     localeCaseFirst.caseFirst = "invalid";
     rejectLocale(localeCaseFirst, "Invalid locale caseFirst");
+}
 
+function checkSegmenterErrors(): void {
     let segmenterLocaleMatcher = new SegmenterOptions();
     segmenterLocaleMatcher.localeMatcher = "invalid";
     rejectSegmenter(segmenterLocaleMatcher, "Invalid segmenter localeMatcher");
@@ -130,6 +138,14 @@ export function main(): void {
     let segmenterGranularity = new SegmenterOptions();
     segmenterGranularity.granularity = "invalid";
     rejectSegmenter(segmenterGranularity, "Invalid segmenter granularity");
+}
+
+export function main(): void {
+    checkCollatorErrors();
+    checkListFormatErrors();
+    checkDisplayNamesErrors();
+    checkLocaleErrors();
+    checkSegmenterErrors();
 
     console.log("language-errors ok");
 }

@@ -45,7 +45,7 @@
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
-    "inputs": [{}, {}, {}, {}, {}, {}, {}, {}, {}]
+    "inputs": [{}, {}]
   },
   "nativePerformanceClearMarks": {
     "fails": false,

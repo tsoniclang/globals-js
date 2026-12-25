@@ -146,31 +146,7 @@ export class NumberResolvedOptions {
     }
 }
 
-function numberFormatOptionsOf(
-    options: NumberFormatOptions | null
-): NativeNumberFormatOptions {
-    if (options === null) {
-        return {
-            localeMatcher: null,
-            style: null,
-            currency: null,
-            currencyDisplay: null,
-            currencySign: null,
-            unit: null,
-            unitDisplay: null,
-            notation: null,
-            compactDisplay: null,
-            signDisplay: null,
-            useGrouping: null,
-            minimumIntegerDigits: null,
-            minimumFractionDigits: null,
-            maximumFractionDigits: null,
-            minimumSignificantDigits: null,
-            maximumSignificantDigits: null,
-            roundingMode: null,
-            roundingIncrement: null
-        };
-    }
+function validateNumberFormatOptions(options: NumberFormatOptions): void {
     const localeMatcher = options.localeMatcher;
     if (localeMatcher !== null && localeMatcher !== "lookup" && localeMatcher !== "best fit") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid number format localeMatcher");
@@ -223,24 +199,52 @@ function numberFormatOptionsOf(
         && roundingMode !== "halfEven") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid number format roundingMode");
     }
+}
+
+function numberFormatOptionsOf(
+    options: NumberFormatOptions | null
+): NativeNumberFormatOptions {
+    if (options === null) {
+        return {
+            localeMatcher: null,
+            style: null,
+            currency: null,
+            currencyDisplay: null,
+            currencySign: null,
+            unit: null,
+            unitDisplay: null,
+            notation: null,
+            compactDisplay: null,
+            signDisplay: null,
+            useGrouping: null,
+            minimumIntegerDigits: null,
+            minimumFractionDigits: null,
+            maximumFractionDigits: null,
+            minimumSignificantDigits: null,
+            maximumSignificantDigits: null,
+            roundingMode: null,
+            roundingIncrement: null
+        };
+    }
+    validateNumberFormatOptions(options);
     return {
-        localeMatcher: localeMatcher,
-        style: style,
+        localeMatcher: options.localeMatcher,
+        style: options.style,
         currency: options.currency,
-        currencyDisplay: currencyDisplay,
-        currencySign: currencySign,
+        currencyDisplay: options.currencyDisplay,
+        currencySign: options.currencySign,
         unit: options.unit,
-        unitDisplay: unitDisplay,
-        notation: notation,
-        compactDisplay: compactDisplay,
-        signDisplay: signDisplay,
+        unitDisplay: options.unitDisplay,
+        notation: options.notation,
+        compactDisplay: options.compactDisplay,
+        signDisplay: options.signDisplay,
         useGrouping: options.useGrouping,
         minimumIntegerDigits: options.minimumIntegerDigits,
         minimumFractionDigits: options.minimumFractionDigits,
         maximumFractionDigits: options.maximumFractionDigits,
         minimumSignificantDigits: options.minimumSignificantDigits,
         maximumSignificantDigits: options.maximumSignificantDigits,
-        roundingMode: roundingMode,
+        roundingMode: options.roundingMode,
         roundingIncrement: options.roundingIncrement
     };
 }

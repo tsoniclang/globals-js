@@ -2,6 +2,22 @@
 import { console } from "js:globals";
 import { Collator, CollatorOptions } from "js:intl";
 
+function checkBaseSensitivityAndPunctuation(): void {
+    let baseOptions = new CollatorOptions();
+    baseOptions.sensitivity = "base";
+    const base = new Collator("en-US", baseOptions);
+    const sensitivityValue = base.compare("a", "A");
+    if (sensitivityValue !== 0) throw new Error("base sensitivity");
+    console.log(`base sensitivity: ${sensitivityValue}`);
+
+    let punctuationOptions = new CollatorOptions();
+    punctuationOptions.ignorePunctuation = true;
+    const punctuation = new Collator("en-US", punctuationOptions);
+    const punctuationValue = punctuation.compare("co-op", "coop");
+    if (punctuationValue !== 0) throw new Error("punctuation");
+    console.log(`punctuation: ${punctuationValue}`);
+}
+
 export function main(): void {
     const plain = new Collator("en-US");
     const ab = plain.compare("a", "b");
@@ -36,19 +52,7 @@ export function main(): void {
     if (u1 !== -1 || u2 !== 1) throw new Error("upper case order");
     console.log(`upper: ${u1} ${u2}`);
 
-    let baseOptions = new CollatorOptions();
-    baseOptions.sensitivity = "base";
-    const base = new Collator("en-US", baseOptions);
-    const sensitivityValue = base.compare("a", "A");
-    if (sensitivityValue !== 0) throw new Error("base sensitivity");
-    console.log(`base sensitivity: ${sensitivityValue}`);
-
-    let punctuationOptions = new CollatorOptions();
-    punctuationOptions.ignorePunctuation = true;
-    const punctuation = new Collator("en-US", punctuationOptions);
-    const punctuationValue = punctuation.compare("co-op", "coop");
-    if (punctuationValue !== 0) throw new Error("punctuation");
-    console.log(`punctuation: ${punctuationValue}`);
+    checkBaseSensitivityAndPunctuation();
 
     let resolvedOptions = new CollatorOptions();
     resolvedOptions.usage = "sort";

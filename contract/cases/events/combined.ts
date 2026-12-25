@@ -6,6 +6,21 @@ function expect(condition: boolean, message: string): void {
     }
 }
 
+function checkThrowIfAbortedAfterAbort(aggregate: AbortSignal): void {
+    let afterThrew = false;
+    let afterMessage = "";
+    try {
+        aggregate.throwIfAborted();
+    } catch (error) {
+        afterThrew = true;
+        afterMessage = error.message;
+    }
+    expect(afterThrew, "throwIfAborted after abort");
+    expect(afterMessage === "AbortError: first", "throwIfAborted reason message");
+
+    console.log("events combined ok");
+}
+
 export function main(): void {
     let c1 = new AbortController();
     let c2 = new AbortController();
@@ -62,16 +77,5 @@ export function main(): void {
     expect(aggregateRuns.value.load() === 1, "aggregate observer count after third");
     expect(closedRuns.value.load() === 0, "closed observer count final");
 
-    let afterThrew = false;
-    let afterMessage = "";
-    try {
-        aggregate.throwIfAborted();
-    } catch (error) {
-        afterThrew = true;
-        afterMessage = error.message;
-    }
-    expect(afterThrew, "throwIfAborted after abort");
-    expect(afterMessage === "AbortError: first", "throwIfAborted reason message");
-
-    console.log("events combined ok");
+    checkThrowIfAbortedAfterAbort(aggregate);
 }

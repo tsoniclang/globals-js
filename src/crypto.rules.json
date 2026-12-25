@@ -21,46 +21,35 @@
   },
   "nativeCryptoEncrypt": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, {"keeps": true}, {"escapes": "no"}, {"escapes": "no"},
-      {}, {"escapes": "no"}, {}, {"escapes": "no"}
-    ]
+    "inputs": [{}, {"escapes": "no"}, {}, {"keeps": true}]
   },
   "nativeCryptoDecrypt": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, {"keeps": true}, {"escapes": "no"}, {"escapes": "no"},
-      {}, {"escapes": "no"}, {}, {"escapes": "no"}
-    ]
+    "inputs": [{}, {"escapes": "no"}, {}, {"keeps": true}]
   },
   "nativeCryptoSign": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {}, {"keeps": true}, {}, {}]
+    "inputs": [{}, {}, {}, {"keeps": true}]
   },
   "nativeCryptoVerify": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {}, {"keeps": true}, {"keeps": true}, {}, {}]
+    "inputs": [{}, {}, {}, {"keeps": true}, {"keeps": true}]
   },
   "nativeCryptoGenerateKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {}, {}, {}, {"keeps": true}]
+    "inputs": [{}, {}, {}, {"keeps": true}]
   },
   "nativeCryptoGenerateKeyPair": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {}, {"escapes": "no"}, {}, {}, {}, {"keeps": true}]
+    "inputs": [{}, {"escapes": "no"}, {}, {"keeps": true}]
   },
   "nativeCryptoImportKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {"keeps": true}, {}, {}, {}, {}, {}, {"keeps": true}]
+    "inputs": [{}, {"keeps": true}, {"keeps": true}]
   },
   "nativeCryptoImportJwk": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, {}, {"escapes": "no"},
-      {}, {}, {}, {"escapes": "no"}, {},
-      {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},{}, {}, {},
-      {}, {}, {}, {}, {}, {"keeps": true}
-    ]
+    "inputs": [{}, {"escapes": "no"}, {"keeps": true}]
   },
   "nativeCryptoExportKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
@@ -72,27 +61,18 @@
   },
   "nativeCryptoDeriveBits": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [{}, {}, {}, {}, {"escapes": "no"}, {"escapes": "no"}, {}, {}, {}]
+    "inputs": [{}, {"escapes": "no"}, {}, {}]
   },
   "nativeCryptoDeriveKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, {}, {"escapes": "no"}, {"escapes": "no"},
-      {}, {}, {}, {}, {}, {}, {"keeps": true}
-    ]
+    "inputs": [{}, {"escapes": "no"}, {}, {"keeps": true}]
   },
   "nativeCryptoWrapKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, {}, {}, {"escapes": "no"}, {"escapes": "no"},
-      {}, {"escapes": "no"}, {}
-    ]
+    "inputs": [{}, {}, {}, {}, {"escapes": "no"}]
   },
   "nativeCryptoUnwrapKey": {
     "fails": true, "reenters": false, "thread": "program", "requires": "nothing",
-    "inputs": [
-      {}, {}, {"keeps": true}, {}, {}, {"escapes": "no"}, {"escapes": "no"},
-      {}, {"escapes": "no"}, {}, {}, {}, {}, {}, {}, {"keeps": true}
-    ]
+    "inputs": [{}, {"keeps": true}, {}, {"escapes": "no"}, {"keeps": true}]
   }
 }

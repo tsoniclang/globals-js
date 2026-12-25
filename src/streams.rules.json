@@ -49,5 +49,5 @@
     "nativeTransformReadable": {"fails": false, "reenters": false, "thread": "program", "requires": "nothing", "inputs": [{}]},
     "nativeTransformWritable": {"fails": false, "reenters": false, "thread": "program", "requires": "nothing", "inputs": [{}]},
     "nativePipeThrough": {"fails": true, "reenters": false, "thread": "program", "requires": "nothing", "inputs": [{}, {}]},
-    "nativePipeTo": {"fails": true, "reenters": false, "thread": "program", "requires": "nothing", "inputs": [{}, {}, {}, {}, {}, {}]}
+    "nativePipeTo": {"fails": true, "reenters": false, "thread": "program", "requires": "nothing", "inputs": [{}, {}, {}, {}]}
 }

@@ -53,22 +53,12 @@ export function nativePerformanceMeasureByMarks(name, start, end) {
     }
 }
 
-export function nativePerformanceMeasureWithOptions(
-    name,
-    hasStart,
-    start,
-    hasEnd,
-    end,
-    hasDuration,
-    duration,
-    hasDetail,
-    detail
-) {
+export function nativePerformanceMeasureWithOptions(name, normalized) {
     const options = {};
-    if (hasStart) options.start = start;
-    if (hasEnd) options.end = end;
-    if (hasDuration) options.duration = duration;
-    if (hasDetail) options.detail = detail;
+    if (normalized.start !== null) options.start = normalized.start;
+    if (normalized.end !== null) options.end = normalized.end;
+    if (normalized.duration !== null) options.duration = normalized.duration;
+    if (normalized.detail !== null) options.detail = normalized.detail;
     try {
         return recordOf(performance.measure(name, options));
     } catch (error) {

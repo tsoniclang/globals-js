@@ -309,6 +309,6 @@ export function nativePipeAbortAbort(handle, reason) {
     handle.controller.abort(new Error(message));
 }
 
-export function nativePipeTo(source, destination, preventClose, preventAbort, preventCancel, handle) {
-    return source.pipeTo(destination, { preventClose, preventAbort, preventCancel, signal: handle.controller.signal });
+export function nativePipeTo(source, destination, flags, handle) {
+    return source.pipeTo(destination, { ...flags, signal: handle.controller.signal });
 }

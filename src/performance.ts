@@ -24,16 +24,11 @@ declare function nativePerformanceMeasureByMarks(
     start: string,
     end: string
 ): NativePerformanceEntry;
+type NativeMeasureOptions = {
+    start: float64 | null, end: float64 | null, duration: float64 | null, detail: string | null
+};
 declare function nativePerformanceMeasureWithOptions(
-    name: string,
-    hasStart: boolean,
-    start: float64,
-    hasEnd: boolean,
-    end: float64,
-    hasDuration: boolean,
-    duration: float64,
-    hasDetail: boolean,
-    detail: string
+    name: string, options: NativeMeasureOptions
 ): NativePerformanceEntry;
 declare function nativePerformanceClearMarks(name: string | null): void;
 declare function nativePerformanceClearMeasures(name: string | null): void;
@@ -276,21 +271,9 @@ export class performance {
     }
 
     static measure(name: string, options: PerformanceMeasureOptions): PerformanceEntry {
-        const start = options.start;
-        const end = options.end;
-        const duration = options.duration;
-        const detail = options.detail;
-        return entryFromNative(nativePerformanceMeasureWithOptions(
-            name,
-            start !== null,
-            start ?? 0.0,
-            end !== null,
-            end ?? 0.0,
-            duration !== null,
-            duration ?? 0.0,
-            detail !== null,
-            detail ?? ""
-        ));
+        return entryFromNative(nativePerformanceMeasureWithOptions(name, {
+            start: options.start, end: options.end, duration: options.duration, detail: options.detail
+        }));
     }
 
     static clearMarks(): void {

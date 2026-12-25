@@ -102,9 +102,13 @@ declare function nativeCompressionStreamCreate(format: string): NativeTransformS
 declare function nativeDecompressionStreamCreate(format: string): NativeTransformStream;
 declare function nativeCreatePipeAbort(): NativePipeAbort;
 declare function nativePipeAbortAbort(handle: NativePipeAbort, reason: string): void;
+type PipeFlags = {
+    preventClose: boolean, preventAbort: boolean, preventCancel: boolean
+};
+
 declare function nativePipeTo(
     source: NativeReadableStream, destination: NativeWritableStream,
-    preventClose: boolean, preventAbort: boolean, preventCancel: boolean, abortHandle: NativePipeAbort
+    flags: PipeFlags, abortHandle: NativePipeAbort
 ): Task<void>;
 
 export class ReadableStreamDefaultController implements Copyable {
@@ -176,7 +180,7 @@ function forwardAbort(signal: AbortSignal, controller: NativePipeAbort): boolean
 
 async function pipeToTask(
     source: NativeReadableStream, destination: NativeWritableStream,
-    preventClose: boolean, preventAbort: boolean, preventCancel: boolean, signal: AbortSignal | null
+    flags: PipeFlags, signal: AbortSignal | null
 ): Task<void> {
     let subscription: EventSubscription | null = null;
     const controller = nativeCreatePipeAbort();
@@ -190,7 +194,7 @@ async function pipeToTask(
     }
     let completed = false;
     try {
-        await nativePipeTo(source, destination, preventClose, preventAbort, preventCancel, controller);
+        await nativePipeTo(source, destination, flags, controller);
         completed = true;
     } finally {
         if (subscription !== null) subscription.close();
@@ -326,8 +330,11 @@ export class WritableStream implements Copyable {
     constructor() { this.handle = nativeWritableStreamEmpty(); }
     constructor(handle: NativeWritableStream) { this.handle = handle; }
     pipeFrom(source: NativeReadableStream, options: PipeToOptions): Task<void> {
-        return pipeToTask(source, this.handle, options.preventClose ?? false, options.preventAbort ?? false,
-            options.preventCancel ?? false, options.signal);
+        return pipeToTask(source, this.handle, {
+            preventClose: options.preventClose ?? false,
+            preventAbort: options.preventAbort ?? false,
+            preventCancel: options.preventCancel ?? false
+        }, options.signal);
     }
     constructor(sink: owned<WritableStreamSink>) {
         this.handle = createWritableStream(move(sink), false, 0);

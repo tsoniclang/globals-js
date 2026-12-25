@@ -291,35 +291,32 @@ export async function nativeFetch(request, guard) {
 
 // Request
 
-function requestInitFrom(method, headersPairs, body, redirect, mode, credentials,
-    cache, integrity, keepalive, referrer, referrerPolicy, duplex, priority) {
+function requestInitFrom(options, body, defaultDuplex) {
     const init = {};
-    if (method !== null) init.method = method;
-    if (headersPairs !== null) init.headers = new Headers(headersPairs.map(pair => [pair.name, pair.value]));
+    if (options.method !== null) init.method = options.method;
+    if (options.headerPairs !== null) init.headers = new Headers(options.headerPairs.map(pair => [pair.name, pair.value]));
     if (body !== null) init.body = body;
-    if (redirect !== null) init.redirect = redirect;
-    if (mode !== null) init.mode = mode;
-    if (credentials !== null) init.credentials = credentials;
-    if (cache !== null) init.cache = cache;
-    if (integrity !== null) init.integrity = integrity;
-    if (keepalive !== null) init.keepalive = keepalive;
-    if (referrer !== null) init.referrer = referrer;
-    if (referrerPolicy !== null) init.referrerPolicy = referrerPolicy;
+    if (options.redirect !== null) init.redirect = options.redirect;
+    if (options.mode !== null) init.mode = options.mode;
+    if (options.credentials !== null) init.credentials = options.credentials;
+    if (options.cache !== null) init.cache = options.cache;
+    if (options.integrity !== null) init.integrity = options.integrity;
+    if (options.keepalive !== null) init.keepalive = options.keepalive;
+    if (options.referrer !== null) init.referrer = options.referrer;
+    if (options.referrerPolicy !== null) init.referrerPolicy = options.referrerPolicy;
+    const duplex = options.duplex !== null ? options.duplex : defaultDuplex;
     if (duplex !== null) init.duplex = duplex;
-    if (priority !== null) init.priority = priority;
+    if (options.priority !== null) init.priority = options.priority;
     return init;
 }
 
-export function nativeRequestCreate(base, url, method, headersPairs, bodyText, bodyBytes,
-    bodyForm, redirect, mode, credentials, cache, integrity, keepalive, referrer,
-    referrerPolicy, duplex, priority) {
+export function nativeRequestCreate(base, url, options, body, bytes) {
     try {
-        let body = null;
-        if (bodyText !== null) body = bodyText;
-        else if (bodyBytes !== null) body = bodyBytes;
-        else if (bodyForm !== null) body = platformFormData(bodyForm);
-        const init = requestInitFrom(method, headersPairs, body, redirect, mode, credentials,
-            cache, integrity, keepalive, referrer, referrerPolicy, duplex, priority);
+        let value = null;
+        if (body.text !== null) value = body.text;
+        else if (bytes !== null) value = bytes;
+        else if (body.form !== null) value = platformFormData(body.form);
+        const init = requestInitFrom(options, value, null);
         const request = base !== null ? new Request(base.request, init) : new Request(url, init);
         return wrapRequest(request);
     } catch (error) {
@@ -327,13 +324,9 @@ export function nativeRequestCreate(base, url, method, headersPairs, bodyText, b
     }
 }
 
-export function nativeRequestCreateStream(base, url, method, headersPairs, sequence, blobType,
-    redirect, mode, credentials, cache, integrity, keepalive, referrer, referrerPolicy,
-    duplex, priority) {
+export function nativeRequestCreateStream(base, url, options, sequence, blobType) {
     try {
-        const init = requestInitFrom(method, headersPairs, ReadableStream.from(sequence),
-            redirect, mode, credentials, cache, integrity, keepalive, referrer, referrerPolicy,
-            duplex !== null ? duplex : "half", priority);
+        const init = requestInitFrom(options, ReadableStream.from(sequence), "half");
         const request = base !== null ? new Request(base.request, init) : new Request(url, init);
         if (blobType !== "" && !request.headers.has("content-type")) {
             request.headers.append("content-type", blobType);

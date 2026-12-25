@@ -251,37 +251,7 @@ function checkDurationDisplay(value: string | null, field: string): void {
     }
 }
 
-function durationFormatOptionsOf(
-    options: DurationFormatOptions | null
-): NativeDurationFormatOptions {
-    if (options === null) {
-        return {
-            localeMatcher: null,
-            numberingSystem: null,
-            style: null,
-            years: null,
-            yearsDisplay: null,
-            months: null,
-            monthsDisplay: null,
-            weeks: null,
-            weeksDisplay: null,
-            days: null,
-            daysDisplay: null,
-            hours: null,
-            hoursDisplay: null,
-            minutes: null,
-            minutesDisplay: null,
-            seconds: null,
-            secondsDisplay: null,
-            milliseconds: null,
-            millisecondsDisplay: null,
-            microseconds: null,
-            microsecondsDisplay: null,
-            nanoseconds: null,
-            nanosecondsDisplay: null,
-            fractionalDigits: null
-        };
-    }
+function validateDurationFormatOptions(options: DurationFormatOptions): void {
     const localeMatcher = options.localeMatcher;
     if (localeMatcher !== null && localeMatcher !== "lookup" && localeMatcher !== "best fit") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid duration format localeMatcher");
@@ -315,10 +285,44 @@ function durationFormatOptionsOf(
     if (fractionalDigits !== null && (fractionalDigits < 0 || fractionalDigits > 9)) {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid fractionalDigits option");
     }
+}
+
+function durationFormatOptionsOf(
+    options: DurationFormatOptions | null
+): NativeDurationFormatOptions {
+    if (options === null) {
+        return {
+            localeMatcher: null,
+            numberingSystem: null,
+            style: null,
+            years: null,
+            yearsDisplay: null,
+            months: null,
+            monthsDisplay: null,
+            weeks: null,
+            weeksDisplay: null,
+            days: null,
+            daysDisplay: null,
+            hours: null,
+            hoursDisplay: null,
+            minutes: null,
+            minutesDisplay: null,
+            seconds: null,
+            secondsDisplay: null,
+            milliseconds: null,
+            millisecondsDisplay: null,
+            microseconds: null,
+            microsecondsDisplay: null,
+            nanoseconds: null,
+            nanosecondsDisplay: null,
+            fractionalDigits: null
+        };
+    }
+    validateDurationFormatOptions(options);
     return {
-        localeMatcher: localeMatcher,
+        localeMatcher: options.localeMatcher,
         numberingSystem: options.numberingSystem,
-        style: style,
+        style: options.style,
         years: options.years,
         yearsDisplay: options.yearsDisplay,
         months: options.months,
@@ -339,7 +343,7 @@ function durationFormatOptionsOf(
         microsecondsDisplay: options.microsecondsDisplay,
         nanoseconds: options.nanoseconds,
         nanosecondsDisplay: options.nanosecondsDisplay,
-        fractionalDigits: fractionalDigits
+        fractionalDigits: options.fractionalDigits
     };
 }
 

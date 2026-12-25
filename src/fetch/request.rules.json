@@ -4,20 +4,14 @@
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, { "escapes": "no" }, {}, { "escapes": "no" }, {},
-      {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
-    ]
+    "inputs": [{}, {}, { "escapes": "no" }, {}, { "escapes": "no" }]
   },
   "nativeRequestCreateStream": {
     "fails": true,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
-    "inputs": [
-      {}, {}, {}, { "escapes": "no" }, { "keeps": true }, {},
-      {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
-    ]
+    "inputs": [{}, {}, { "escapes": "no" }, { "keeps": true }, {}]
   },
   "nativeRequestDetails": {
     "fails": false,
