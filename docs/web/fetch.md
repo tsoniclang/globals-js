@@ -361,7 +361,12 @@ body and cannot produce a new reader. A failed transfer restores its
 guard so that a prior chunk reader can finish. Reading bytes or a chunk
 holds one cancellation token until the task finishes. The signal is
 checked before starting the fetch and a response can only be cloned
-before use or cancellation. Finishing or explicitly cancelling the body releases its resources. If a
+before use or cancellation. A listener registered before the fetch can
+clone the unused response during abort delivery, before cancellation
+reaches the original body. A clone whose signal has already fired
+cancels its body immediately with that reason. Adding a listener alone
+would miss that abort. The live client checks the failure of both reads.
+Finishing or explicitly cancelling the body releases its resources. If a
 response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
