@@ -24,9 +24,10 @@ The test column names installed clients, grouped by module.
 
 | Layer | Module | Owns | May import | Folders | Public entries | Part | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| values | core | Numeric coercion, legacy escapes and base64 | — | `src` | `src/core.ts` | `docs/web/uri.md` | `contract/cases/core` |
-| values | math | Numeric constants and operations | core | `src` | `src/math.ts` | `docs/web/math.md` | `contract/cases/math` |
-| values | uri | Encoding and decoding URI components | — | `src` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
+| values | number | Numeric parsing and predicates | — | `src` | `src/number.ts` | `docs/web/number.md` | `contract/cases/number` |
+| values | base64 | Latin-1 and Base64 conversion | — | `src` | `src/base64.ts` | `docs/web/base64.md` | `contract/cases/base64` |
+| values | math | Numeric constants and operations | number | `src` | `src/math.ts` | `docs/web/math.md` | `contract/cases/math` |
+| values | uri | URI and component encoding, decoding and legacy escapes | — | `src` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
 | values | clone | Copy of a copyable value | — | `src` | `src/clone.ts` | `docs/web/clone.md` | `contract/cases/clone` |
 | values | text | UTF-8 encoding and incremental decoding | — | `src` | `src/text.ts` | `docs/web/text.md` | `contract/cases/text` |
 | values | intl | Locales, formatting, collation and segmentation | — | `src`, `src/intl` | `src/intl.ts` | `docs/web/intl.md` | `contract/cases/intl` |
@@ -42,8 +43,9 @@ The test column names installed clients, grouped by module.
 | services | streams | Byte stream controllers, readers, writers and transforms | abort, subscriptions | `src`, `src/streams` | `src/streams.ts` | `docs/web/streams.md` | `contract/cases/streams` |
 | services | websocket | WebSocket messages and closing handshake | subscriptions | `src`, `src/websocket` | `src/websocket.ts` | `docs/web/websocket.md` | `contract/cases/websocket` |
 | services | fetch | Requests, responses, bodies, headers and form data | abort, streams, subscriptions, text, url | `src`, `src/fetch` | `src/fetch.ts` | `docs/web/fetch.md` | `contract/cases/fetch` |
-| exports | globals | Re-exports for js:globals | abort, clone, console, core, crypto, date, events, fetch, math, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
-| tests | contract | Package structure, signatures and checked client uses and the native stream contract | streams | `test/contract` | — | `docs/design.md` | `test/contract` |
+| exports | globals | Re-exports for js:globals | abort, base64, clone, console, crypto, date, events, fetch, math, number, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
+| tests | contract | Package structure, signatures and checked client uses | — | `test/contract` | — | `docs/design.md` | `test/contract` |
+| tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
 | tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
 
 ### Structure check

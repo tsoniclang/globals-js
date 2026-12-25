@@ -23,7 +23,9 @@ behavior. The package needs no installed `node:` library.
       date.md              Date local time and constructors, immutable rules
       math.md              Math and Number constants, remaining functions and rest forms
       console.md           console operations
-      uri.md               URI, base64 and numeric global functions
+      uri.md               URI, component and legacy escaping
+      base64.md            Latin-1 and Base64
+      number.md            numeric parsing and predicates
 
 Product source tree (exact):
 
@@ -53,8 +55,9 @@ Product source tree (exact):
       date.ts, date/calendar.ts, date/iso.ts, date/local.ts, date.mjs, date.rules.json
       math.ts, math.mjs, math.rules.json
       console.ts, console.mjs, console.rules.json
-      core.ts, core.mjs, core.rules.json
-      uri.ts
+      number.ts, number.mjs, number.rules.json
+      base64.ts, base64.mjs, base64.rules.json
+      uri.ts, uri.mjs, uri.rules.json
       internal/
         events.ts              shared subscription cleanup
         abort, crypto, fetch, streams, url, websocket    each has .ts and .rules.json
@@ -71,6 +74,12 @@ Event, abort and WebSocket listener failures go through
 to throw after dispatch. No work starts at import. Async calls return Promises,
 which the target converts to Tsonic tasks. Native byte values are Uint8Array,
 and native 64-bit integers are bigint.
+
+`js:globals` forwards whole URI and component operations from `js:uri`,
+Latin-1 conversions from `js:base64` and numeric parsing and predicates
+from `js:number`. The math classes in `js:math` use the same predicates.
+The installed `globals/host-conversions.ts` checks the forwarded names
+together. Direct imports exercise each subject separately.
 
 ## Common contracts
 
