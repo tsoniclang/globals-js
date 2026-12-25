@@ -29,7 +29,9 @@ because Tsonic text contains only scalar values.
 and legacy escapes invoke their platform functions on the program thread.
 They do not retain inputs or call the program. The encoder accepts scalar
 text and can fail at the host output limit. Decoding and unescaping report the errors
-above. The two component operations use Tsonic. Check reserved characters,
+above. The two component operations use Tsonic. They share the conversion
+of result bytes to text. The encoder produces ASCII and the decoder
+can produce invalid UTF-8, which this conversion rejects. Check reserved characters,
 invalid escapes, paired and isolated surrogates, and component round trips.
 
 ### Files of uri

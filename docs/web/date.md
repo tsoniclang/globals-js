@@ -87,7 +87,7 @@ with `Error` for an invalid locale (platform message) or invalid option
 
 ## Local construction and host operations
 
-`src/date/local.ts` takes seven signed fields. Use int64 for the
+`src/date/local.ts` takes a fixed `int32[7]` from every local constructor. Use int64 for the
 arithmetic and the floor division of `calendar.ts`. Carry months into
 years before checking that the year fits int32. Apply `daysFrom` once
 for that year and month. Add the day displacement and whole days carried
@@ -118,7 +118,9 @@ offset is −9.
 any thread. They construct local platform values, keep no input and
 deliver invalid instants to the range check. Neither can raise. The
 bounded text queries use the program thread. `date/iso.ts` owns strict
-parsing and ISO writing.
+parsing and ISO writing. A field has at most six digits. Read them
+directly into an integer, with no temporary text or second parse.
+The calendar checks the month once before looking up its length.
 
 **Omissions.** All mutating setters (`setTime`, `set*`, `setUTC*`) are omitted
 because `Date` is immutable by design; use a new `Date` value. Legacy
@@ -136,12 +138,13 @@ local string, locale format, out of range, parse zone less time.
 `test/support/date.mjs` generates one installed client and computes its control
 with Node. Run it with `TZ=Europe/Paris` and `TZ=Europe/Dublin` on
 29 March and 25 October 2026, with `TZ=Pacific/Apia` on 30 December
-2011, and in UTC. Include the historical seconds, large positive and
+2011, in New York at the UTC epoch, and in UTC. Include the historical seconds, large positive and
 negative carries, literal early years and both range boundaries.
 
 ### Files of date
 
 - `contract/cases/date/constructors.out`, `contract/cases/date/constructors.ts`
+- `contract/cases/date/fraction.out`, `contract/cases/date/fraction.ts`
 - `contract/cases/date/host-date.out`, `contract/cases/date/host-date.ts`
 - `contract/cases/date/limits.out`, `contract/cases/date/limits.ts`
 - `contract/cases/date/locales.out`, `contract/cases/date/locales.ts`

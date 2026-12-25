@@ -26,7 +26,7 @@ include U+FEFF and exclude U+0085, following ECMAScript.
 `isNaN` tests numeric NaN. `isFinite` excludes NaN and both infinities.
 These predicates and integer parsing use Tsonic and retain no input.
 The installed checks cover whitespace, signs, radices, prefixes, both
-range ends and overflow, decimal prefixes, infinity and NaN.
+range ends and overflow, negative zero mapped to integer zero, decimal prefixes, infinity and NaN.
 
 ### Files of number
 
