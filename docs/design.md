@@ -12,24 +12,57 @@ What a library is, and which contents this one has, is in the specification of T
 - A name of the language, such as `Map`, is never declared here.
 - `Math` and `console` are classes with static functions and a private constructor. See [Math](web/math.md) for numeric constants and rest inputs.
 
-## 2. Directory structure
+## 2. Module map
 
-The [module tree](web/overview.md) lists every source file and module contract.
+A row names the sole owner of a decision. The folders contain its source
+files. Public entries stay at their import paths, including subpaths.
+The linker resolves native calls and rules by replacing the same module's
+`.ts` suffix with `.mjs` and `.rules.json`. These companions must stay
+beside the declaration. All other Tsonic source files appear in
+`tsonic.json` under `internal`. Every part lists the full paths it owns.
+The test column names installed clients, grouped by module.
 
-    tsonic.json                name, targets and private modules
-    package.json               @tsonic/globals-js
-    docs/
-      HLD.md                   responsibilities and public form
-      design.md                common rules
-      scope.md, scope/         checked public declarations
-      web/                     module contracts
-    src/
-      globals.ts               public js:globals entry
-      intl.ts                  public js:intl entry
-    contract/cases/            programs with their expected output
-    test/
-      scope.mjs                compares source exports to the scope
-      run.mjs                  builds and runs the cases, and compares their output
+| Layer | Module | Owns | May import | Folders | Public entries | Part | Tests |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| values | core | Numeric coercion, legacy escapes and base64 | — | `src` | `src/core.ts` | `docs/web/uri.md` | `contract/cases/core` |
+| values | math | Numeric constants and operations | core | `src` | `src/math.ts` | `docs/web/math.md` | `contract/cases/math` |
+| values | uri | Encoding and decoding URI components | — | `src` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
+| values | clone | Copy of a copyable value | — | `src` | `src/clone.ts` | `docs/web/clone.md` | `contract/cases/clone` |
+| values | text | UTF-8 encoding and incremental decoding | — | `src` | `src/text.ts` | `docs/web/text.md` | `contract/cases/text` |
+| values | intl | Locales, formatting, collation and segmentation | — | `src`, `src/intl` | `src/intl.ts` | `docs/web/intl.md` | `contract/cases/intl` |
+| values | date | Calendar, time zones and date values | intl | `src`, `src/date` | `src/date.ts` | `docs/web/date.md` | `contract/cases/date` |
+| values | url | URL, search parameters and their shared state | — | `src`, `src/url` | `src/url.ts` | `docs/web/url.md` | `contract/cases/url` |
+| values | crypto | Key objects and cryptographic operations | — | `src`, `src/crypto` | `src/crypto.ts` | `docs/web/crypto.md` | `contract/cases/crypto` |
+| delivery | subscriptions | Subscription lifetime and delivery of listener errors | — | `src/subscriptions` | — | `docs/web/events.md` | `contract/cases/subscriptions` |
+| delivery | performance | Performance marks, measures and observers | — | `src` | `src/performance.ts` | `docs/web/performance.md` | `contract/cases/performance` |
+| delivery | abort | Cancellation signals, reasons and timeouts | subscriptions | `src`, `src/abort` | `src/abort.ts` | `docs/web/abort.md` | `contract/cases/abort` |
+| delivery | events | Event registration and dispatch | abort, performance, subscriptions | `src` | `src/events.ts` | `docs/web/events.md` | `contract/cases/events` |
+| delivery | timers | Timers and microtasks | — | `src`, `src/timers` | `src/timers.ts` | `docs/web/timers.md` | `contract/cases/timers` |
+| services | console | Console output and groups | — | `src` | `src/console.ts` | `docs/web/console.md` | `contract/cases/console` |
+| services | streams | Byte stream controllers, readers, writers and transforms | abort, subscriptions | `src`, `src/streams` | `src/streams.ts` | `docs/web/streams.md` | `contract/cases/streams` |
+| services | websocket | WebSocket messages and closing handshake | subscriptions | `src`, `src/websocket` | `src/websocket.ts` | `docs/web/websocket.md` | `contract/cases/websocket` |
+| services | fetch | Requests, responses, bodies, headers and form data | abort, streams, subscriptions, text, url | `src`, `src/fetch` | `src/fetch.ts` | `docs/web/fetch.md` | `contract/cases/fetch` |
+| exports | globals | Re-exports for js:globals | abort, clone, console, core, crypto, date, events, fetch, math, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
+| tests | contract | Package structure, signatures and checked client uses and the native stream contract | streams | `test/contract` | — | `docs/design.md` | `test/contract` |
+| tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
+
+### Structure check
+
+`test/contract/structure.mjs` reads this map and the file lists below
+each module heading in the parts. Check files and folders in both
+directions, including clients, rules, native files and outputs. No
+file has two owners. Compare all package imports and re-exports against
+the allowed module edges. Reject cycles, including cycles in the map.
+The public entries must be exactly the files outside the private list.
+
+Use the limits in [the high-level design](HLD.md). The folder count
+groups companions by stem, including diagnostic expectations. Give
+every folder a subject. Reject `internal`, `misc`, `common` and
+`helpers` as folder names. Only the test runner and its tools can live
+in `test/support`. Group three units starting with one word under a
+folder named for that word and omit it from the unit names. Keep
+tests below `test` in their subject folders. The installed clients
+stand under `contract/cases`. Their module name matches the map.
 
 ## 3. JSON
 
