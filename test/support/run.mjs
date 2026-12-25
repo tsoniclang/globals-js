@@ -27,41 +27,7 @@ const driver = process.env.TSONIC_DRIVER;
 if (Boolean(driver) !== Boolean(process.env.TSONIC_PROVIDER)) throw new Error("Specify TSONIC_DRIVER and TSONIC_PROVIDER together");
 const provider = resolve(process.env.TSONIC_PROVIDER ?? root);
 const clients = parts.length ? null : [];
-const pending = new Map();
-if (driver) {
-    const list = JSON.parse(readFileSync(join(provider, "test/pending.json"), "utf8"));
-    if (!Array.isArray(list)) throw new Error("Expected a pending client list");
-    for (const pair of list) {
-        if (!Array.isArray(pair) || pair.length !== 2) throw new Error("Expected a client and its missing module");
-        const [name, missing] = pair;
-        if (!inventory.includes(name)) throw new Error("Unknown pending client " + name);
-        if (pending.has(name)) throw new Error("Duplicate pending client " + name);
-        if (!missing || typeof missing.module !== "string" || !missing.module.trim() ||
-            !Array.isArray(missing.diagnostics) || !missing.diagnostics.length ||
-            missing.diagnostics.some(text => typeof text !== "string" || !text.trim())) {
-            throw new Error("Missing module and expected diagnostics required for " + name);
-        }
-        pending.set(name, missing);
-    }
-}
 const runClient = driver ? (await import(pathToFileURL(resolve(driver)))).runClient : runJavaScript;
-
-// Account for each missing operation. Reject any other diagnostic or output.
-function unresolved(name, text) {
-    const expected = pending.get(name).diagnostics;
-    const actual = [];
-    for (const line of text.trimEnd().split("\n")) {
-        if (/^  related \S+\.ts:\d+:\d+$/.test(line)) continue;
-        const match = line.match(/^src\/main\.ts:\d+:\d+ (LINK0[37]|FIELD04) "([^"]+)" /);
-        if (match) actual.push(match[1] + " " + match[2]);
-        else {
-            const issue = line.match(/^src\/main\.ts:(\d+:\d+ (?:CALL03|NUM01) expected \S+ found \S+) /);
-            if (!issue) return false;
-            actual.push(issue[1]);
-        }
-    }
-    return expected.length === actual.length && actual.every((text, i) => text === expected[i]);
-}
 
 function run([program, ...inputs], cwd) {
     return new Promise(done => execFile(program, inputs, { cwd, timeout: 60000 }, (error, output, errors) => {
@@ -102,10 +68,7 @@ async function check(name, folder, endpoint) {
         writeFileSync(join(folder, "src/main.ts"), program);
     } else copyFileSync(join(origin, name), join(folder, "src/main.ts"));
     const { ok, code, output, errors } = await runClient(folder, provider);
-    if (!ok) {
-        if (pending.has(name) && code === "build" && unresolved(name, errors + output)) return undefined;
-        return output + errors + "exit " + code;
-    }
+    if (!ok) return output + errors + "exit " + code;
     const wanted = generated?.expected ?? readFileSync(join(origin, name.replace(/ts$/, "out")), "utf8");
     if (name === "websocket/invalid.ts" && !driver) {
         const disabled = await run([process.execPath, "--no-experimental-websocket", "out/js/start.mjs"], folder);
@@ -129,7 +92,7 @@ async function check(name, folder, endpoint) {
 }
 
 mkdirSync(join(provider, ".temp"), { recursive: true });
-const work = mkdtempSync(join(provider, ".temp/run-")), failed = [], waiting = [];
+const work = mkdtempSync(join(provider, ".temp/run-")), failed = [];
 let next = 0;
 async function worker() {
     while (next < names.length) {
@@ -137,9 +100,7 @@ async function worker() {
         try {
             const folder = join(work, name.replace(/[/.]/g, "-"));
             const reason = await check(name, folder);
-            if (reason === undefined) waiting.push(`PENDING ${name} needs ${pending.get(name).module}`);
-            else if (reason !== null) failed.push(`FAIL ${name}\n${reason}`);
-            else if (pending.has(name)) failed.push(`FAIL ${name} passes but is listed as pending`);
+            if (reason !== null) failed.push(`FAIL ${name}\n${reason}`);
             else if (!name.startsWith("javascript/")) clients?.push(readFileSync(join(folder, "src/main.ts"), "utf8"));
         } catch (error) {
             failed.push(`FAIL ${name}\n${error.message}`);
@@ -151,9 +112,8 @@ try {
 } finally {
     rmSync(work, { recursive: true });
 }
-for (const text of waiting.sort()) console.log(text);
 for (const text of failed.sort()) console.log(text);
-console.log(`${names.length - failed.length - waiting.length} of ${names.length} cases passed, ${waiting.length} pending`);
+console.log(`${names.length - failed.length} of ${names.length} cases passed`);
 process.exitCode = failed.length === 0 && names.length > 0 ? 0 : 1;
 
 if (clients && process.exitCode === 0) {

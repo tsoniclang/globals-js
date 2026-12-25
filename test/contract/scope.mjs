@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const provider = resolve(process.env.TSONIC_PROVIDER ?? root);
 const installed = JSON.parse(readFileSync(join(provider, "tsonic.json"), "utf8"));
-const mojo = installed.targets.includes("mojo");
 
 function fieldOrder(members) {
     const fields = new Map();
@@ -126,19 +125,6 @@ for (const section of page.split(/^## /m)) {
 const { internal = [] } = installed;
 const files = readdirSync(join(provider, "src"), { recursive: true })
     .filter(path => path.endsWith(".ts")).map(path => path.replaceAll("\\", "/").slice(0, -3));
-if (mojo) {
-    const missing = [];
-    for (const path of [...groups.keys()].sort()) {
-        const given = files.includes(path) ? new Set(publicRows(path).map(row => row.text)) : new Set();
-        const members = groups.get(path);
-        const absent = members.filter(line => !given.has(line)).sort();
-        if (absent.length) missing.push([path, absent]);
-        if (given.size) groups.set(path, members.filter(line => given.has(line)));
-        else groups.delete(path);
-    }
-    const listed = JSON.parse(readFileSync(join(provider, "test/contract/missing.json"), "utf8"));
-    assert.deepEqual(missing, listed, "Missing exports differ from test/contract/missing.json");
-}
 assert.deepEqual(files.sort(), ["globals", ...internal, ...groups.keys()].sort(), "Public and private modules");
 function compare(path, wanted) {
     const actual = publicRows(path).map(row => row.text);
@@ -152,7 +138,7 @@ if (groups.has("intl")) console.log(groups.get("intl").length + " public signatu
 compare("globals", globals);
 console.log(globals.length + " public signatures and members in js:globals");
 
-// Multiple names for one declaration share its test and its outstanding entry.
+// Multiple names for one declaration share its test.
 export function checkUses(rows) {
     const declarations = new Map();
     for (const path of ["globals", "intl"]) {
@@ -171,6 +157,5 @@ export function checkUses(rows) {
     }
     const missing = [...outstanding.keys()].sort().map(file => [file, outstanding.get(file).sort()]);
     console.log(`${covered} of ${declarations.size} public declarations used, ${declarations.size - covered} outstanding`);
-    const listed = JSON.parse(readFileSync(join(provider, "test/contract/uncovered.json"), "utf8"));
-    assert.deepEqual(missing, listed, "Uncovered declarations differ from test/contract/uncovered.json");
+    assert.deepEqual(missing, [], "Public declarations without successful clients");
 }

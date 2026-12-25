@@ -107,9 +107,8 @@ For `crypto/vectors.ts`, the runner combines the published cases in
 `test/support/vectors.ts`. Both installed targets use the same client.
 [Crypto](web/crypto.md) identifies the sources and the full-run case.
 The runner starts and closes the local fetch and WebSocket fixtures, and
-checks output, error output and exit status. It checks the provider's exact
-pending clients and missing modules against the full inventory. Pending
-clients run and count separately until their dependencies are available.
+checks output, error output and exit status. Each installed client must build
+and pass on both targets. The host cases run on JavaScript alone.
 
 `test/contract/scope.mjs` checks the provider against the same declaration pages and
 the `js:globals` and `js:intl` exports in both directions under LINK08. Compare each overload,
@@ -117,16 +116,10 @@ constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
 platform omission requires its own reason.
 
-While the Mojo provider is incomplete, its `test/contract/missing.json`
-holds an ordered list of pairs. Each pair has the bare module path and the
-sorted signatures still absent from that module. Compare actual module
-files with the public map and the provider's declared private files.
-Subtract actual exports from each inventory and compare the entire
-difference to the list. Enforce field order on existing fields. The
-globals entry must re-export precisely the provided groups except Intl.
-An unknown export, changed signature, duplicate, stale entry or extra file
-fails. Remove entries as their declarations arrive. Remove this exception
-when complete.
+Compare module files with the public map and the provider's declared
+private files. The globals entry must re-export precisely the provided
+groups except Intl. An unknown or missing export, changed signature,
+duplicate or extra file fails the check.
 
 Check the registration order of two listeners in `events/immediate.ts`,
 signal propagation in `events/combined.ts`, and event option values in
@@ -190,11 +183,9 @@ contributes its source. Resolve these sources in the common contract
 to give each declaration the same identity for every provider. The
 independent provider check above validates its actual public surface.
 
-Each provider’s `test/contract/uncovered.json` lists outstanding signatures by defining file.
-Reject missing, duplicate, stale or already covered entries. Report
-covered and outstanding totals independently of client execution results.
-Each completed group removes its outstanding entries. The completed
-suite leaves the list empty.
+Report the number of declarations with a successful client and list
+every unused declaration by defining file. Any unused declaration fails
+the run.
 
 ## 7. Files and handles
 
@@ -261,7 +252,6 @@ operations. Do not split a host-backed class solely to share a declaration.
 - `test/contract/retention.mjs`
 - `test/contract/scope.mjs`
 - `test/contract/structure.mjs`
-- `test/contract/uncovered.json`
 
 ### Files of support
 
