@@ -2,10 +2,26 @@
 //   node test/scope.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const provider = resolve(process.env.TSONIC_PROVIDER ?? root);
+const installed = JSON.parse(readFileSync(join(provider, "tsonic.json"), "utf8"));
+const mojo = installed.targets.includes("mojo");
+
+function fieldOrder(members) {
+    const fields = new Map();
+    for (const line of members) {
+        const field = line.match(/^(\w+): (?:static )?(?:readonly )?(\w+): /);
+        if (field) {
+            if (!fields.has(field[1])) fields.set(field[1], []);
+            fields.get(field[1]).push(field[2]);
+        }
+    }
+    return fields;
+}
+
 // The source and the inventory use a line per public declaration or member.
 // Resolve named re-exports before comparing signatures, including every overload.
 const plain = text => text.trim().replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/^(?:public )?(?:async )?/, "");
@@ -13,7 +29,7 @@ const modules = new Map();
 function exportsOf(path, parents = []) {
     if (modules.has(path)) return modules.get(path);
     assert(!parents.includes(path), "Cyclic re-export in " + path);
-    const text = readFileSync(join(root, "src", path + ".ts"), "utf8");
+    const text = readFileSync(join(provider, "src", path + ".ts"), "utf8");
     const found = new Map();
     function add(name, signatures) {
         if (!found.has(name)) found.set(name, []);
@@ -74,17 +90,26 @@ for (const section of page.split(/^## /m)) {
     assert(!groups.has(heading[1]), "Duplicate section " + heading[1]);
     groups.set(heading[1], members);
 }
-const { internal = [] } = JSON.parse(readFileSync(join(root, "tsonic.json"), "utf8"));
-const files = readdirSync(join(root, "src"), { recursive: true })
+if (mojo) {
+    // The observers and decoder belong to the remaining web groups. Locale formatting needs Intl.
+    const enabled = ["console", "math", "core", "uri", "text", "date", "performance", "url"];
+    for (const [path, members] of groups) {
+        if (!enabled.includes(path)) groups.delete(path);
+        else groups.set(path, members.filter(line => !/^(?:class )?(?:PerformanceObserver\w*|TextDecoder)(?:[: ]|$)|^Date: toLocale/.test(line)));
+    }
+}
+const { internal = [] } = installed;
+const files = readdirSync(join(provider, "src"), { recursive: true })
     .filter(path => path.endsWith(".ts")).map(path => path.replaceAll("\\", "/").slice(0, -3));
 assert.deepEqual(files.sort(), ["globals", ...internal, ...groups.keys()].sort(), "Public and private modules");
 function compare(path, wanted) {
     const actual = [...exportsOf(path).values()].flat();
     assert.equal(new Set(actual).size, actual.length, path + " duplicate signature");
+    assert.deepEqual(fieldOrder(actual), fieldOrder(wanted), path + " public field order");
     assert.deepEqual(actual.sort(), wanted.toSorted(), path + " exports and docs/scope.md");
 }
 for (const [path, wanted] of groups) compare(path, wanted);
 const globals = [...groups].filter(([path]) => path !== "intl").flatMap(([, members]) => members);
-console.log(groups.get("intl").length + " public signatures and members in js:intl");
+if (groups.has("intl")) console.log(groups.get("intl").length + " public signatures and members in js:intl");
 compare("globals", globals);
 console.log(globals.length + " public signatures and members in js:globals");
