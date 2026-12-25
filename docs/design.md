@@ -43,6 +43,12 @@ They belong to the language: `/…/`, `RegExp` and `Match`. The rules are in par
 
 A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC and does not change. It lies between -8,640,000,000,000,000 and 8,640,000,000,000,000. The calendar is computed in Tsonic with whole numbers. `Date.parse` reads `YYYY-MM-DD` and `YYYY-MM-DDTHH:MM`, with `:SS` and `.` and one to nine digits if wanted, and a zone, `Z`, `+HH:MM` or `-HH:MM`, for a text with a time. The zone is taken into account before the limits are checked. A text without a zone is read only if it has no time, and means UTC. A time needs a zone so that the result is independent of the host time zone. Digits behind the milliseconds are cut off before anything is computed, so `1969-12-31T23:59:59.9999Z` is -1. Years are taken as they are written, also in `UTC`: 99 means year 99. This keeps numeric construction consistent with the ISO year. Years have four digits, or a sign and six. Anything else, including a nonexistent day, yields `null` so callers can detect a bad date before any rollover. The [local time operations](web/date.md) use the host without changing these UTC rules.
 
+`src/date/local.ts` owns local construction for every target. Normalize
+the seven signed parts once using the shared calendar. Host operations
+resolve the zone at the resulting wall time and return the offset in
+seconds at a given instant. Preserve historical offsets through local
+calendar queries. Only `getTimezoneOffset` truncates to whole minutes.
+
 ## 6. Tests
 
 `contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/run.mjs` builds each program with the JavaScript library installed.
@@ -50,7 +56,9 @@ A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC an
 The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#installed-clients)
 applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
 target. The same runner generates `url/platform.ts` and its expected results
-from Node, starts and closes the local fetch and WebSocket fixtures, and
+from Node. `test/date.mjs` supplies `date/zone.ts` and its direct Node
+control for the active time zone, including transitions and range edges.
+The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. It checks the provider's exact
 pending clients and missing modules against the full inventory. Pending
 clients run and count separately until their dependencies are available.
@@ -98,7 +106,7 @@ the required compiler features against the build that implements them.
 
 ## 9. Portable sources
 
-The calendar and ISO routines in `src/date/calendar.ts` and `src/date/iso.ts`
+The calendar, ISO and local routines in `src/date/calendar.ts`, `src/date/iso.ts` and `src/date/local.ts`
 and the copy operation in `src/clone.ts` are independent of a platform.
 Other implementations can verify their copies byte for byte. Keep the
 clock, time zone conversion and host services in their respective native
