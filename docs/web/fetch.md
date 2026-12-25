@@ -378,6 +378,9 @@ response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
 
+Only library adapters can fill a private FetchInput. A read before an
+adapter supplies its handle reports that internal error.
+
 ### Files of fetch
 
 - `contract/cases/fetch/basic.out`, `contract/cases/fetch/basic.ts`

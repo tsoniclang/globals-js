@@ -450,6 +450,13 @@ cryptography or offensive use is designed.
   provider rejecting incompatible usages. Public-key encryption checks the
   default and explicit label. Tests never log key material.
 
+The public checks reject an oversized random buffer, an unknown digest
+and a nonextractable key before the native operation. Check the same
+three inputs directly against Web Crypto through the bridge. These
+native checks require the coded failure on each call. They supply no
+client coverage. The private key input always comes from a CryptoKey.
+The internal error for a missing handle names that producer.
+
 ### Files of crypto
 
 - `contract/cases/crypto/interchange.out`, `contract/cases/crypto/interchange.ts`
@@ -470,3 +477,7 @@ cryptography or offensive use is designed.
 - `src/crypto/model.ts`
 - `src/crypto/operations.ts`
 - `src/crypto/validation.ts`
+
+### Files of native-crypto
+
+- `test/crypto/errors.mjs`
