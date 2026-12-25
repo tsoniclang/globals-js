@@ -22,15 +22,7 @@ export function requestError(error) {
 
 export function headerPairsOf(headers) {
     const result = [];
-    for (const pair of headers) {
-        if (pair[0].toLowerCase() === "set-cookie") continue;
-        result.push({ name: pair[0], value: pair[1] });
-    }
-    if (typeof headers.getSetCookie === "function") {
-        for (const value of headers.getSetCookie()) {
-            result.push({ name: "set-cookie", value });
-        }
-    }
+    for (const [name, value] of headers) result.push({ name, value });
     return result;
 }
 
