@@ -1,6 +1,12 @@
 import { Headers, console, fetch, Request, RequestInit, AbortController } from "js:globals";
 
 export async function main(): Task<void> {
+    try {
+        const failed = await fetch("ftp://example.invalid/file");
+        throw new Error("unsupported fetch scheme accepted");
+    } catch (error) {
+        if (!error.message.contains("fetch failed")) throw move(error);
+    }
     let headers = new Headers();
     let rejected = 0;
     try { headers.get("bad name"); }

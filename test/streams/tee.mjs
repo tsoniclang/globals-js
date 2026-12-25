@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { nativeReadableStreamTee, nativeReadableStreamFromBytes } from "../../src/streams.mjs";
+import { nativeReadableStreamTee, nativeReadableStreamFromBytes, nativeReadableStreamCreate } from "../../src/streams.mjs";
 
 for (const first of [0, 1]) {
     const original = Uint8Array.of(8);
@@ -53,3 +53,20 @@ const second = live.getReader();
 assert.deepEqual((await second.read()).value, Uint8Array.of(3));
 assert.equal((await second.read()).done, true);
 await stopped;
+
+let exitReason;
+const early = nativeReadableStreamCreate(
+    controller => controller.enqueue(Uint8Array.of(5)), null,
+    value => { exitReason = value; }
+);
+for await (const data of early.values()) {
+    assert.equal(data[0], 5);
+    break;
+}
+assert.equal(exitReason, "");
+
+let pairReason;
+const combined = nativeReadableStreamCreate(null, null, value => { pairReason = value; });
+const split = nativeReadableStreamTee(combined);
+await Promise.all([split[1].cancel("right"), split[0].cancel("left")]);
+assert.equal(pairReason, "left,right");
