@@ -1,10 +1,10 @@
 import { dateTimeFormatOptionsOf, DateTimeFormatOptions, NativeDateTimeFormatOptions } from "./intl/date-time-format";
 // Owns the Date API: range checks, construction, accessors, and ISO conversion.
 import { daysFrom, inRange, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
-import { localMoment } from "./date/local";
+import { localMoment, wallMilliseconds } from "./date/local";
 import { parse, write } from "./date/iso";
 
-declare function nativeLocalToMilliseconds(parts: Slice<int32>): int64 | null;
+declare function nativeLocalInstant(localMilliseconds: int64): int64;
 declare function nativeNow(): int64;
 declare function nativeLocalOffset(milliseconds: int64): int32;
 declare function nativeToUTCString(milliseconds: int64): string;
@@ -25,8 +25,8 @@ function localDayOf(milliseconds: int64): int32 {
 }
 
 function fromLocal(parts: Slice<int32>): int64 {
-    const result = nativeLocalToMilliseconds(parts);
-    if (result === null) throw new Error("ERR_OUT_OF_RANGE: Date is outside the supported range");
+    const result = nativeLocalInstant(wallMilliseconds(parts));
+    if (!inRange(result)) throw new Error("ERR_OUT_OF_RANGE: Date is outside the supported range");
     return result;
 }
 
@@ -165,7 +165,7 @@ export class Date {
     }
 
     getTimezoneOffset(): int32 {
-        return nativeLocalOffset(this.milliseconds);
+        return -nativeLocalOffset(this.milliseconds) / 60;
     }
 
     toISOString(): string {

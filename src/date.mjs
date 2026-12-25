@@ -10,7 +10,12 @@ export function nativeNow() {
 }
 
 export function nativeLocalOffset(milliseconds) {
-    return platformDate(milliseconds).getTimezoneOffset();
+    const date = platformDate(milliseconds);
+    const difference = date.getDate() - date.getUTCDate();
+    const day = difference > 1 ? -1 : difference < -1 ? 1 : difference;
+    const hour = date.getHours() - date.getUTCHours();
+    const minute = date.getMinutes() - date.getUTCMinutes();
+    return ((day * 24 + hour) * 60 + minute) * 60 + date.getSeconds() - date.getUTCSeconds();
 }
 
 export function nativeToUTCString(milliseconds) {
@@ -51,14 +56,16 @@ export function nativeLocaleTimeString(milliseconds, locale, options) {
     return formatLocal(milliseconds, locale, options, Date.prototype.toLocaleTimeString);
 }
 
-export function nativeLocalToMilliseconds({ data, start, count }) {
-    if (count !== 7) throw new Error("ERR_INVALID_ARG_VALUE: Expected seven local date parts");
-    const [year, month, day, hour, minute, second, millisecond] = data.slice(start, start + count);
-    // Native construction maps 0 through 99 to 1900 through 1999. Use the
-    // same leap-year cycle and preserve rollover when restoring the year.
-    const shift = year >= 0 && year <= 99 ? 400 : 0;
-    const date = new Date(year + shift, month, day, hour, minute, second, millisecond);
-    if (shift) date.setFullYear(date.getFullYear() - shift);
-    const value = date.getTime();
-    return Number.isNaN(value) ? null : BigInt(value);
+export function nativeLocalInstant(localMilliseconds) {
+    // Read UTC fields on a representable day even at a range boundary.
+    const day = localMilliseconds > 8640000000000000n ? 1 : localMilliseconds < -8640000000000000n ? -1 : 0;
+    const wall = platformDate(localMilliseconds - BigInt(day * 86400000));
+    if (Number.isNaN(wall.getTime())) return localMilliseconds;
+    const year = wall.getUTCFullYear();
+    const literal = year >= 0 && year <= 99;
+    const date = new Date(literal ? year + 400 : year, wall.getUTCMonth(), wall.getUTCDate() + day,
+        wall.getUTCHours(), wall.getUTCMinutes(), wall.getUTCSeconds(), wall.getUTCMilliseconds());
+    if (literal) date.setFullYear(year, wall.getUTCMonth(), wall.getUTCDate() + day);
+    // The common range check also rejects an instant clipped by Date.
+    return Number.isNaN(date.getTime()) ? 8640000000000001n : BigInt(date.getTime());
 }
