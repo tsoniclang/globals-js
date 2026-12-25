@@ -237,7 +237,10 @@ body with a null-body status (204, 205, 304) fails with
 `ERR_INVALID_ARG_VALUE`. No body is allowed for those statuses. `Headers` names
 are case-insensitive in lookup and normalized by the platform. Invalid names
 or forbidden value characters fail with `ERR_INVALID_ARG_VALUE`. Name validation applies to `get`, `has` and `delete` as well as `append` and `set`.
-`getSetCookie` returns set-cookie values in order. `Headers.append`, `set` and
+`getSetCookie` returns set-cookie values in order. The records of `entries`,
+`keys`, `values`, `forEach`, requests and responses preserve the iterator
+order of Node Headers. Each cookie occupies its own position. The shared
+`headerPairsOf` reads the iterator once, including every set-cookie pair. `Headers.append`, `set` and
 `delete` mutate through `this: mut<Headers>`.
 
 `Blob.slice` and `File.slice` use standard relative offsets: a negative start
@@ -311,7 +314,8 @@ streaming is concrete through the single `body` union and `body()`. There is no
 classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
 are absent.
 
-**Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`.
+**Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`,
+`entities.ts`, `model.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
 
 **Required checks.** get text, post bytes, headers case insensitive, headers set
 cookie, redirect manual, body used twice, abort before response, abort mid body,
