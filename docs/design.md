@@ -148,7 +148,8 @@ For each external declaration taking an owned function,
 `keep` or to the registration helper that owns it. Check each input separately,
 including nullable functions and local aliases. Keep aliases used as
 owned native inputs in the same file. Reject an imported name in that
-position, even through a local alias, because the checker cannot establish
+position, even through a local alias, unless the imported source explicitly
+exports the name as a class. The checker cannot establish
 whether it is a callback from its spelling. Only a synchronous operation may be
 listed as an exception. Each entry identifies the file, operation and input
 position and gives the reason. A stale entry fails the check. The Node library
