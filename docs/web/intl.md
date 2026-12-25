@@ -508,6 +508,8 @@ formatting. The resolved options snapshot requires every resolved string.
 Constructing `DurationFormatResolvedOptions` with a null required option field
 fails with `ERR_INVALID_ARG_VALUE`.
 
+**Differences.** The sum of duration parts below one second is exact on Mojo and has the precision of the JavaScript engine (about 16 digits) on JavaScript.
+
 **Omissions.** No invented `Intl` class or factory methods are exposed. The
 host exposes no `Intl.MessageFormat`. The full CLDR option matrix beyond the
 declared fields is not offered. Unsupported option fields are absent rather
