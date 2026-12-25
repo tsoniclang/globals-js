@@ -49,15 +49,10 @@ export function checkPriority(value: string | null): string | null {
 }
 
 export function normalizeMediaType(type: string): string {
-    let lower = "";
     for (const code of type) {
         if (code < 32 || code > 126) return "";
-        let output = code;
-        if (code >= 65 && code <= 90) output = code + 32;
-        const part = string.fromCode(output);
-        if (part !== null) lower += part;
     }
-    return lower;
+    return type.lower();
 }
 
 export function sliceBounds(size: int64, start: int64, end: int64 | null): { start: int64, end: int64 } {

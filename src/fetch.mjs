@@ -28,11 +28,7 @@ export function nativeHeadersFromPairs(pairs) {
 }
 
 export function nativeHeadersClone(headers) {
-    try {
-        return new Headers(headers);
-    } catch (error) {
-        throw invalidValue(error, "Invalid header");
-    }
+    return new Headers(headers);
 }
 
 export function nativeHeadersAppend(headers, name, value) {
@@ -86,11 +82,7 @@ export function nativeHeadersEntries(headers) {
 // Blob and File
 
 export function nativeBlobCreateBytes(data, mediaType) {
-    return { bytes: new Uint8Array(data), type: mediaType, name: null, lastModified: null };
-}
-
-export function nativeFileCreate(data, name, mediaType, lastModified) {
-    return { bytes: new Uint8Array(data), type: mediaType, name, lastModified };
+    return { bytes: new Uint8Array(data), type: mediaType };
 }
 
 export function nativeBlobSize(blob) {
@@ -112,20 +104,8 @@ export function nativeBlobReadBytes(blob) {
 export function nativeBlobSlice(blob, start, end, mediaType) {
     return {
         bytes: blob.bytes.subarray(Number(start), Number(end)),
-        type: mediaType,
-        name: null,
-        lastModified: null
+        type: mediaType
     };
-}
-
-export function nativeFileName(blob) {
-    return typeof blob.name === "string" ? blob.name : "";
-}
-
-export function nativeFileLastModified(blob) {
-    return typeof blob.lastModified === "bigint"
-        ? blob.lastModified
-        : BigInt(blob.lastModified === null || blob.lastModified === undefined ? 0 : blob.lastModified);
 }
 
 // FormData
@@ -157,7 +137,7 @@ function platformFormData(form) {
             result.append(entry.name, entry.text);
         } else {
             const blob = new Blob([entry.bytes], { type: entry.mediaType });
-            result.append(entry.name, blob, entry.fileName === null ? "blob" : entry.fileName);
+            result.append(entry.name, blob, entry.fileName);
         }
     }
     return result;
@@ -206,7 +186,7 @@ export function nativeFormDataEntries(form) {
 
 export function nativeFormDataBytesAt(form, index) {
     const entry = form.entries[Number(index)];
-    return new Uint8Array(entry.bytes === null ? new Uint8Array(0) : entry.bytes);
+    return new Uint8Array(entry.bytes);
 }
 
 export async function nativeParseFormData(bytes, contentType) {
@@ -224,9 +204,7 @@ export async function nativeParseFormData(bytes, contentType) {
                 entries.push({ name, text: value, bytes: null, fileName: null, mediaType: "" });
             } else {
                 const data = new Uint8Array(await value.arrayBuffer());
-                const fileName = typeof value.name === "string" ? value.name : "blob";
-                const mediaType = typeof value.type === "string" ? value.type : "";
-                entries.push({ name, text: null, bytes: data, fileName, mediaType });
+                entries.push({ name, text: null, bytes: data, fileName: value.name, mediaType: value.type });
             }
         }
         return { entries };
@@ -271,35 +249,27 @@ export function nativeResponseGuard(response) {
 }
 
 export function nativeFetchGuardCancel(guard, message) {
-    if (guard === null || guard === undefined) return;
     if (guard.canceled || guard.finished) return;
     guard.canceled = true;
-    const text = typeof message === "string" ? message : "";
-    guard.message = text.length > 0 ? text : "AbortError";
+    guard.message = message.length > 0 ? message : "AbortError";
     if (guard.response !== null) {
         const response = guard.response;
         guard.response = null;
-        cancelWrapper(response, text);
+        cancelWrapper(response, message);
         return;
     }
     if (guard.request !== null) {
         const request = guard.request;
         guard.request = null;
-        cancelWrapper(request, text);
+        cancelWrapper(request, message);
         return;
     }
-    if (guard.controller !== null) {
-        const controller = guard.controller;
-        guard.controller = null;
-        try {
-            controller.abort(new Error(guard.message));
-        } catch {
-        }
-    }
+    const controller = guard.controller;
+    guard.controller = null;
+    controller.abort(new Error(guard.message));
 }
 
 export function nativeFetchGuardFinish(guard) {
-    if (guard === null || guard === undefined) return;
     guard.finished = true;
     guard.response = null;
     guard.request = null;
@@ -308,19 +278,14 @@ export function nativeFetchGuardFinish(guard) {
 
 export async function nativeFetch(request, guard) {
     try {
-        const controller = guard.controller;
-        const options = {};
-        if (controller !== null) options.signal = controller.signal;
-        const response = await fetch(request.request, options);
+        const response = await fetch(request.request, { signal: guard.controller.signal });
         const wrapped = wrapResponse(response);
         guard.response = wrapped;
         guard.controller = null;
         guard.request = null;
         return wrapped;
     } catch (error) {
-        if (guard.canceled && guard.response === null) {
-            throw new Error(guard.message !== "" ? guard.message : "AbortError");
-        }
+        if (guard.canceled) throw new Error(guard.message);
         throw new Error(errorText(error, "Network request failed"));
     }
 }
@@ -383,17 +348,17 @@ export function nativeRequestCreateStream(base, url, method, headersPairs, seque
 export function nativeRequestDetails(request) {
     const value = request.request;
     return {
-        url: typeof value.url === "string" ? value.url : "",
-        method: typeof value.method === "string" ? value.method : "GET",
-        redirect: typeof value.redirect === "string" ? value.redirect : "follow",
-        mode: typeof value.mode === "string" ? value.mode : "cors",
-        credentials: typeof value.credentials === "string" ? value.credentials : "same-origin",
-        cache: typeof value.cache === "string" ? value.cache : "default",
-        integrity: typeof value.integrity === "string" ? value.integrity : "",
-        keepalive: value.keepalive === true,
-        destination: typeof value.destination === "string" ? value.destination : "",
-        referrer: typeof value.referrer === "string" ? value.referrer : "about:client",
-        referrerPolicy: typeof value.referrerPolicy === "string" ? value.referrerPolicy : ""
+        url: value.url,
+        method: value.method,
+        redirect: value.redirect,
+        mode: value.mode,
+        credentials: value.credentials,
+        cache: value.cache,
+        integrity: value.integrity,
+        keepalive: value.keepalive,
+        destination: value.destination,
+        referrer: value.referrer,
+        referrerPolicy: value.referrerPolicy
     };
 }
 
@@ -407,26 +372,17 @@ export function nativeRequestUsed(request) {
 
 export function nativeRequestHasBody(request) {
     const body = request.request.body;
-    return body !== null && body !== undefined;
+    return body !== null;
 }
 
 export function nativeRequestClone(request) {
-    try {
-        return wrapRequest(request.request.clone());
-    } catch (error) {
-        throw requestError(error);
-    }
+    return wrapRequest(request.request.clone());
 }
 
 export function nativeRequestReplaceHeaders(request, pairs) {
-    try {
-        new Headers(pairs.map(pair => [pair.name, pair.value]));
-        const target = request.request.headers;
-        for (const key of Array.from(target.keys())) target.delete(key);
-        for (const pair of pairs) target.append(pair.name, pair.value);
-    } catch (error) {
-        throw invalidValue(error, "Invalid headers");
-    }
+    const target = request.request.headers;
+    for (const key of Array.from(target.keys())) target.delete(key);
+    for (const pair of pairs) target.append(pair.name, pair.value);
 }
 
 export async function nativeRequestReadAll(request) {
@@ -494,12 +450,12 @@ export function nativeResponseError() {
 export function nativeResponseDetails(response) {
     const value = response.response;
     return {
-        status: typeof value.status === "number" ? value.status : 0,
-        statusText: typeof value.statusText === "string" ? value.statusText : "",
-        ok: value.ok === true,
-        url: typeof value.url === "string" ? value.url : "",
-        redirected: value.redirected === true,
-        type: typeof value.type === "string" ? value.type : "default"
+        status: value.status,
+        statusText: value.statusText,
+        ok: value.ok,
+        url: value.url,
+        redirected: value.redirected,
+        type: value.type
     };
 }
 
@@ -513,15 +469,11 @@ export function nativeResponseUsed(response) {
 
 export function nativeResponseHasBody(response) {
     const body = response.response.body;
-    return body !== null && body !== undefined;
+    return body !== null;
 }
 
 export function nativeResponseClone(response) {
-    try {
-        return wrapResponse(response.response.clone());
-    } catch (error) {
-        throw requestError(error);
-    }
+    return wrapResponse(response.response.clone());
 }
 
 export async function nativeResponseReadAll(response) {

@@ -113,12 +113,10 @@ export function createNativeRequest(
                     init.body.type, redirect, mode, credentials, cache, integrity, keepalive,
                     referrer, referrerPolicy, duplex, priority);
             }
-            if (is<ReadableStream>(init.body)) {
-                let sequence = init.body.values();
-                return nativeRequestCreateStream(base, url, method, headerPairs, move(sequence),
-                    "", redirect, mode, credentials, cache, integrity, keepalive,
-                    referrer, referrerPolicy, duplex, priority);
-            }
+            let sequence = init.body.values();
+            return nativeRequestCreateStream(base, url, method, headerPairs, move(sequence),
+                "", redirect, mode, credentials, cache, integrity, keepalive,
+                referrer, referrerPolicy, duplex, priority);
         }
     }
     return nativeRequestCreate(base, url, method, headerPairs, null, null, null,

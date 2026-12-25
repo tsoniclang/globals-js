@@ -35,7 +35,7 @@ export function wrapResponse(response) {
 }
 
 function cancellationError(wrapper) {
-    if (typeof wrapper.cancelMessage === "string" && wrapper.cancelMessage.length > 0) {
+    if (wrapper.cancelMessage.length > 0) {
         return new Error(wrapper.cancelMessage);
     }
     return new Error("ERR_BODY_USED: The body has been cancelled");
@@ -57,7 +57,7 @@ export function beginBody(wrapper, kind) {
 export function cancelWrapper(wrapper, message) {
     if (wrapper.canceled) return;
     wrapper.canceled = true;
-    wrapper.cancelMessage = typeof message === "string" ? message : "";
+    wrapper.cancelMessage = message;
     wrapper.used = true;
     wrapper.consumer = "canceled";
     wrapper.eof = true;
@@ -74,26 +74,25 @@ export async function readChunkFrom(wrapper) {
     if (wrapper.eof) return { done: true, value: null };
     if (wrapper.reader === null) {
         const stream = bodyStream(wrapper);
-        if (stream === null || stream === undefined) {
+        if (stream === null) {
             wrapper.eof = true;
             return { done: true, value: null };
         }
         wrapper.reader = stream.getReader();
     }
+    let result;
     try {
-        const result = await wrapper.reader.read();
-        if (wrapper.canceled) throw cancellationError(wrapper);
-        if (result.done) {
-            wrapper.eof = true;
-            return { done: true, value: null };
-        }
-        return { done: false, value: result.value };
+        result = await wrapper.reader.read();
     } catch (error) {
-        if (error instanceof Error && error.message.startsWith("ERR_BODY_USED")) throw error;
-        if (error instanceof Error && wrapper.canceled && wrapper.cancelMessage !== "") throw error;
         if (wrapper.canceled) throw cancellationError(wrapper);
         throw new Error(errorText(error, "Body read failed"));
     }
+    if (wrapper.canceled) throw cancellationError(wrapper);
+    if (result.done) {
+        wrapper.eof = true;
+        return { done: true, value: null };
+    }
+    return { done: false, value: result.value };
 }
 
 export function bodyIterable(wrapper) {
