@@ -48,7 +48,7 @@ export class TextDecoder {
 byte array. `encodeInto` writes as many complete UTF-8 bytes as fit in
 `destination` without resizing it and returns the UTF-16 code units read and
 bytes written. It never splits a code point across the end. `TextDecoder`
-supports platform labels. `encoding` returns the canonical name. `decode()`
+uses UTF-8 by default and recognizes platform encoding labels. `encoding` returns the canonical name. `decode()`
 with no input finishes a streaming decoder and returns any remaining text.
 With `stream: true`, trailing incomplete bytes are kept for the next call.
 With `stream` false or absent, incomplete trailing bytes fail or become
@@ -62,8 +62,8 @@ decoder keeps streaming state between calls and changes that state through
 `this: mut<TextDecoder>`. Neither has a platform close operation, so no close
 duty or finalizer is added. Byte inputs are `Slice<uint8>` used only during
 the call and never retained. Results are owned `uint8[]` or `string`. Unknown
-labels, invalid option values and invalid UTF-8 with `fatal: true` throw
-`Error` with prefixes `ERR_INVALID_ARG_VALUE` or `ERR_ENCODING_INVALID`.
+labels and invalid options fail with `ERR_INVALID_ARG_VALUE`. With
+`fatal: true` invalid input fails with `ERR_ENCODING_INVALID`.
 
 **JavaScript implementation.** `text.mjs` calls global `TextEncoder` and
 `TextDecoder`. `text.rules.json` marks the calls synchronous and failing only
@@ -79,8 +79,8 @@ ownership or open generic chunks. Programs combine `TextEncoder.encode` or
 `TextDecoder.decode` with byte streams. Direct access to internal decoder state
 is not exposed.
 
-**Tests.** `contract/cases/text/encode-ascii.ts`,
-`encode-utf8-multibyte.ts`, `encode-into-short-buffer.ts`,
-`encode-into-full-buffer.ts`, `decode-utf8.ts`, `decode-bom.ts`,
-`decode-stream-split.ts`, `decode-fatal-invalid.ts`,
-`decode-replacement.ts`, `bad-label.ts`.
+**Installed clients.** `contract/cases/text` contains `encode-into.ts`, `range.ts`, `stream.ts`.
+
+**Required checks.** encode ascii, encode utf8 multibyte, encode into short
+buffer, encode into full buffer, decode utf8, decode bom, decode stream split,
+decode fatal invalid, decode replacement, bad label.

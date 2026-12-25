@@ -28,7 +28,7 @@ export class AbortSignal implements ImplicitlyCopyable {
 
 ```ts
 // src/internal/abort.ts (internal handle, not exported from globals.ts)
-export class NativeAbortSignal {
+export declare class NativeAbortSignal implements ImplicitlyCopyable {
     private constructor();
 }
 ```
@@ -80,7 +80,8 @@ unconstrained value. No second subscription type is defined for composite
 signals, because `AbortSignal.any` uses the platform composition operation and
 does not create a Tsonic listener list.
 
-**Tests.** `contract/cases/abort/abort-before.ts`,
-`listener-close.ts`, `timeout.ts`, `timeout-too-large.ts`,
-`throw-if-aborted.ts`, `reason-recorded.ts`, `any-first-reason.ts`,
-`any-already-aborted.ts`, `any-empty.ts`.
+**Installed clients.** `contract/cases/abort` contains `reason.ts`.
+
+**Required checks.** abort before, listener close, timeout, timeout too large,
+throw if aborted, reason recorded, any first reason, any already aborted, any
+empty.

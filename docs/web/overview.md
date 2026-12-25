@@ -1,12 +1,8 @@
 # js:globals and js:intl
 
-Complete public surface of `js:globals` and the public `js:intl` module.
-Existing declarations in `docs/scope.md` stay unless a file here explicitly
-replaces a form. This directory adds fetch, streams, WebSocket, events,
-cancellation, URLs, timers, performance, crypto, text, clone, the `js:intl`
-formatters and Locale, local-time Date (still immutable), Math and Number
-constants, console and URI/numeric helpers. No declaration here depends on
-`node-js` or on a Node module.
+[Scope](../scope.md) lists the declarations of `js:globals`, `js:intl`
+and the public modules they expose. This directory describes their
+behavior. The package needs no installed `node:` library.
 
 ## Files
 
@@ -26,7 +22,7 @@ constants, console and URI/numeric helpers. No declaration here depends on
       intl.md              Intl formatters and Locale for public js:intl
       date.md              Date local time and constructors, immutable rules
       math.md              Math and Number constants, remaining functions and rest forms
-      console.md           console additions
+      console.md           console operations
       uri.md               URI, base64 and numeric global functions
 
 Product source tree (exact):
@@ -34,6 +30,9 @@ Product source tree (exact):
     src/
       globals.ts                 passes on every js:globals public name
       fetch.ts, fetch.mjs, fetch.rules.json
+      fetch/
+        body, entities, formdata, request, response     each has .ts, .mjs and .rules.json
+        model.ts, helpers.ts
       streams.ts, streams.mjs, streams.rules.json
       websocket.ts, websocket.mjs, websocket.rules.json
       abort.ts, abort.mjs, abort.rules.json
@@ -42,6 +41,7 @@ Product source tree (exact):
       timers.ts, timers.mjs, timers.rules.json
       performance.ts, performance.mjs, performance.rules.json
       crypto.ts, crypto.mjs, crypto.rules.json
+      crypto/model.ts, crypto/operations.ts, crypto/validation.ts
       text.ts, text.mjs, text.rules.json
       clone.ts
       intl.ts (js:intl module entry)
@@ -56,21 +56,20 @@ Product source tree (exact):
       core.ts, core.mjs, core.rules.json
       uri.ts
       internal/
-        wake.ts                shared waiter task and coalesced, cancellable wakes
-        events.ts              typed subscription cleanup handle
-        abort.ts               typed native abort handles
-        streams.ts             typed native stream controller, reader and writer handles
-        timers.ts              typed native timer handle
-        crypto.ts              typed native crypto handles
+        events.ts              shared subscription cleanup
+        abort, crypto, fetch, streams, url, websocket    each has .ts and .rules.json
+        fetch-native.mjs       shared native fetch helpers
+        timers, reporterror    each has .ts, .mjs and .rules.json
 
 Native files are thin Node/JS bridges for platform operations that existing
 descriptions cannot express: fetch and body classes, web streams, WebSocket,
 platform abort objects, URL parser, timers and the event loop, performance
 clock and entries, Web Crypto and random source, Intl formatters, platform
-local-time conversion and the Math functions already bridged. Events are
-implemented in pure Tsonic and have no native file. No module runs code at
-import time. Each bridge has one rules file. A native bridge returns Promise,
-and the target converts it to Tsonic Task. Native byte values are Uint8Array,
+local-time conversion and Math. Event dispatch and cleanup are Tsonic.
+Event, abort and WebSocket listener failures go through
+`internal/reporterror.mjs`, which uses `nextTick` from Node's `node:process`
+to throw after dispatch. No work starts at import. Async calls return Promises,
+which the target converts to Tsonic tasks. Native byte values are Uint8Array,
 and native 64-bit integers are bigint.
 
 ## Common contracts
@@ -115,10 +114,10 @@ and native 64-bit integers are bigint.
 - Object identity is not promised for wrapper handles.
 - Strings are Tsonic `string`; no JavaScript value coercion or open
   dictionaries are exposed.
-- `src/internal/wake.ts` is the single private waiter module shared by async
-  wrappers. It supplies an empty task to a waiting operation, coalesces wakes
-  and makes waits cancellable and reusable. Payload stays in Tsonic. No family
-  adds another waiter or wake mechanism.
+- The target converts a native Promise to a task and stops waiting when
+  the task closes. A wrapper that promises cancellation owns a guard.
+  Dropping the guard aborts outstanding work. A successful transfer moves
+  the guard to the live result. See [fetch](fetch.md) for body ownership.
 - See [the native table](../design.md#8-javascript-implementation-boundary) for Promises, byte views, iterables and closing.
 
 ## Native globals and DOM-only names
@@ -146,13 +145,11 @@ classes are exposed. `DOMException` is omitted: Tsonic `throw`/`catch` use
 `Error` only, so a wrapper class could be neither thrown nor caught. Error name
 and reason travel in the `Error` message prefix.
 
-## Lane conflicts and dependencies
+## Module boundaries
 
 - `node:stream` owns `Readable`, `Writable` and `Duplex` for `node:stream`.
-  This lane exposes the separate standard web stream globals as concrete
-  byte-oriented classes. Conversion between them and `node:stream` wrappers is
-  a parent-level integration decision. No `DuplexLike` or duplicate
-  `node:stream` class is defined.
+  Web stream globals here are byte-oriented classes. A client can pass
+  a byte sequence to `Readable.from` to bridge the two interfaces.
 - `node:worker_threads` owns `MessageChannel`, `MessagePort` and
   `BroadcastChannel`. `node:net` owns TCP sockets. `WebSocket` is the standard
   global protocol wrapper here and is not a `node:net` socket or a subclass of
@@ -160,16 +157,20 @@ and reason travel in the `Error` message prefix.
 - `node:zlib` owns the `node:zlib` module. The standard global
   `CompressionStream` and `DecompressionStream` are thin wrappers here. No
   duplicate module API is added.
-- Tests are named in each file and use
-  `contract/cases/<family>/<name>.ts`; they are written by the parent test
-  owner after a complete family lands.
+
+## Test requirements
+
+`test/run.mjs` discovers grouped clients under `contract/cases` and generates
+`url/platform.ts`. Module pages identify installed clients and list required
+scenarios. An item in a test plan alone does not establish coverage. Section 6
+of [the design](../design.md) covers the phase A comparison across targets.
 
 ## Language prerequisites
 
 1. Static constants are readonly class fields with constant initializers.
    Runtime services and target-varying static data use methods, and immutable
    instance metadata uses readonly fields.
-2. The rest form of min, max and hypot preserves existing two-argument calls.
+2. The rest forms of min, max and hypot accept zero or more arguments.
 3. Timer callbacks are owned `() => void` functions with no value parameters.
    `structuredClone<T extends Copyable>` uses the language copy operation.
 4. Async bridge operations return Promise and the target converts to Task.

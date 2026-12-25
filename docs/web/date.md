@@ -2,9 +2,7 @@
 
 ### Date local time, constructors and formatting
 
-The declarations in `docs/scope.md` for `Date` keep their signatures and UTC
-behavior. The class remains immutable: it stores one millisecond value and has
-no mutating setters.
+An immutable `Date` stores one millisecond value.
 
 ```ts
 export class Date {
@@ -60,15 +58,17 @@ export class Date {
 `DateTimeFormatOptions` is declared in `intl.md`.
 
 **Behavior.** `new Date()` uses the current wall clock. The millisecond
-constructor keeps its existing range check and fails with `Error` prefix
+constructor fails with `Error` prefix
 `ERR_OUT_OF_RANGE` outside -8,640,000,000,000,000 to 8,640,000,000,000,000.
 Local constructors interpret the parts in the host local timezone using the
 platform's calendar rollover: a month outside 0-11 carries into the year and an
 out-of-range day rolls to the neighboring month; omitted lower parts default to
-day 1 and time 0. Years 0-99 are literal years, not 1900+years. A resulting
+day 1 and time 0. Years 0–99 are literal to match the ISO year. A resulting
 millisecond value outside the supported range fails with `ERR_OUT_OF_RANGE`.
-`Date.UTC` and `Date.parse` keep their strict UTC rules from `docs/design.md`:
-a non-existent date/time gives `null`, and years are taken as written.
+`Date.UTC` and `Date.parse` reject nonexistent dates and times with `null`
+so callers can detect invalid input. `Date.parse` requires an explicit
+zone for a time so the result is independent of the local zone. See
+[the UTC rules](../design.md#5-date).
 Local getters use the native local-time offset at that instant, including DST
 transitions and platform-local historical zones; `getTimezoneOffset()` returns
 minutes west of UTC (positive west, negative east). Because the host timezone
@@ -85,7 +85,7 @@ retains no input. Only the range failures above can fail; `toLocale*` fails
 with `Error` for an invalid locale (platform message) or invalid option
 (`ERR_INVALID_ARG_VALUE`) and leaves the Date unchanged.
 
-**JavaScript implementation.** `date.mjs` already provides the clock. It adds
+**JavaScript implementation.** `date.mjs` provides the clock,
 `nativeLocalOffset(milliseconds: int64): int32`,
 `nativeLocalToMilliseconds(parts: Slice<int32>): int64 | null`
 using platform local Date operations (`getTimezoneOffset`, local Date with
@@ -102,12 +102,12 @@ writing. No `Date.parse` local-time form is added.
 **Omissions.** All mutating setters (`setTime`, `set*`, `setUTC*`) are omitted
 because `Date` is immutable by design; use a new `Date` value. Legacy
 `getYear`, `setYear`, `toGMTString` are omitted as Annex B aliases. Local
-zone-less date-time parsing remains `null` as fixed by the existing design.
+zone-less date-time parsing gives `null`.
 `toJSON` is omitted with the JSON exclusion. No nanosecond or timezone
 database API exists in JavaScript `Date`.
 
-**Tests.** `contract/cases/date/local-constructor.ts`,
-`local-constructor-rollover.ts`, `local-constructor-year-literal.ts`,
-`local-getters.ts`, `timezone-offset.ts`, `date-copy.ts`,
-`utc-string.ts`, `local-string.ts`, `locale-format.ts`,
-`out-of-range.ts`, `parse-zone-less-time.ts`.
+**Installed clients.** `contract/cases/date` contains `constructors.ts`, `host-date.ts`, `limits.ts`, `parts.ts`, `text.ts`.
+
+**Required checks.** local constructor, local constructor rollover, local
+constructor year literal, local getters, timezone offset, date copy, utc string,
+local string, locale format, out of range, parse zone less time.

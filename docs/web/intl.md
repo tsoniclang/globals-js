@@ -502,9 +502,10 @@ exposed. Subclasses and `Symbol.toStringTag` are omitted. `formatMatcher` and
 `roundingMode` fields are forwarded to platforms that support them and rejected
 when unsupported.
 
-**Tests.** `contract/cases/intl/collator-compare.ts`,
-`date-format-parts.ts`, `date-format-range.ts`, `number-format-currency.ts`,
-`number-format-notation.ts`, `plural-select.ts`, `relative-time.ts`, `duration-format.ts`, `duration-mixed-signs.ts`,
-`list-format.ts`, `segmenter-words.ts`, `display-names.ts`,
-`locale-maximize.ts`, `supported-values.ts`, `canonical-locales.ts`,
-`constructor-no-options.ts`, `invalid-locale.ts`.
+**Installed clients.** `contract/cases/intl` contains `calendar.ts`, `collate.ts`, `duration.ts`, `locales.ts`, `numbers.ts`, `parts.ts`, `resolved.ts`, `segment.ts`.
+
+**Required checks.** collator compare, date format parts, date format range,
+number format currency, number format notation, plural select, relative time,
+duration format, duration mixed signs, list format, segmenter words, display
+names, locale maximize, supported values, canonical locales, constructor no
+options, invalid locale.

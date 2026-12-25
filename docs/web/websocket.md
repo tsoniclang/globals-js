@@ -104,10 +104,10 @@ extensions and headers. No WebSocket server is provided. Servers belong to the
 HTTP and network modules or the test harness. Browser cookie and origin policy
 is not added.
 
-**Tests.** `contract/cases/websocket/connect-open.ts`,
-`ready-state-constants.ts`, `send-text-receive.ts`, `send-bytes-receive.ts`,
-`close-event.ts`, `error-on-refused.ts`, `subscription-close.ts`,
-`invalid-url.ts`, `send-before-open.ts`, `close-code-validation.ts`,
-`message-data-union.ts`.
+**Installed clients.** `contract/cases/websocket` contains `frames.ts`, `invalid.ts`.
+
+**Required checks.** connect open, ready state constants, send text receive,
+send bytes receive, close event, error on refused, subscription close, invalid
+url, send before open, close code validation, message data union.
 Protocol tests use a local loopback server owned by the test harness, not by
 the library.
