@@ -40,7 +40,7 @@ function formatLocal(milliseconds, locale, options, method) {
     try {
         return method.call(date, locale ?? undefined, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid date time options");
+        throw invalidValueFailure(error);
     }
 }
 

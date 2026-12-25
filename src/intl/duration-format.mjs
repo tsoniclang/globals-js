@@ -26,7 +26,7 @@ export function nativeCreateDurationFormat(locales, options) {
     try {
         return new Intl.DurationFormat(tags, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid duration format options");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -34,7 +34,7 @@ export function nativeDurationFormatFormat(formatter, duration) {
     try {
         return formatter.format(durationRecord(duration));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid duration");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -42,7 +42,7 @@ export function nativeDurationFormatFormatToParts(formatter, duration) {
     try {
         return partsToRecords(formatter.formatToParts(durationRecord(duration)));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid duration");
+        throw invalidValueFailure(error);
     }
 }
 

@@ -1,7 +1,6 @@
 // Owns the JavaScript natives for Locale over the platform Intl.Locale.
 import {
     invalidValueFailure,
-    localeFailure,
     platformOptions
 } from "./options.mjs";
 
@@ -10,15 +9,11 @@ function optionalString(value) {
 }
 
 export function nativeCreateLocale(tag, options) {
-    try {
-        Intl.getCanonicalLocales(tag);
-    } catch (error) {
-        throw localeFailure(error);
-    }
+    Intl.getCanonicalLocales(tag);
     try {
         return new Intl.Locale(tag, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid locale options");
+        throw invalidValueFailure(error);
     }
 }
 

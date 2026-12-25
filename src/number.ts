@@ -22,7 +22,12 @@ function isSpace(c: uint32): boolean {
 function parseInteger(text: string, radix: int32): int64 | null {
     if (radix !== 0 && (radix < 2 || radix > 36)) return null;
     let start = text.start;
-    while (isSpace(start.code ?? 0)) start = start.next() ?? text.end;
+    while (true) {
+        const next = start.next();
+        const code = start.code;
+        if (next === null || code === null || !isSpace(code)) break;
+        start = next;
+    }
     const bytes = text.slice(start).toBytes();
     if (bytes.count === 0) return null;
     let i: uint32 = 0;

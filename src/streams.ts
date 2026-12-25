@@ -198,23 +198,26 @@ function createReadableStream(
     return nativeReadableStreamCreate(move(nativeStart), move(nativePull), move(nativeCancel));
 }
 
+function forwardAbort(signal: AbortSignal, controller: NativePipeAbort): boolean {
+    const reason = signal.reason();
+    if (reason === null) return false;
+    nativePipeAbortAbort(controller, reason);
+    return true;
+}
+
 async function pipeToTask(
     source: NativeReadableStream, destination: NativeWritableStream,
     preventClose: boolean, preventAbort: boolean, preventCancel: boolean, signal: AbortSignal | null
 ): Task<void> {
     let subscription: EventSubscription | null = null;
     const controller = nativeCreatePipeAbort();
-    if (signal !== null) {
-        if (signal.aborted()) {
-            nativePipeAbortAbort(controller, signal.reason() ?? "");
-        } else {
-            const listen = controller;
-            const current = copy(signal);
-            let mutableSignal = copy(signal);
-            subscription = mutableSignal.onAbort(move((): void => {
-                nativePipeAbortAbort(listen, current.reason() ?? "");
-            }));
-        }
+    if (signal !== null && !forwardAbort(signal, controller)) {
+        const listen = controller;
+        const current = copy(signal);
+        let mutableSignal = copy(signal);
+        subscription = mutableSignal.onAbort(move((): void => {
+            forwardAbort(current, listen);
+        }));
     }
     let completed = false;
     try {

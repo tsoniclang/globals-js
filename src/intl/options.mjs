@@ -29,26 +29,12 @@ export function partsToRecords(parts) {
     return result;
 }
 
-export function localeFailure(error) {
-    const message = error !== null && error !== undefined
-        && typeof error.message === "string" && error.message.length > 0
-        ? error.message : "Invalid locale";
-    return new Error(message);
-}
-
-export function invalidValueFailure(error, fallback) {
-    const message = error !== null && error !== undefined
-        && typeof error.message === "string" && error.message.length > 0
-        ? error.message : fallback;
-    return new Error("ERR_INVALID_ARG_VALUE: " + message);
+export function invalidValueFailure(error) {
+    return new Error("ERR_INVALID_ARG_VALUE: " + error.message);
 }
 
 export function checkedLocaleTags(locales) {
     const tags = sliceValues(locales);
-    try {
-        Intl.getCanonicalLocales(tags);
-    } catch (error) {
-        throw localeFailure(error);
-    }
+    Intl.getCanonicalLocales(tags);
     return tags;
 }

@@ -1,12 +1,8 @@
 // Owns the shared Intl canonicalization and supported-values natives.
-import { localeFailure, sliceValues } from "./options.mjs";
+import { sliceValues } from "./options.mjs";
 
 export function nativeGetCanonicalLocales(locales) {
-    try {
-        return Intl.getCanonicalLocales(sliceValues(locales));
-    } catch (error) {
-        throw localeFailure(error);
-    }
+    return Intl.getCanonicalLocales(sliceValues(locales));
 }
 
 export function nativeSupportedValuesOf(key) {

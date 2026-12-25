@@ -11,7 +11,7 @@ export function nativeCreateNumberFormat(locales, options) {
     try {
         return new Intl.NumberFormat(tags, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format options");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -27,7 +27,7 @@ export function nativeNumberFormatFormatRange(formatter, start, end) {
     try {
         return formatter.formatRange(start, end);
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format range");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -35,7 +35,7 @@ export function nativeNumberFormatFormatRangeToParts(formatter, start, end) {
     try {
         return partsToRecords(formatter.formatRangeToParts(start, end));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format range");
+        throw invalidValueFailure(error);
     }
 }
 

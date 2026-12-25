@@ -6,7 +6,7 @@ export function nativeCreateCollator(locales, options) {
     try {
         return new Intl.Collator(tags, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid collator options");
+        throw invalidValueFailure(error);
     }
 }
 
