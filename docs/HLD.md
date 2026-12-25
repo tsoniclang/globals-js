@@ -51,7 +51,10 @@ preceding layers. A bare platform import goes to the host.
 
 Subscription lifetime belongs to the delivery layer below both event
 dispatch and abort signals. Both reuse the same handle and class.
-The events entry re-exports the class.
+The events entry re-exports the class. A native source owns a callback
+until its final call or detachment. A release waits for any active call
+to finish, including failure. A listener still attached when a JavaScript
+process exits has no guarantee of a final release.
 
 
 The test layer runs installed programs and checks the package contract.

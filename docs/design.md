@@ -38,13 +38,14 @@ The test column names installed clients, grouped by module.
 | delivery | performance | Performance marks, measures and observers | — | `src` | `src/performance.ts` | `docs/web/performance.md` | `contract/cases/performance` |
 | delivery | abort | Cancellation signals, reasons and timeouts | subscriptions | `src`, `src/abort` | `src/abort.ts` | `docs/web/abort.md` | `contract/cases/abort` |
 | delivery | events | Event registration and dispatch | abort, performance, subscriptions | `src` | `src/events.ts` | `docs/web/events.md` | `contract/cases/events` |
-| delivery | timers | Timers and microtasks | — | `src`, `src/timers` | `src/timers.ts` | `docs/web/timers.md` | `contract/cases/timers` |
+| delivery | timers | Timers and microtasks | subscriptions | `src`, `src/timers` | `src/timers.ts` | `docs/web/timers.md` | `contract/cases/timers` |
 | services | console | Console output and groups | — | `src` | `src/console.ts` | `docs/web/console.md` | `contract/cases/console` |
 | services | streams | Byte stream controllers, readers, writers and transforms | abort, subscriptions | `src`, `src/streams` | `src/streams.ts` | `docs/web/streams.md` | `contract/cases/streams` |
 | services | websocket | WebSocket messages and closing handshake | subscriptions | `src`, `src/websocket` | `src/websocket.ts` | `docs/web/websocket.md` | `contract/cases/websocket` |
 | services | fetch | Requests, responses, bodies, headers and form data | abort, streams, subscriptions, text, url | `src`, `src/fetch` | `src/fetch.ts` | `docs/web/fetch.md` | `contract/cases/fetch` |
 | exports | globals | Re-exports for js:globals | abort, base64, clone, console, crypto, date, events, fetch, math, number, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
 | tests | contract | Package structure, signatures and checked client uses | — | `test/contract` | — | `docs/design.md` | `test/contract` |
+| tests | native-subscriptions | Lifetime of retained callbacks | subscriptions | `test/subscriptions` | — | `docs/web/events.md` | `test/subscriptions` |
 | tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/fetch` | — | `docs/web/fetch.md` | `test/fetch` |
 | tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
 | tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
@@ -193,6 +194,15 @@ infer the layout of a wrapper or retain a loan. Only exact described calls
 use bare imports. For a missing form, declare a small typed native operation
 with its rules. Keep the library's decisions in Tsonic. Each group verifies
 the required compiler features against the build that implements them.
+
+### Retained callbacks
+
+The [subscription layer](web/events.md#retained-functions) owns the
+JavaScript lifetime rule for every native file that keeps a function.
+It supplies the same helper by a pinned copy to node-js. A source
+detaches first, then requests the end of its owned function. Release
+errors take the callback error path, including during cancellation.
+Ordinary Tsonic listeners stay subject to language ownership.
 
 ## 9. Portable sources
 
