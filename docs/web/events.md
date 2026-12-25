@@ -62,14 +62,22 @@ export class EventSubscription implements Copyable {
 
 ```ts
 // src/internal/events.ts (internal handle, not exported from globals.ts)
-export class SubscriptionHandle {
+export class SubscriptionHandle implements Copyable {
     constructor(close: owned<() => void>);
+    constructor(close: owned<() => void>, closed: Shared<Atomic<boolean>>);
     close(): void;
+    isClosed(): boolean;
 }
+
+export function closedSubscriptionHandle(): SubscriptionHandle;
 ```
 
-**Behavior.** `Event`, `EventTarget` and `EventSubscription` are implemented in
-pure Tsonic. `Event` construction accepts any string, including the empty string. Omitted init or
+A handle either creates a closed flag initially set to false or shares
+the flag with the source that closes it automatically. Copies share the
+flag and cleanup action. `closedSubscriptionHandle()` returns a closed
+handle for a source that has already finished.
+
+**Behavior.** Dispatch and cleanup are implemented in Tsonic. `Event` construction accepts any string, including the empty string. Omitted init or
 null `EventInit` members use false. `timeStamp` is the `performance.now()` value
 at construction. `isTrusted` is false for every event created through the public
 constructor. `EventTarget.addEventListener` has a no-options form and an

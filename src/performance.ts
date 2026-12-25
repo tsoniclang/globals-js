@@ -159,15 +159,6 @@ function filterByName(
     return move(result);
 }
 
-function lastMarkStartTime(name: string): float64 | null {
-    const marks = nativePerformanceGetEntriesByName(name, "mark");
-    let result: float64 | null = null;
-    for (const mark of marks) {
-        result = mark.startTime;
-    }
-    return result;
-}
-
 export class PerformanceObserverEntryList {
     private readonly entries: PerformanceEntry[];
 
@@ -274,17 +265,6 @@ export class performance {
     }
 
     static measure(name: string, start: string, end: string): PerformanceEntry {
-        const startTime = lastMarkStartTime(start);
-        if (startTime === null) {
-            throw new Error(`ERR_INVALID_ARG_VALUE: The mark '${start}' does not exist`);
-        }
-        const endTime = lastMarkStartTime(end);
-        if (endTime === null) {
-            throw new Error(`ERR_INVALID_ARG_VALUE: The mark '${end}' does not exist`);
-        }
-        if (endTime < startTime) {
-            throw new Error("ERR_INVALID_ARG_VALUE: The measure ends before it starts");
-        }
         return entryFromNative(nativePerformanceMeasureByMarks(name, start, end));
     }
 
@@ -293,14 +273,11 @@ export class performance {
         const end = options.end;
         const duration = options.duration;
         const detail = options.detail;
-        if (duration !== null && (start !== null || end !== null)) {
-            throw new Error("ERR_INVALID_ARG_VALUE: duration cannot be combined with start or end");
+        if (duration !== null && start !== null && end !== null) {
+            throw new Error("ERR_INVALID_ARG_VALUE: duration cannot be combined with both start and end");
         }
         if (duration !== null && (duration < 0.0 || duration !== duration)) {
             throw new Error("ERR_INVALID_ARG_VALUE: duration must be non-negative");
-        }
-        if (start !== null && end !== null && end < start) {
-            throw new Error("ERR_INVALID_ARG_VALUE: end must not be before start");
         }
         return entryFromNative(nativePerformanceMeasureWithOptions(
             name,

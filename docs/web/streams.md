@@ -144,24 +144,32 @@ export class DecompressionStream implements ImplicitlyCopyable {
 
 ```ts
 // src/internal/streams.ts (internal handles, not exported from globals.ts)
-export class NativeReadableStreamDefaultController {
+export declare class NativeReadableStream implements ImplicitlyCopyable {
     private constructor();
 }
-export class NativeReadableStreamDefaultReader {
+export interface StreamLifetime {
+    finish(): void;
+}
+export declare class NativeReadableStreamDefaultController implements ImplicitlyCopyable {
     private constructor();
 }
-export class NativeWritableStreamDefaultController {
+export declare class NativeReadableStreamDefaultReader implements ImplicitlyCopyable {
     private constructor();
 }
-export class NativeWritableStreamDefaultWriter {
+export declare class NativeWritableStreamDefaultController implements ImplicitlyCopyable {
     private constructor();
 }
-export class NativeTransformStreamDefaultController {
+export declare class NativeWritableStreamDefaultWriter implements ImplicitlyCopyable {
+    private constructor();
+}
+export declare class NativeTransformStreamDefaultController implements ImplicitlyCopyable {
     private constructor();
 }
 ```
 
-`AbortSignal` is declared in `abort.md`.
+`streams.ts` keeps `NativeWritableStream`, `NativeTransformStream` and
+`NativePipeAbort` private to the module. The [abort contract](abort.md)
+defines `AbortSignal`.
 
 **Behavior.** These wrappers follow the platform WHATWG byte-stream rules.
 A `ReadableStreamSource`, `WritableStreamSink` and `TransformStreamTransformer`
@@ -174,7 +182,7 @@ absent `close` or `abort` completes. An absent transformer `transform` passes
 the chunk through unchanged, and an absent `start` or `flush` does nothing.
 A `ReadableStream` is read through one `getReader()` or through `values()` at a
 time. `ReadableStreamDefaultReader.read()` resolves with a result whose `done`
-is true at EOF and whose `value` is an owned byte copy for a chunk.
+is true at EOF and whose `value` is an owned byte array for a chunk.
 `releaseLock` unlocks without closing. `cancel(reason)` cancels and waits.
 `locked()` reports a held reader or writer. `tee()` returns two byte streams.
 `pipeTo` has a no-options form and an options form with a real `PipeToOptions`.

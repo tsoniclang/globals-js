@@ -1,13 +1,13 @@
 # globals-js
 
-The library `js:globals` for programs in [Tsonic](https://github.com/tsoniclang/tsonic) that run on JavaScript.
+A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
 
-| Name | Contents |
+| Module | Contents |
 | --- | --- |
-| `console` | `log` and `error` for a text |
-| `Math` | functions for `float64` |
-| `Date` | a time in milliseconds since 1970, its parts in UTC, and its text in ISO 8601 |
-| `encodeURIComponent`, `decodeURIComponent` | a part of an address as text |
+| `js:globals` | Console, Math, Number, Date, URI and base64 conversions, numeric parsing, structured cloning |
+| `js:globals` | URLs, encoding, fetch and bodies, byte streams, WebSocket, events, cancellation |
+| `js:globals` | Timers, performance, observers and Web Crypto |
+| `js:intl` | Locale operations, formatters, collation, plural rules, display names and segmentation |
 
 [Scope](docs/scope.md) lists every function. [Regular expressions](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/regular-expressions.md) belong to the language and are not part of this library.
 
@@ -36,7 +36,7 @@ A name that the program declares or imports itself comes first.
 
 ## Tests
 
-`contract/cases` has programs and their output. `npm test` builds each one with the command `tsonic-js`, runs it and compares the output. It needs an installed `tsonic-js`, or `TSONIC_JS` with the path of its start file, such as `../tsonic-js/dist/command/start.mjs`. A library for another platform with the same names has to give the same output.
+`contract/cases` has programs and their output. `npm test` builds each one with the command `tsonic-js`, runs it and compares the output. It needs an installed `tsonic-js`, or `TSONIC_JS` with the path of its start file, such as `../tsonic-js/dist/start.mjs`. A library for another platform with the same names has to give the same output.
 
 [Design](docs/design.md) has the files, the rules and the limits.
 

@@ -70,10 +70,17 @@ export class performance {
 
 **Behavior.** `performance.now()` is a monotonic millisecond clock measured
 from `timeOrigin`. It is not wall-clock time. `mark` records a named timestamp.
-A null `startTime` uses `now()`. `measure` records a duration between named
-marks, between explicit `start` and `end` times, or from `duration`. Unmatched
-names, both `duration` and explicit endpoints, or negative durations fail with
-`Error` prefix `ERR_INVALID_ARG_VALUE`. `clearMarks()` and
+A null `startTime` uses `now()`. Queries sort entries by start time
+and keep recording order for ties. A named endpoint uses the most recently
+recorded mark with that name, regardless of its timestamp.
+
+`measure` with two endpoints records the signed difference, even if the
+end is earlier. With one endpoint and a duration, add or subtract the
+duration to obtain the other endpoint. A computed start may be negative.
+Otherwise start defaults to zero and end to now. A duration alone has no
+effect, as in Node. An explicit negative duration, all three of `start`,
+`end` and `duration`, or a missing mark fails with `ERR_INVALID_ARG_VALUE`.
+`clearMarks()` and
 `clearMeasures()` clear all entries of that type. `PerformanceEntry` is an
 owned snapshot with readonly `name`, `entryType`, `startTime` and `duration`.
 `PerformanceObserver` delivers entries in recording order once per observation
@@ -101,7 +108,9 @@ measurements fail with `ERR_INVALID_ARG_VALUE`.
 
 **JavaScript implementation.** `performance.mjs` calls the global `performance`
 object and global `PerformanceObserver`, copies entries into owned plain-data
-values and drops platform-only fields. It reads the platform
+values and drops platform-only fields. The host resolves named endpoints
+in the same call that records the measure. Sorted query results cannot
+recover the order in which the marks were made. It reads the platform
 `PerformanceObserver.supportedEntryTypes` array and copies it into an owned
 string array for the static method. `performance.rules.json` states that the
 observer callback is owned, called later, repeatedly and on the program thread,
@@ -115,7 +124,9 @@ browser-only entry types are absent. `toJSON` is omitted because JSON is not
 part of the language. Buffer and file output of performance data belongs to
 Node diagnostics.
 
-**Tests.** `contract/cases/performance/now-monotonic.ts`, `mark-measure.ts`,
-`measure-by-name.ts`, `clear-marks.ts`, `observer-delivery.ts`,
-`observer-disconnect.ts`, `take-records.ts`, `invalid-measure.ts`,
-`time-origin.ts`, `supported-entry-types.ts`.
+**Installed clients.** `contract/cases/performance` contains `resume.ts`, `timeline.ts`.
+
+**Required checks.** now monotonic, mark measure, measure by name, clear marks,
+observer delivery, observer disconnect, take records, invalid measure, time
+origin, supported entry types, repeated marks out of time order, reversed marks,
+signed intervals, duration with one endpoint, duration alone.

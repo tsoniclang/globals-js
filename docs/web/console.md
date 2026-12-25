@@ -1,11 +1,8 @@
 ## js:globals
 
-### Console additions
+### Console
 
-The existing single-text `console.log(text: string)` and
-`console.error(text: string)` forms from `docs/scope.md` remain valid because
-the variadic slice accepts one part. All text output helpers below take
-variadic string slices and never take value callbacks.
+Text output helpers take zero or more strings and no callbacks.
 
 ```ts
 export class console {

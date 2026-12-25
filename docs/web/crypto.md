@@ -304,11 +304,15 @@ export class SubtleCrypto {
 
 ```ts
 // src/internal/crypto.ts (internal handles, not exported from globals.ts)
-export class NativeSubtleCrypto {
+export declare class NativeSubtleCrypto implements ImplicitlyCopyable {
     private constructor();
 }
-export class NativeCryptoKey {
+export declare class NativeCryptoKey implements ImplicitlyCopyable {
     private constructor();
+}
+export class KeyInput {
+    value: NativeCryptoKey | null;
+    constructor();
 }
 ```
 
@@ -398,8 +402,11 @@ to and from the platform JWK object without JSON text, with `x5tS256` mapped to
 platform `x5t#S256`. `exportJwk` calls platform `exportKey("jwk", key)` and
 the `Jwk` overload of `importKey` calls platform `importKey("jwk", ...)`.
 X25519 and Ed25519 use the platform algorithm names and key operations.
-`crypto.ts` checks literal names, formats, types and usages with
-`ERR_INVALID_ARG_VALUE` before calling the bridge. `crypto.rules.json` marks
+`crypto/model.ts` defines the parameter and JWK classes.
+`crypto.ts` uses `crypto/validation.ts` to check names, formats, types and
+usages before calling the bridge. Invalid arguments give
+`ERR_INVALID_ARG_VALUE`. `crypto/operations.ts` builds owned records
+for the cipher and asymmetric key generation operations. `crypto.rules.json` marks
 subtle operations asynchronous, failing, program-thread, with no program
 callbacks, keys immutable, and owned inputs kept only for the task lifetime.
 Native calls return Promise and the target converts to Task under design

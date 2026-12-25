@@ -6,43 +6,34 @@ What a library is, and which contents this one has, is in the specification of T
 
 ## 1. Rules
 
-- The names are those of JavaScript. If a function has the name of one in JavaScript, it has its meaning too, as far as this page does not say something else. The differences are in sections 3 and 5. Where the scope says `| null`, that stands for "there is no result". The results of `Math` stay numbers, with `NaN`, the infinities and negative zero.
+- The names are those of JavaScript. If a function has the name of one in JavaScript, it has its meaning too, as far as this page does not say something else. The module pages give the reasons for deliberate differences. Where the scope says `| null`, that stands for "there is no result". The results of `Math` stay numbers, with `NaN`, the infinities and negative zero.
 - The library is written in Tsonic. Native code is only what the platform alone can do: clocks, output, math, system services and native web APIs. Each native function has its rules in `<name>.rules.json`.
 - No code runs when a module is loaded.
 - A name of the language, such as `Map`, is never declared here.
-- `Math` and `console` are classes with static functions and a private constructor. See [Math](web/math.md) for the proposed constants and the required language support.
+- `Math` and `console` are classes with static functions and a private constructor. See [Math](web/math.md) for numeric constants and rest inputs.
 
 ## 2. Directory structure
 
-The initial files follow. The [module tree](web/overview.md) lists the additions and their contracts.
+The [module tree](web/overview.md) lists every source file and module contract.
 
-    tsonic.json                name and targets
+    tsonic.json                name, targets and private modules
     package.json               @tsonic/globals-js
     docs/
-      design.md                this file
-      scope.md                 every exported declaration
+      HLD.md                   responsibilities and public form
+      design.md                common rules
+      scope.md, scope/         checked public declarations
+      web/                     module contracts
     src/
-      globals.ts               passes on every public name
-      math.ts                  Math
-      math.mjs                 its native functions
-      math.rules.json
-      console.ts               console
-      console.mjs
-      console.rules.json
-      uri.ts                   encodeURIComponent, decodeURIComponent
-      date.ts                  Date
-      date/
-        calendar.ts            days and dates of the Gregorian calendar
-        iso.ts                 reading and writing ISO 8601
-      date.mjs                 the clock
-      date.rules.json
-    contract/cases/            programs with their expected output, the same for every platform
+      globals.ts               public js:globals entry
+      intl.ts                  public js:intl entry
+    contract/cases/            programs with their expected output
     test/
+      scope.mjs                compares source exports to the scope
       run.mjs                  builds and runs the cases, and compares their output
 
 ## 3. JSON
 
-Not supported. A program that needs it uses a library.
+Typed JSON belongs to the separate package `@tsonic/json`.
 
 ## 4. Regular expressions
 
@@ -50,11 +41,18 @@ They belong to the language: `/…/`, `RegExp` and `Match`. The rules are in par
 
 ## 5. Date
 
-A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC and does not change. It lies between -8,640,000,000,000,000 and 8,640,000,000,000,000. The calendar is computed in Tsonic with whole numbers. `Date.parse` reads `YYYY-MM-DD` and `YYYY-MM-DDTHH:MM`, with `:SS` and `.` and one to nine digits if wanted, and a zone, `Z`, `+HH:MM` or `-HH:MM`, for a text with a time. The zone is taken into account before the limits are checked. A text without a zone is read only if it has no time, and means UTC. Digits behind the milliseconds are cut off before anything is computed, so `1969-12-31T23:59:59.9999Z` is -1. Years are taken as they are written, also in `UTC`: 99 is the year 99 and not 1999 as in JavaScript. Years have four digits, or a sign and six. Everything else, and a day that does not exist, is `null`. The [local time operations](web/date.md) use the host without changing these UTC rules.
+A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC and does not change. It lies between -8,640,000,000,000,000 and 8,640,000,000,000,000. The calendar is computed in Tsonic with whole numbers. `Date.parse` reads `YYYY-MM-DD` and `YYYY-MM-DDTHH:MM`, with `:SS` and `.` and one to nine digits if wanted, and a zone, `Z`, `+HH:MM` or `-HH:MM`, for a text with a time. The zone is taken into account before the limits are checked. A text without a zone is read only if it has no time, and means UTC. A time needs a zone so that the result is independent of the host time zone. Digits behind the milliseconds are cut off before anything is computed, so `1969-12-31T23:59:59.9999Z` is -1. Years are taken as they are written, also in `UTC`: 99 means year 99. This keeps numeric construction consistent with the ISO year. Years have four digits, or a sign and six. Anything else, including a nonexistent day, yields `null` so callers can detect a bad date before any rollover. The [local time operations](web/date.md) use the host without changing these UTC rules.
 
 ## 6. Tests
 
-`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. The cases run with the library built by the compiler.
+`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/run.mjs` builds each program with the JavaScript library installed.
+
+Phase A requires the same clients and fixtures with the target and library
+installation selected separately. Read both checked scopes and compare
+all signatures in both directions under LINK08, including constructors,
+origins, ownership, access and abilities. Verify thread, retention, failure
+and cleanup rules at the native boundary. Account for every documented
+platform omission. The JavaScript runner alone does not check other targets.
 
 ## 7. Files and handles
 
@@ -68,7 +66,7 @@ handle. A close, abort or removal applies to that handle across all aliases.
 The program thread invokes stored, owned callbacks. Host-only values never
 become platform types in a public signature.
 
-`test/scope.mjs` will compare names and complete public signatures in both
+`test/scope.mjs` compares names and complete public signatures in both
 directions, including class members and the exports of `globals.ts`.
 Cases check ordinary use, limits and errors, including cleanup on early exit.
 

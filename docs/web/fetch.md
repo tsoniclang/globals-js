@@ -204,8 +204,7 @@ export function fetch(input: Request, init: owned<RequestInit>): Task<Response>;
 
 `ReadableStream` is declared in `streams.md` and `AbortSignal` in `abort.md`.
 
-**Behavior.** `fetch` uses the platform JavaScript network operation on every
-target and returns when headers are available. `RequestInit.body` is exactly one
+**Behavior.** `fetch` uses the target’s network operation and returns when headers are available. `RequestInit.body` is exactly one
 typed body or null: text, stored bytes, a readable stream, form data or a blob.
 String, byte, form data and blob bodies are copied or serialized during the
 call. A readable stream body is consumed and locked by the request or response
@@ -237,7 +236,7 @@ defaults to 200 when `status` is null. A status outside 200-599 or a non-empty
 body with a null-body status (204, 205, 304) fails with
 `ERR_INVALID_ARG_VALUE`. No body is allowed for those statuses. `Headers` names
 are case-insensitive in lookup and normalized by the platform. Invalid names
-or forbidden value characters fail with `ERR_INVALID_ARG_VALUE`.
+or forbidden value characters fail with `ERR_INVALID_ARG_VALUE`. Name validation applies to `get`, `has` and `delete` as well as `append` and `set`.
 `getSetCookie` returns set-cookie values in order. `Headers.append`, `set` and
 `delete` mutate through `this: mut<Headers>`.
 
@@ -279,17 +278,25 @@ platform object within the library. Form serialization uses the same
 entry storage, retaining file names and media types. An active body guard
 owns its abort registration. Completion or release removes that registration.
 
-**JavaScript implementation.** `fetch.mjs` calls global `fetch`, `Headers`,
-`Request`, `Response`, `Blob`, `File`, `FormData` and platform body streams by
-their standard names only inside the wrapper. Native calls return Promise and
-the target converts to Task. `fetch.rules.json` marks fetch and body reads
-asynchronous, failing, program-thread, keeping owned byte inputs only for the
-task lifetime, calling no program callbacks, and releasing the platform body on
-cancel. `Blob.stream`, `File.stream`, `Response.body` and `Request.body` wrap
-the platform byte stream in the `streams.ts` handle without a second stream
-implementation. Body async iterables become `AsyncSequence<uint8[]>` through
-the target conversion. The target converts tasks to and from Promises under
-design section 8.
+**JavaScript implementation.** `fetch.mjs` implements the native operations
+using the platform globals and `internal/fetch-native.mjs`. `fetch.rules.json`
+describes `nativeFetch` only. The bridges under `fetch/` re-export their
+own operations from `fetch.mjs`. Each has a matching rules file.
+
+| Module under `src/fetch` | Responsibility |
+| --- | --- |
+| `body` | One cancellation guard, abort registration, cancellation and completion |
+| `entities` | Header access and validation, Blob and File operations |
+| `formdata` | Form entries, file metadata and decoding |
+| `request` | Request construction, cloning, body reads and sequences |
+| `response` | Response construction, cloning, reads, chunks, sequences and cancellation |
+| `model.ts`, `helpers.ts` | Shared typed data and Tsonic helpers |
+
+`internal/fetch` owns opaque handle declarations and their identities.
+Fetch and body reads are fallible tasks on the program thread. The
+target converts Promises and byte iterables under design section 8.
+`Blob.stream`, `File.stream`, `Response.body` and `Request.body` reuse
+the byte stream in `streams.ts`.
 
 **Omissions.** `Response.json`, `Request.json` and `Response.arrayBuffer`/
 `Request.arrayBuffer`/`Blob.arrayBuffer` are omitted: JSON is not in the
@@ -304,16 +311,15 @@ streaming is concrete through the single `body` union and `body()`. There is no
 classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
 are absent.
 
-**Tests.** `contract/cases/fetch/get-text.ts`, `post-bytes.ts`,
-`headers-case-insensitive.ts`, `headers-set-cookie.ts`, `redirect-manual.ts`,
-`body-used-twice.ts`, `abort-before-response.ts`, `abort-mid-body.ts`,
-`invalid-status.ts`, `blob-slice.ts`, `file-metadata.ts`,
-`form-data-entries.ts`, `form-data-append-overloads.ts`,
-`request-option-strings.ts`, `request-body-union.ts`, `response-clone.ts`,
-`request-clone.ts`, `response-body-stream.ts`, `request-body-stream.ts`,
-`response-values.ts`, `request-values.ts`, `response-cancel-body.ts`,
-`response-last-owner.ts`, `form-data-get-all.ts`,
-`request-response-no-init.ts`.
+**Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`.
+
+**Required checks.** get text, post bytes, headers case insensitive, headers set
+cookie, redirect manual, body used twice, abort before response, abort mid body,
+invalid status, blob slice, file metadata, form data entries, form data append
+overloads, request option strings, request body union, response clone, request
+clone, response body stream, request body stream, response values, request
+values, response cancel body, response last owner, form data get all, request
+response no init, invalid header names.
 
 
 The installed examples in `contract/cases/fetch` check data URLs,

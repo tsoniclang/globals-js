@@ -1,12 +1,26 @@
 import { atob, btoa, console, decodeURI, encodeURI, escape, isFinite, isNaN, parseFloat, parseInt, unescape } from "js:globals";
 
+function invalidScalar(text: string): void {
+    try { unescape(text); }
+    catch (error) {
+        if (error.message === "URI malformed") return;
+        throw move(error);
+    }
+    throw new Error("isolated surrogate");
+}
+
 export function main(): void {
     const address = "https://example.org/a b?x=µ#y";
     if (decodeURI(encodeURI(address)) !== address) throw new Error("URI");
     if (decodeURI("%2F%3F%23") !== "%2F%3F%23") throw new Error("reserved");
     if (unescape(escape("a é")) !== "a é") throw new Error("escape");
+    invalidScalar("%uD800");
+    invalidScalar("%uDC00");
+    if (unescape("%uD83D%uDE00%zz") !== "😀%zz") throw new Error("legacy escape");
     if (btoa("foo") !== "Zm9v" || atob(" Zm9v ") !== "foo") throw new Error("base64");
     if ((parseInt(" -0x1f rest") ?? 0) !== -31 || (parseInt("11", 2) ?? 0) !== 3) throw new Error("parseInt");
+    if ((parseInt("\uFEFF\u2028 42") ?? 0) !== 42) throw new Error("leading whitespace");
+    if (parseInt("\u008542") !== null) throw new Error("NEL");
     if (parseInt("") !== null || parseInt("0", 1) !== null) throw new Error("invalid number");
     if ((parseInt("7fffffffffffffff", 16) ?? 0) !== 9223372036854775807) throw new Error("maximum");
     if ((parseInt("-8000000000000000", 16) ?? 0) !== -9223372036854775808) throw new Error("minimum");

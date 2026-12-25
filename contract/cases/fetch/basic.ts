@@ -1,6 +1,15 @@
-import { console, fetch, Request, RequestInit, AbortController } from "js:globals";
+import { Headers, console, fetch, Request, RequestInit, AbortController } from "js:globals";
 
 export async function main(): Task<void> {
+    let headers = new Headers();
+    let rejected = 0;
+    try { headers.get("bad name"); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    try { headers.has("bad name"); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    try { headers.delete("bad name"); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    if (rejected !== 3) throw new Error("header validation");
     const url = "data:text/plain,hello";
     let controller = new AbortController();
     let init = new RequestInit();

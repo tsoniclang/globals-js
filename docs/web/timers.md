@@ -71,7 +71,8 @@ callback takes no parameters and captures supply arguments. Node-specific
 extra fields on the returned timer object are not exposed. `queueMicrotask` has
 no cancellation, as in the standard global.
 
-**Tests.** `contract/cases/timers/timeout-order.ts`, `interval-cancel.ts`,
-`immediate-cancel.ts`, `microtask-before-immediate.ts`,
-`unref-does-not-hold-process.ts`, `refresh-interval.ts`,
-`zero-delay.ts`, `delay-out-of-range.ts`, `clear-null.ts`.
+**Installed clients.** `contract/cases/timers` contains `lifetime.ts`.
+
+**Required checks.** timeout order, interval cancel, immediate cancel, microtask
+before immediate, unref does not hold process, refresh interval, zero delay,
+delay out of range, clear null.

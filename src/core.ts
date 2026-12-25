@@ -45,10 +45,17 @@ function digitValue(b: uint8): int32 {
     return -1;
 }
 
+// ECMAScript WhiteSpace and LineTerminator differ from the whitespace of string.trim().
+function isSpace(c: uint32): boolean {
+    return (c >= 9 && c <= 13) || c === 32 || c === 0xA0 || c === 0x1680 || (c >= 0x2000 && c <= 0x200A)
+        || c === 0x2028 || c === 0x2029 || c === 0x202F || c === 0x205F || c === 0x3000 || c === 0xFEFF;
+}
+
 function parseInteger(text: string, radix: int32): int64 | null {
     if (radix !== 0 && (radix < 2 || radix > 36)) return null;
-    const trimmed = text.trim();
-    const bytes = trimmed.toBytes();
+    let start = text.start;
+    while (isSpace(start.code ?? 0)) start = start.next() ?? text.end;
+    const bytes = text.slice(start).toBytes();
     if (bytes.count === 0) return null;
     let i: uint32 = 0;
     let negative = false;

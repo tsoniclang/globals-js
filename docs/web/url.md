@@ -66,7 +66,7 @@ export class URLSearchParams {
 **Behavior.** `URL` and `URLSearchParams` follow the WHATWG URL rules of the
 platform. The `URL` constructors take one input text or input text and base
 text. They fail with `Error` prefix `ERR_INVALID_URL` for unparseable input or
-a missing base. `canParse` and `parse` return false or null instead of failing.
+a missing required base. Node’s host parsing governs domain labels, including acceptance of `https://xn--a/`. `canParse` and `parse` return false or null instead of failing.
 URL getters read the current native value. URL setters change the URL through
 `this: mut<URL>` and update it immediately. `searchParams()` requires a mutable
 URL and returns a mutable live view `mut<URLSearchParams, this>` whose
@@ -103,8 +103,9 @@ target and not needed by current programs. `URL.createObjectURL` and
 `node:url`/`node:buffer` modules of `node-js`. They are not duplicated here.
 Protocol registration is not offered.
 
-**Tests.** `contract/cases/url/parse-absolute.ts`, `parse-relative-base.ts`,
-`invalid-url.ts`, `can-parse.ts`, `href-components.ts`,
-`search-params-live.ts`, `search-params-sort.ts`,
-`search-params-entries.ts`, `url-setter-mutation.ts`,
-`search-params-mutation.ts`.
+**Installed clients.** `contract/cases/url` contains `live.ts`.
+The runner also generates `url/platform.ts`.
+
+**Required checks.** parse absolute, parse relative base, invalid url, can
+parse, href components, search params live, search params sort, search params
+entries, url setter mutation, search params mutation.

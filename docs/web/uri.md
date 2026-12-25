@@ -2,8 +2,7 @@
 
 ### URI, base64 and numeric global functions
 
-`encodeURIComponent` and `decodeURIComponent` keep their existing declarations
-and behavior from `docs/scope.md`; they are not repeated here.
+`src/uri.ts` owns `encodeURIComponent` and `decodeURIComponent`. See [scope](../scope.md) for their declarations.
 
 ```ts
 export function encodeURI(text: string): string;
@@ -42,18 +41,26 @@ digits overflow `int64` fails with `ERR_OUT_OF_RANGE`. `isNaN` is true only for 
 for `NaN` and both infinities.
 
 **Ownership and errors.** Inputs and results are owned scalars or texts;
-nothing is retained and no function calls program code. `encodeURI`,
-`decodeURI`, `escape` and `unescape` throw ordinary `Error` for invalid
-escapes; `atob`/`btoa` fail with the documented character error; `parseInt`
+nothing is retained and no function calls program code. `decodeURI` and `decodeURIComponent` reject malformed escapes.
+Legacy `unescape` leaves unrecognized escapes literal. A valid surrogate
+pair produces one scalar. An isolated surrogate fails with `URI malformed`
+because Tsonic text contains only scalar values.
+`atob`/`btoa` fail with the documented character error; `parseInt`
 fails only with `ERR_OUT_OF_RANGE` for an in-range radix that overflows
 `int64`. For larger parsed numbers use `parseFloat`.
 
 **JavaScript implementation.** `core.mjs` calls the platform globals `encodeURI`,
-`decodeURI`, `escape`, `unescape`, `atob`, `btoa`, `parseFloat` and `parseInt`
+`decodeURI`, `escape`, `unescape`, `atob`, `btoa` and `parseFloat`
 and converts the platform results to the typed results above. `core.rules.json`
 marks the calls non-reentrant, thread program, no input retention, and failing
 only for the documented invalid inputs. `encodeURIComponent`,
-`decodeURIComponent`, `isNaN` and `isFinite` stay in Tsonic.
+`decodeURIComponent`, `isNaN` and `isFinite` are Tsonic functions.
+
+`core.ts` implements `parseInt`. It skips ECMAScript leading whitespace
+and line terminators, including U+FEFF and excluding U+0085. It consumes
+a sign, the optional hexadecimal prefix for radix 0 or 16 and the longest
+valid digit prefix. A checked unsigned magnitude accounts for the extra
+negative value of `int64` and avoids rounding through JavaScript Number.
 
 **Omissions.** `eval`, `Function`, `globalThis`, `window` and `self` are
 omitted as dynamic-code or global-reflection surfaces. Separate
@@ -61,7 +68,10 @@ omitted as dynamic-code or global-reflection surfaces. Separate
 Deprecated `uneval` is omitted. Base64url is not promised through
 `atob`/`btoa`; callers handle URL-safe alphabets explicitly.
 
-**Tests.** `contract/cases/core/encode-uri-reserved.ts`,
-`decode-uri-reserved.ts`, `invalid-uri-escape.ts`, `escape-legacy.ts`,
-`base64-round-trip.ts`, `base64-invalid.ts`, `parse-float-prefix.ts`,
-`parse-int-radix.ts`, `parse-int-overflow.ts`, `is-nan-finite.ts`.
+**Installed clients.** `contract/cases/core` contains `host-conversions.ts`.
+`contract/cases/uri` contains `decode.ts`, `encode.ts`.
+
+**Required checks.** encode uri reserved, decode uri reserved, invalid uri
+escape, escape legacy, base64 round trip, base64 invalid, parse float prefix,
+parse int radix, parse int overflow, is nan finite, isolated surrogates, paired
+surrogates, leading BOM and NEL.

@@ -2,11 +2,8 @@
 
 ### Math constants and complete functions
 
-The existing functions of `Math` in `docs/scope.md` keep their exact signatures and
-native functions, except that the fixed two-argument forms of `min`, `max` and
-`hypot` are replaced by the rest forms below (existing two-argument calls
-remain source-compatible). This file adds constants, remaining standard
-functions and those rest forms.
+[Scope](../scope.md) lists the complete class. The constants, rest
+parameters and scalar functions below use the same platform number rules.
 
 ```ts
 export class Math {
@@ -49,23 +46,23 @@ standard is offered. `min`/`max` propagate `NaN` and preserve signed-zero
 selection as JavaScript does; empty `min` is `Infinity` and empty `max` is
 `-Infinity`. `hypot` computes the root of the sum of squares without
 unnecessary overflow; empty `hypot` is 0. All functions preserve `NaN`,
-infinities and signed zero like the platform.
+infinities and signed zero as in JavaScript. In particular `pow(1, NaN)`
+and `pow(-1, Infinity)` give `NaN` on every target. Variation in the last
+digits of a finite transcendental result is allowed.
 
 **Ownership and errors.** All inputs and results are scalar numbers or a
 `Slice<float64>` of immediate scalars for the duration of the call. Nothing is
 retained. No Math function fails and none calls program code. `random` has no
 reproducibility guarantee.
 
-**JavaScript implementation.** `math.mjs` extends the existing bridge with the new scalar
-functions. Constants are evaluated by Tsonic. `math.rules.json` keeps `fails: false`,
+**JavaScript implementation.** `math.mjs` supplies the native functions. Constants are evaluated by Tsonic. `math.rules.json` keeps `fails: false`,
 `reenters: false`, `thread: program`, `requires: nothing`, and no input
 retention; each rest form has one read-slice input that the bridge never
 stores. The bridge uses bounded calls for long inputs so a list can exceed
 the engine’s argument limit.
 
 **Language dependencies.** Static readonly constants require constant
-initializers and are supported. Rest parameters replace the two-argument
-overloads while keeping existing two-argument calls source compatible.
+initializers and are supported. Rest parameters accept zero or more numbers.
 
 ### Number
 
@@ -90,7 +87,8 @@ next neighbors, fractions, negative zero, infinity and NaN. Each static
 constant has a constant initializer. No boxed Number object, string coercion or
 mutable static field is exposed.
 
-**Tests.** `contract/cases/math/constants.ts`, `clz32-edges.ts`,
-`imul-overflow.ts`, `fround-precision.ts`, `log1p-small.ts`,
-`expm1-small.ts`, `hyperbolics.ts`, `random-range.ts`,
-`min-max-rest.ts`, `hypot-overflow.ts`, `signed-zero.ts`.
+**Installed clients.** `contract/cases/math` contains `constants.ts`, `host-operations.ts`, `limits.ts`, `min-max-rest.ts`, `roots-and-rounding.ts`.
+
+**Required checks.** constants, clz32 edges, imul overflow, fround precision,
+log1p small, expm1 small, hyperbolics, random range, min max rest, hypot
+overflow, signed zero.

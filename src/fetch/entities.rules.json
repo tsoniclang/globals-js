@@ -49,7 +49,7 @@
     ]
   },
   "nativeHeadersDelete": {
-    "fails": false,
+    "fails": true,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
@@ -59,7 +59,7 @@
     ]
   },
   "nativeHeadersGet": {
-    "fails": false,
+    "fails": true,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
@@ -69,7 +69,7 @@
     ]
   },
   "nativeHeadersHas": {
-    "fails": false,
+    "fails": true,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
