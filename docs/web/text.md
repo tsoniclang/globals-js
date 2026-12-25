@@ -79,6 +79,10 @@ ownership or open generic chunks. Programs combine `TextEncoder.encode` or
 `TextDecoder.decode` with byte streams. Direct access to internal decoder state
 is not exposed.
 
+Passing a fresh options record gives the same two false flags as the
+argument-free constructor. The decoder-properties client checks the flags
+and the resulting handling of an invalid sequence and a byte order mark.
+
 **Installed clients.** `contract/cases/text` contains `decoder-properties.ts`, `encode-into.ts`, `encoder-properties.ts`, `invalid.ts`, `range.ts`, `stream.ts`.
 
 **Required checks.** encode ascii, encode utf8 multibyte, encode into short
