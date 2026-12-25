@@ -7,10 +7,9 @@ export function reportError(error) {
 // A source may detach during a call, including through nested dispatch.
 export function keep(callback, report = reportError) {
     let active = 0;
-    let ended = false;
 
     function finish() {
-        if (!ended || active || callback === null) return;
+        if (!call.ended || active || callback === null) return;
         const owned = callback;
         callback = null;
         try {
@@ -26,7 +25,7 @@ export function keep(callback, report = reportError) {
     }
 
     function call(...args) {
-        if (ended) return;
+        if (call.ended) return;
         active++;
         let pending = false;
         try {
@@ -40,9 +39,9 @@ export function keep(callback, report = reportError) {
         }
     }
 
-    Object.defineProperty(call, "ended", { get: () => ended });
+    call.ended = false;
     call.end = () => {
-        ended = true;
+        call.ended = true;
         finish();
     };
     return call;
