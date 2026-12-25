@@ -121,8 +121,10 @@ offset is −9.
 any thread. They construct local platform values, keep no input and
 deliver invalid instants to the range check. Neither can raise. The
 bounded text queries use the program thread. `date/iso.ts` owns strict
-parsing and ISO writing. A field has at most six digits. Read them
-directly into an integer, with no temporary text or second parse.
+parsing and ISO writing. Calendar and clock fields have at most six digits. Read them directly
+into an integer, with no temporary text or second parse. The optional
+fraction takes one to nine digits. Keep the first three, padding shorter
+fractions with zeros on the right to obtain milliseconds.
 The calendar checks the month once before looking up its length.
 
 **Omissions.** All mutating setters (`setTime`, `set*`, `setUTC*`) are omitted

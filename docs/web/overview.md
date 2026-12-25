@@ -54,10 +54,10 @@ together. Direct imports exercise each subject separately.
   internal handle types from a private module in the map appear only where
   the owning file declares a handle constructor for a class created by a
   factory or callback.
-- `Task<T>` is the only asynchronous result. Every async failure is delivered
-  by its task. Sync failures throw `Error` with the documented code prefix.
-  `AsyncSequence<T>` is an async iterable that yields one owned item per
-  request and closes early without waiting for another item.
+- `Task<T>` delivers one result or failure at `await`.
+  `AsyncSequence<T>` delivers an owned item, failure or end on each
+  request. A consumer may close it early. Synchronous failures throw
+  `Error` as specified by the module.
 - Bytes: synchronous inputs are `Slice<uint8>`; retained or asynchronous byte
   inputs are `owned<uint8[]>`; byte results are owned `uint8[]`. Options with
   stored arrays use `T[]` or `T[] | null`. Async retained options are passed as
@@ -75,8 +75,8 @@ together. Direct imports exercise each subject separately.
   factory uses a public constructor with plain data, or a typed internal handle
   from a private module in the map. A private constructor is called only by
   its own class. Static-only classes may have a private constructor.
-- String choices are checked when used. Literal names match the Web platform
-  and invalid values fail with `Error` prefix `ERR_INVALID_ARG_VALUE`.
+- String choices are checked when used. The module contract specifies which
+  names the platform ignores and the error code for a rejected name.
 - Events are typed. `EventSubscription` is declared once in `events.md` with
   `close(): void` and `isClosed(): boolean`; abort, EventTarget and WebSocket
   reuse it. There are no other subscription classes.
@@ -136,7 +136,7 @@ and reason travel in the `Error` message prefix.
 ## Test requirements
 
 `test/support/run.mjs` discovers grouped clients under `contract/cases` and generates
-`url/platform.ts`. Module pages identify installed clients and list required
+`url/platform.ts` and `date/zone.ts`. Module pages identify installed clients and list required
 scenarios. An item in a test plan alone does not establish coverage. Section 6
 of [the design](../design.md) covers the phase A comparison across targets.
 

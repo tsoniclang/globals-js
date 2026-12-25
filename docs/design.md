@@ -101,7 +101,7 @@ pending clients and missing modules against the full inventory. Pending
 clients run and count separately until their dependencies are available.
 
 `test/contract/scope.mjs` checks the provider against the same declaration pages and
-`js:globals` exports in both directions under LINK08. Compare each overload,
+the `js:globals` and `js:intl` exports in both directions under LINK08. Compare each overload,
 constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
 platform omission requires its own reason.

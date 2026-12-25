@@ -57,8 +57,9 @@ replacement characters according to `fatal`. `fatal` defaults false and
 `decode` overload changes the decoder's streaming state and therefore requires
 `this: mut<TextDecoder>`.
 
-**Ownership and errors.** `TextEncoder` and `TextDecoder` are handles. The
-decoder keeps streaming state between calls and changes that state through
+**Ownership and errors.** `TextEncoder` stores only the encoding label. Each native
+encoding call creates its own platform encoder. `TextDecoder` holds a
+platform decoder with streaming state between calls and changes it through
 `this: mut<TextDecoder>`. Neither has a platform close operation, so no close
 duty or finalizer is added. Byte inputs are `Slice<uint8>` used only during
 the call and never retained. Results are owned `uint8[]` or `string`. Unknown

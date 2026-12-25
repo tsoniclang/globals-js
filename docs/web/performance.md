@@ -84,10 +84,11 @@ a missing mark fails with `ERR_INVALID_ARG_VALUE`.
 `clearMarks()` and
 `clearMeasures()` clear all entries of that type. `PerformanceEntry` is an
 owned snapshot with readonly `name`, `entryType`, `startTime` and `duration`.
-`PerformanceObserver` delivers entries in recording order once per observation
-on the program thread. `disconnect()` stops delivery. The observer keeps its callback
+An observer callback receives a batch in start-time order on the program
+thread. Equal start times keep their recording order. `disconnect()` stops delivery. The observer keeps its callback
 so that a later `observe` can resume delivery.
-`takeRecords()` removes and returns pending entries. `observe`, `disconnect`
+`takeRecords()` removes and returns pending entries in recording order,
+even when their start times decrease. `observe`, `disconnect`
 and `takeRecords` change the observer through `this:
 mut<PerformanceObserver>`. `PerformanceObserver.supportedEntryTypes()` returns
 a new owned string array of the target's supported entry type names.
@@ -107,8 +108,8 @@ present, fails with `ERR_INVALID_ARG_VALUE`. An empty list is valid and
 selects no entries. Switching from single to multiple types or back on
 an active observer fails with `ERR_INVALID_ARG_VALUE`. No option array is
 retained. The native observer reads the supplied names synchronously.
-`buffered` with `type` is forwarded as the platform supports. Invalid names or
-measurements fail with `ERR_INVALID_ARG_VALUE`.
+`buffered` with `type` is forwarded as the platform supports. Node ignores unsupported entry types. Invalid measurements and missing
+endpoint marks fail with `ERR_INVALID_ARG_VALUE`.
 
 **JavaScript implementation.** `performance.mjs` calls the global `performance`
 object and global `PerformanceObserver`, copies entries into owned plain-data
