@@ -30,3 +30,20 @@ source files and testing. The public form includes ownership, thread
 requirements, failure timing and cleanup. Each deliberate difference
 from JavaScript has a reason on the relevant module page and applies on
 every target.
+
+## Excluded JavaScript globals
+
+These boundaries apply across targets. A covered operation that a target has yet to implement remains in its scope.
+
+| Names and operations | Reason |
+| --- | --- |
+| Arrays, `Map`, `Set`, strings, numbers, errors, regular expressions | The language supplies these types and operations. |
+| `Promise`, `Atomics`, `SharedArrayBuffer` | The language supplies tasks, atomic operations and shared storage. |
+| `JSON` | Typed JSON belongs to `@tsonic/json`. |
+| `process`, `Buffer`, `MessageChannel`, `BroadcastChannel` | The `node:` library provides these facilities. |
+| `Object`, `Function`, `Symbol`, `Proxy`, `Reflect`, `eval`, `globalThis`, `require` | Dynamic JavaScript object access, evaluation and loading cannot be expressed by the portable interface. |
+| `WeakMap`, `WeakSet`, `FinalizationRegistry` | Their JavaScript garbage collector semantics cannot be guaranteed across targets. |
+| `CustomEvent`, `DOMException`, specialized event classes | The library uses simpler event values and language errors. The supported event types are in the [scope](scope.md). |
+| Typed arrays, `DataView`, `BigInt` | The public interface uses simpler typed collections, slices and numeric values. |
+| `navigator`, web storage, `WebAssembly`, `TextEncoderStream`, `TextDecoderStream`, `URLPattern`, `Temporal` | These APIs are outside the selected public surface. |
+| Byte streams that use a buffer supplied by the reader | The streams contract excludes this form of reading. |
