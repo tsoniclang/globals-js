@@ -69,13 +69,20 @@ constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
 platform omission requires its own reason.
 
+Check the registration order of two listeners in `events/immediate.ts`,
+signal propagation in `events/combined.ts`, and event option values in
+`events/listeners.ts`. Exercise stream controller calls, both directions
+of failure propagation and the output produced at flush in
+`streams/controllers.ts` and `streams/flush.ts`.
+
 ### Shared client coverage
 
 Each public function, overload, constructor, method, field or constant
 requires a use in a checked common client. Aliases share the declaration
 they forward. Type names and headings alone do not count. A field read
 or write counts. A client release of a class value counts its release
-hook. An interface member requires a call through that interface or a bound
+hook. Its source position starts at the `@drop` annotation, as in the
+checked declaration. An interface member requires a call through that interface or a bound
 that includes it. A call through the class counts the class member.
 
 A declaration with an input type outside the public module exports,
