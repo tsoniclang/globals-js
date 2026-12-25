@@ -16,6 +16,11 @@ async function values(url: string): Task<void> {
     const sequence = pending.values();
 }
 
+async function dropRead(url: string): Task<void> {
+    let request = await fetch(url + "/read");
+    const pending = request.readChunk();
+}
+
 async function reader(url: string): Task<void> {
     let pending = await fetch(url + "/reader");
     const body = pending.body();
@@ -47,6 +52,7 @@ export async function main(): Task<void> {
     await after(url);
     await values(url);
     await reader(url);
+    await dropRead(url);
     await idle(url);
     const last = await copied(url);
     const first = await last.read();

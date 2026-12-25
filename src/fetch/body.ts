@@ -53,15 +53,12 @@ export class BodyHold implements StreamLifetime {
         this.signal = signal;
         this.subscription = null;
         if (signal !== null) {
-            if (signal.aborted()) cancelGuard(handle, abortMessage(signal));
-            else {
-                let source = copy(signal);
-                const watched = copy(signal);
-                const target = handle;
-                this.subscription = source.onAbort(move((): void => {
-                    cancelGuard(target, abortMessage(watched));
-                }));
-            }
+            let source = copy(signal);
+            const watched = copy(signal);
+            const target = handle;
+            this.subscription = source.onAbort(move((): void => {
+                cancelGuard(target, abortMessage(watched));
+            }));
         }
     }
 

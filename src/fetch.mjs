@@ -179,7 +179,6 @@ export function nativeFormDataEntries(form) {
     return form.entries.map(entry => ({
         name: entry.name,
         text: entry.text,
-        bytes: entry.bytes !== null,
         fileName: entry.fileName
     }));
 }

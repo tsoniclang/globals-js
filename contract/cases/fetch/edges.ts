@@ -1,5 +1,5 @@
 import {
-    AbortSignal, Blob, HeaderPair, Headers, Request, RequestInit, Response, ResponseInit,
+    AbortSignal, Blob, FormData, HeaderPair, Headers, Request, RequestInit, Response, ResponseInit,
     console, fetch
 } from "js:globals";
 
@@ -142,7 +142,33 @@ async function noType(): Task<void> {
     if (missing !== 2) throw new Error("form data without media type");
 }
 
+async function transfer(): Task<void> {
+    let empty = new Response();
+    if (empty.values() !== null) throw new Error("empty stream");
+    let response = new Response("first");
+    const first = await response.readChunk();
+    if (first === null || first.count !== 5) throw new Error("missing chunk");
+    let errors = 0;
+    try { response.body(); }
+    catch (e) { if (!e.message.startsWith("ERR_BODY_USED:")) throw move(e); errors += 1; }
+    if (await response.readChunk() !== null) throw new Error("failed transfer lost EOF");
+    let next = new Response("second");
+    const body = next.values();
+    if (body === null) throw new Error("missing stream");
+    try { next.values(); }
+    catch (e) { if (!e.message.startsWith("ERR_BODY_USED:")) throw move(e); errors += 1; }
+    for await (const part of move(body)) {
+        if (part.count !== 6) throw new Error("failed transfer affected active stream");
+        break;
+    }
+    if (errors !== 2) throw new Error("repeated transfer");
+    let form = new FormData();
+    form.append("field", "ok");
+    if (form.get("other") !== null || form.getBytes("field") !== null) throw new Error("entry kind");
+}
+
 export async function main(): Task<void> {
+    await transfer();
     options();
     constructors();
     await slices();
