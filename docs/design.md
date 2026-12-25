@@ -59,21 +59,58 @@ The test column names installed clients, grouped by module.
 
 ### Structure check
 
-`test/contract/structure.mjs` reads this map and the file lists below
-each module heading in the parts. Check files and folders in both
-directions, including clients, rules, native files and outputs. No
-file has two owners. Compare all package imports and re-exports against
-the allowed module edges. Reject cycles, including cycles in the map.
-The public entries must be exactly the files outside the private list.
+The structure check in globals-js accepts a package root. Both JavaScript
+libraries and their Mojo counterparts use the same check. Read the
+eight-column map and the file lists in the indicated parts. Check all
+local imports against the allowed modules and reject cycles and upwards
+edges. A native companion belongs to the module of its declaration.
+Read relative Mojo imports as links to a native file or the initializer
+of a native package. Test programs may import modules by their path
+from the package root.
 
-Use the limits in [the high-level design](HLD.md). The folder count
-groups companions by stem, including diagnostic expectations. Give
-every folder a subject. Reject `internal`, `misc`, `common` and
-`helpers` as folder names. Only the test runner and its tools can live
-in `test/support`. Group three units starting with one word under a
-folder named for that word and omit it from the unit names. Keep
-tests below `test` in their subject folders. The installed clients
-stand under `contract/cases`. Their module name matches the map.
+Compare each folder and file inventory in both directions. Every
+file has one owner. Public entries are exactly the modules outside
+the private list in `tsonic.json`. The installed clients stand under
+`contract/cases` in folders named for their modules. Give every folder
+a subject. Reject the folder names `internal`, `misc`, `common` and
+`helpers`. Only the test runner and its tools belong under `test/support`.
+
+Count at most 600 lines per file and 20 direct units per folder. Group
+files sharing a stem, including native implementations, rules and
+expected outputs. A required Mojo package initializer with only comments
+or whitespace contributes no unit. Three units with the same first word
+belong in a folder of that name. Keep runners in `test/support` and
+other tests in their subject folders.
+
+Check each implementation, including tests, for at most 60 physical
+lines and five inputs. Read Tsonic and JavaScript functions with the
+TypeScript parser in the compiler checkout. Count author inputs, excluding
+`this`, `self` and the loop and state supplied by the compiler to a native
+binding. The table lists each permitted larger signature by path,
+qualified name and input count. An unused entry fails the check.
+
+Use one calendar record for the fields of a moment. Validate key import
+parameters by algorithm family and share the checks for key format and
+curve. Preserve the order of those checks and their error text.
+
+Pass related options together in a record at the JavaScript boundary.
+This includes the validated algorithm, generation or import settings,
+the request options, performance measure options and pipe flags.
+
+### Fixed inputs
+
+| File | Function | Inputs | Reason |
+| --- | --- | ---: | --- |
+| `src/crypto.ts` | `SubtleCrypto.unwrapKey` | 7 | The Web Crypto operation takes wrapping, key and usage arguments in the public order. |
+| `src/crypto/model.ts` | `CryptoKeyAlgorithm.constructor` | 6 | The shared key algorithm constructor takes the six public properties. |
+| `src/date.ts` | `Date.constructor` | 6 | The Date overload takes the public calendar and clock components. |
+| `src/date.ts` | `Date.constructor` | 7 | The Date overload takes the public calendar and clock components. |
+| `src/date.ts` | `Date.UTC` | 7 | The Date overload takes the public calendar and clock components. |
+| `src/intl/collator.ts` | `CollatorResolvedOptions.constructor` | 7 | The shared Intl constructor takes the resolved option fields in declaration order. |
+| `src/intl/date-time-format.ts` | `DateTimeResolvedOptions.constructor` | 8 | The shared Intl constructor takes the resolved option fields in declaration order. |
+| `src/intl/number-format.ts` | `NumberResolvedOptions.constructor` | 11 | The shared Intl constructor takes the resolved option fields in declaration order. |
+| `src/intl/plural-rules.ts` | `PluralRulesResolvedOptions.constructor` | 7 | The shared Intl constructor takes the resolved option fields in declaration order. |
+
 
 ## 3. JSON
 
@@ -252,6 +289,7 @@ operations. Do not split a host-backed class solely to share a declaration.
 - `test/contract/retention.mjs`
 - `test/contract/scope.mjs`
 - `test/contract/structure.mjs`
+- `test/contract/mojo.mjs`
 
 ### Files of support
 
