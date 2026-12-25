@@ -11,7 +11,9 @@ export function nativeEscape(text) {
 }
 
 export function nativeUnescape(text) {
-    return unescape(text);
+    const result = unescape(text);
+    if (!result.isWellFormed()) throw new Error("URI malformed");
+    return result;
 }
 
 export function nativeAtob(data) {

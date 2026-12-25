@@ -52,15 +52,27 @@ export function nativeHeadersSet(headers, name, value) {
 }
 
 export function nativeHeadersDelete(headers, name) {
-    headers.delete(name);
+    try {
+        headers.delete(name);
+    } catch (error) {
+        throw invalidValue(error, "Invalid header");
+    }
 }
 
 export function nativeHeadersGet(headers, name) {
-    return headers.get(name);
+    try {
+        return headers.get(name);
+    } catch (error) {
+        throw invalidValue(error, "Invalid header");
+    }
 }
 
 export function nativeHeadersHas(headers, name) {
-    return headers.has(name);
+    try {
+        return headers.has(name);
+    } catch (error) {
+        throw invalidValue(error, "Invalid header");
+    }
 }
 
 export function nativeHeadersGetSetCookie(headers) {

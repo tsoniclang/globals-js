@@ -1,6 +1,52 @@
-import { performance, PerformanceMarkOptions, PerformanceObserver, PerformanceObserverEntryList, PerformanceObserverInit, console } from "js:globals";
+import { performance, PerformanceMarkOptions, PerformanceMeasureOptions, PerformanceObserver, PerformanceObserverEntryList, PerformanceObserverInit, console } from "js:globals";
+
+function intervals(): void {
+    let mark = new PerformanceMarkOptions();
+    mark.startTime = 30.0;
+    performance.mark("start", mark);
+    mark.startTime = 10.0;
+    performance.mark("start", mark);
+    mark.startTime = 20.0;
+    performance.mark("finish", mark);
+    const marks = performance.getEntriesByName("start", "mark");
+    if (marks[0].startTime !== 10.0 || marks[1].startTime !== 30.0) throw new Error("order");
+    if (performance.measure("span", "start", "finish").duration !== 10.0) throw new Error("latest");
+    if (performance.measure("back", "finish", "start").duration !== -10.0) throw new Error("reverse");
+
+    let span = new PerformanceMeasureOptions();
+    span.duration = 10.0;
+    const begin = performance.now();
+    const elapsed = performance.measure("default", span);
+    if (elapsed.startTime !== 0.0 || elapsed.duration < begin || elapsed.duration > performance.now()) {
+        throw new Error("duration alone");
+    }
+    span.start = 10.0;
+    if (performance.measure("from", span).duration !== 10.0) throw new Error("start and duration");
+    span.start = null;
+    span.end = 5.0;
+    if (performance.measure("until", span).startTime !== -5.0) throw new Error("end and duration");
+    span.duration = null;
+    span.start = 10.0;
+    if (performance.measure("signed", span).duration !== -5.0) throw new Error("signed");
+
+    let rejected = 0;
+    span.duration = 1.0;
+    try { performance.measure("all", span); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    span.end = null;
+    span.duration = -1.0;
+    try { performance.measure("negative", span); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    performance.clearMarks("start");
+    try { performance.measure("missing", "start", "finish"); }
+    catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    if (rejected !== 3) throw new Error("measure validation");
+    performance.clearMarks();
+    performance.clearMeasures();
+}
 
 export function main(): void {
+    intervals();
     const before = performance.now();
     let observer = new PerformanceObserver((list: PerformanceObserverEntryList): void => {
         console.log("unexpected callback");
