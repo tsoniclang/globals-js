@@ -484,6 +484,9 @@ takes `Slice<string>` synchronously and never stores it. `Segments.toArray`
 returns a new owned array, and `containing` returns a copied snapshot or null.
 
 **JavaScript implementation.** The private modules in `src/intl/` own typed scalar option records, the corresponding native handle, its operations and synchronous rules. The public entry `src/intl.ts` exports only the named classes and functions. Use the common option conversion in `src/intl/options.mjs` to omit null fields from each record. No class of the program is inspected in JavaScript. Date methods use the same date and time options as the formatter and the platform's own defaults for date, time or both. Invalid locale tags and option values remain distinct failures.
+The platform receives typed records and strings without getters or
+callbacks. Locale syntax errors propagate with the original platform
+message. Option failures add the promised code to that message once.
 
 `Locale` takes a single tag and ignores `localeMatcher`, just as Node
 does. `DisplayNames` validates `languageDisplay` for every type. A valid

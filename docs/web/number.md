@@ -21,7 +21,8 @@ empty digit prefix gives null. A magnitude beyond the signed 64-bit
 range fails with `ERR_OUT_OF_RANGE`. Tsonic accumulates the magnitude
 in unsigned arithmetic to preserve the extra negative value and avoid
 rounding through a JavaScript number. The whitespace and line terminators
-include U+FEFF and exclude U+0085, following ECMAScript.
+include U+FEFF and exclude U+0085, following ECMAScript. Empty or all
+whitespace input reaches the end cursor and has no digit prefix.
 
 `isNaN` tests numeric NaN. `isFinite` excludes NaN and both infinities.
 These predicates and integer parsing use Tsonic and retain no input.

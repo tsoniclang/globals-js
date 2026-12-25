@@ -85,6 +85,9 @@ retains no input. Only the range failures above can fail; `toLocale*` fails
 with `Error` for an invalid locale (platform message) or invalid option
 (`ERR_INVALID_ARG_VALUE`) and leaves the Date unchanged.
 
+The native locale methods use the same option error conversion as
+`js:intl` and preserve Node's diagnostic text.
+
 ## Local construction and host operations
 
 `src/date/local.ts` takes a fixed `int32[7]` from every local constructor. Use int64 for the

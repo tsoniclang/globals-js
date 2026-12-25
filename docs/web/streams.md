@@ -281,6 +281,10 @@ compression formats in both directions. A default iterator exit can
 cancel without a reason. The platform combines two tee cancellations
 into an ordered pair, exposed to a Tsonic source as the text of that pair.
 
+For pipe setup and notification, use the same rule. A null reason
+means that the signal is live. Every aborted signal supplies a text
+reason, including empty text. Forward that reason unchanged to the pipe.
+
 ### Files of streams
 
 - `contract/cases/streams/backpressure.out`, `contract/cases/streams/backpressure.ts`
