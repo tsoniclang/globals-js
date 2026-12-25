@@ -102,6 +102,10 @@ applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
 target. The same runner generates `url/platform.ts` and its expected results
 from Node. `test/support/date.mjs` supplies `date/zone.ts` and its direct Node
 control for the active time zone and its transitions. Only the JavaScript runner also generates `javascript/date-zone.ts` at the host range edges.
+For `crypto/vectors.ts`, the runner combines the published cases in
+`test/support/vectors.json` with the Tsonic operations in
+`test/support/vectors.ts`. Both installed targets use the same client.
+[Crypto](web/crypto.md) identifies the sources and the full-run case.
 The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. It checks the provider's exact
 pending clients and missing modules against the full inventory. Pending
@@ -266,4 +270,7 @@ operations. Do not split a host-backed class solely to share a declaration.
 - `test/support/run.mjs`
 - `test/support/url-cases.mjs`
 - `test/support/urls.mjs`
+- `test/support/vectors.json`
+- `test/support/vectors.mjs`
+- `test/support/vectors.ts`
 - `test/support/websocket.mjs`
