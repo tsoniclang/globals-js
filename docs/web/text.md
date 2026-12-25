@@ -79,7 +79,7 @@ ownership or open generic chunks. Programs combine `TextEncoder.encode` or
 `TextDecoder.decode` with byte streams. Direct access to internal decoder state
 is not exposed.
 
-**Installed clients.** `contract/cases/text` contains `encode-into.ts`, `range.ts`, `stream.ts`.
+**Installed clients.** `contract/cases/text` contains `decoder-properties.ts`, `encode-into.ts`, `encoder-properties.ts`, `range.ts`, `stream.ts`.
 
 **Required checks.** encode ascii, encode utf8 multibyte, encode into short
 buffer, encode into full buffer, decode utf8, decode bom, decode stream split,

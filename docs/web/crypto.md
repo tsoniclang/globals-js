@@ -433,3 +433,5 @@ cryptography or offensive use is designed.
 - keys and wrap cover raw and JWK conversions, wrapping and export restrictions.
 - derive and agreement exercise derivation and ephemeral key agreement.
 - public checks standard host signature and public key operations.
+- options checks parameter fields and copies of byte inputs.
+- pairs checks key pair construction and public fields with ephemeral keys.

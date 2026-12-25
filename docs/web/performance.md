@@ -124,7 +124,7 @@ browser-only entry types are absent. `toJSON` is omitted because JSON is not
 part of the language. Buffer and file output of performance data belongs to
 Node diagnostics.
 
-**Installed clients.** `contract/cases/performance` contains `resume.ts`, `timeline.ts`.
+**Installed clients.** `contract/cases/performance` contains `observer-list.ts`, `records.ts`, `resume.ts`, `timeline.ts`.
 
 **Required checks.** now monotonic, mark measure, measure by name, clear marks,
 observer delivery, observer disconnect, take records, invalid measure, time
