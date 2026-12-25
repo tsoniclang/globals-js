@@ -12,6 +12,7 @@
         "date/calendar",
         "date/iso",
         "date/local",
+        "date/range",
         "fetch/body",
         "fetch/entities",
         "fetch/formdata",

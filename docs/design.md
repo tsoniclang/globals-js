@@ -6,7 +6,7 @@ What a library is, and which contents this one has, is in the specification of T
 
 ## 1. Rules
 
-- The names are those of JavaScript. If a function has the name of one in JavaScript, it has its meaning too, as far as this page does not say something else. The module pages give the reasons for deliberate differences. Where the scope says `| null`, that stands for "there is no result". The results of `Math` stay numbers, with `NaN`, the infinities and negative zero.
+- On the JavaScript target the names and operations follow JavaScript, subject to the differences on this page. Other targets use their own numeric operations, ranges, text units and event loops. See [Differences of the targets](differences.md). The module pages give the reasons for deliberate differences. Where the scope says `| null`, that stands for "there is no result". The results of `Math` stay numbers, with `NaN`, the infinities and negative zero.
 - The library is written in Tsonic. Native code is only what the platform alone can do: clocks, output, math, system services and native web APIs. Each native function has its rules in `<name>.rules.json`.
 - No code runs when a module is loaded.
 - A name of the language, such as `Map`, is never declared here.
@@ -95,7 +95,7 @@ The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/
 applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
 target. The same runner generates `url/platform.ts` and its expected results
 from Node. `test/support/date.mjs` supplies `date/zone.ts` and its direct Node
-control for the active time zone, including transitions and range edges.
+control for the active time zone and its transitions. Only the JavaScript runner also generates `javascript/date-zone.ts` at the host range edges.
 The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. It checks the provider's exact
 pending clients and missing modules against the full inventory. Pending
@@ -129,7 +129,10 @@ stream read. Its last callback closes the controller or supplies the
 final byte. Error clients wait for the uncaught error. A synchronous
 return ends a Mojo program. The separate clients in `test/javascript`
 check Node behavior after return, including timer reference flags,
-overflow and delivery order. These clients run on JavaScript only,
+overflow and delivery order. They also check ECMAScript numeric
+prefixes, rounding, NaN, signed zero, Date limits and UTF-16 counts and sorting.
+The runner generates a separate local calendar case at the two
+JavaScript boundaries. These clients run on JavaScript only,
 and never add declarations to the shared use count.
 
 ### Shared client coverage
@@ -224,6 +227,10 @@ operations. Do not split a host-backed class solely to share a declaration.
 ### Files of javascript
 
 - `test/javascript/after-main.ts`, `test/javascript/after-main.out`
+- `test/javascript/date.ts`, `test/javascript/date.out`
+- `test/javascript/math.ts`, `test/javascript/math.out`
+- `test/javascript/numbers.ts`, `test/javascript/numbers.out`
+- `test/javascript/text.ts`, `test/javascript/text.out`
 
 ### Files of contract
 

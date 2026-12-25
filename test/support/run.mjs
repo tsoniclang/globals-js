@@ -18,7 +18,8 @@ const urls = "url/platform.ts";
 const dates = "date/zone.ts";
 inventory.push(urls, dates);
 const local = join(root, "test/javascript");
-const host = driver => driver ? [] : readdirSync(local).filter(file => file.endsWith(".ts")).map(file => "javascript/" + file);
+const boundaries = "javascript/date-zone.ts";
+const host = driver => driver ? [] : [boundaries, ...readdirSync(local).filter(file => file.endsWith(".ts")).map(file => "javascript/" + file)];
 const names = [...inventory, ...host(process.env.TSONIC_DRIVER)].filter(name => !parts.length || parts.some(part => name.includes(part)));
 const driver = process.env.TSONIC_DRIVER;
 if (Boolean(driver) !== Boolean(process.env.TSONIC_PROVIDER)) throw new Error("Specify TSONIC_DRIVER and TSONIC_PROVIDER together");
@@ -92,7 +93,7 @@ async function check(name, folder, endpoint) {
     }
     mkdirSync(join(folder, "src"), { recursive: true });
     const origin = name.startsWith("javascript/") ? join(root, "test") : cases;
-    const generated = name === urls ? urlCases() : name === dates ? dateCase() : null;
+    const generated = name === urls ? urlCases() : name === dates || name === boundaries ? dateCase(name === boundaries) : null;
     if (generated) writeFileSync(join(folder, "src/main.ts"), generated.source);
     else if (endpoint) {
         const program = readFileSync(join(origin, name), "utf8").replace(/(?:ws|http):\/\/127\.0\.0\.1:0/, endpoint);

@@ -9,11 +9,7 @@ function isNegativeZero(x: float64): boolean {
 export function main(): void {
     const nan = Math.sqrt(-1.0);
     console.log(`sqrt(-1) is NaN: ${nan !== nan}`);
-    console.log(`round(-0.5) is negative zero: ${isNegativeZero(Math.round(-0.5))}`);
-    console.log(`round(0.5): ${Math.round(0.5)}`);
-    console.log(`round(1.5): ${Math.round(1.5)}`);
-    console.log(`round(-1.5): ${Math.round(-1.5)}`);
-    console.log(`round(2.5): ${Math.round(2.5)}`);
+    console.log(`round(2.25): ${Math.round(2.25)}`);
     console.log(`sign(-0) is negative zero: ${isNegativeZero(Math.sign(-0.0))}`);
     console.log(`sign(0): ${Math.sign(0.0)}`);
     console.log(`sign(0.25): ${Math.sign(0.25)}`);

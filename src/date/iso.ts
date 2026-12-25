@@ -1,6 +1,7 @@
 // ISO 8601 parsing and writing for Date.
 
-import { inRange, localMilliseconds, Moment, momentOf } from "./calendar";
+import { inRange, signedYearDigits } from "./range";
+import { localMilliseconds, Moment, momentOf } from "./calendar";
 
 class Place {
     readonly text: string;
@@ -50,8 +51,15 @@ function readYear(place: mut<Place>): int32 | null {
         negative = true;
         count = 6;
     }
-    const value = readUnsigned(place, count);
-    if (value === null) return null;
+    const first = readUnsigned(place, count);
+    if (first === null) return null;
+    let value: int32 = first;
+    while (count >= 6 && count < signedYearDigits) {
+        const digit = place.digit();
+        if (digit === null) break;
+        value = value * 10 + digit;
+        count += 1;
+    }
     if (negative && value === 0) return null;
     if (negative) return -value;
     return value;

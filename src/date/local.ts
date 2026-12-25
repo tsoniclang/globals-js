@@ -1,4 +1,5 @@
 // Shared local calendar. The host decides only which offset applies.
+import { safeDay } from "./range";
 import { daysFrom, floorDiv, Moment, momentOf } from "./calendar";
 
 export function localMoment(milliseconds: int64, offsetSeconds: int32): Moment {
@@ -14,7 +15,6 @@ export function wallMilliseconds(parts: int32[7]): int64 {
     const clock = seconds * 1000 + int64(parts[6]);
     const extra = floorDiv(clock, 86_400_000);
     const days = daysFrom(int32(year), month, parts[2]) + extra;
-    // The zone can still bring an adjacent wall day into the Date range.
-    if (days < -100_000_001 || days > 100_000_001) throw new Error("ERR_OUT_OF_RANGE: Date day");
+    if (!safeDay(days)) throw new Error("ERR_OUT_OF_RANGE: Date day");
     return days * 86_400_000 + (clock - extra * 86_400_000);
 }
