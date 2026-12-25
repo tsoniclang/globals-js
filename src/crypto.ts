@@ -149,7 +149,7 @@ function nativeKey(key: CryptoKey): NativeCryptoKey {
     let target = new KeyInput();
     key.supply(target);
     const handle = target.value;
-    if (handle === null) throw new Error("ERR_INVALID_ACCESS: Missing key");
+    if (handle === null) throw new Error("ERR_INVALID_ACCESS: CryptoKey.supply must provide its native key");
     return handle;
 }
 

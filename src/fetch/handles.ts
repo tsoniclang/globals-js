@@ -29,7 +29,7 @@ export class FetchInput<T extends ImplicitlyCopyable> {
     constructor() { this.value = null; }
     get(): T {
         const result = this.value;
-        if (result === null) throw new Error("ERR_INVALID_ARG_VALUE: Missing fetch input");
+        if (result === null) throw new Error("ERR_INVALID_ARG_VALUE: The fetch adapter must supply a handle before reading FetchInput");
         return result;
     }
 }
