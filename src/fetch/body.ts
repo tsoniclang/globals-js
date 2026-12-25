@@ -50,7 +50,7 @@ export class BodyHold implements StreamLifetime {
 
     constructor(handle: NativeFetchGuard, signal: AbortSignal | null) {
         this.handle = handle;
-        this.signal = signal;
+        this.signal = copy(signal);
         this.subscription = null;
         if (signal !== null) {
             if (signal.aborted()) {

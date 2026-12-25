@@ -3,7 +3,7 @@ import { AbortSignal, console, setTimeout, setImmediate, queueMicrotask } from "
 export function main(): void {
     const zero = AbortSignal.timeout(0);
     let timeout = AbortSignal.timeout(2147483648);
-    const timed = timeout;
+    const timed = copy(timeout);
     const keepAlive = setTimeout((): void => { throw new Error("timeout missing"); }, 1000);
     timeout.onAbort(move((): void => {
         if (!zero.aborted()) throw new Error("zero timeout");

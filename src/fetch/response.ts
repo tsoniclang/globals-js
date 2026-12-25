@@ -340,8 +340,7 @@ export class Response {
         }
         const handle = nativeResponseClone(this.handle);
         const guard = createResponseGuard(handle);
-        const watch = this.guard.signal;
-        return new Response(handle, new BodyHold(guard, watch));
+        return new Response(handle, new BodyHold(guard, this.guard.signal));
     }
 
     async readChunk(this: mut<Response>): Task<uint8[] | null> {

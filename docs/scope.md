@@ -412,14 +412,14 @@ None. They belong to the language ([design](design.md), section 4).
 
 ## abort.ts
 
-    export class AbortController implements ImplicitlyCopyable {
+    export class AbortController implements Copyable {
         constructor();
         readonly signal: AbortSignal;
         abort(this: mut<AbortController>): void;
         abort(this: mut<AbortController>, reason: string): void;
     }
 
-    export class AbortSignal implements ImplicitlyCopyable {
+    export class AbortSignal implements Copyable {
         constructor(handle: NativeAbortSignal);
         static abort(): AbortSignal;
         static abort(reason: string): AbortSignal;

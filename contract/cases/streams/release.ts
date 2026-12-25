@@ -1,5 +1,5 @@
 import {
-    ReadableStream, ReadableStreamSource, ReadableStreamDefaultController, StreamStrategy,
+    ReadableStream, ReadableStreamSource, ReadableStreamDefaultController, ReadableStreamReadResult, StreamStrategy, setImmediate,
     WritableStream, WritableStreamSink, TransformStream, TransformStreamTransformer, console
 } from "js:globals";
 
@@ -18,7 +18,24 @@ class Note {
     }
 }
 
+function pendingRead(): Task<ReadableStreamReadResult> {
+    let source = new ReadableStreamSource();
+    source.start = move(async (controller: ReadableStreamDefaultController): Task<void> => {
+        const later = copy(controller);
+        setImmediate(move((): void => {
+            later.enqueue([42]);
+            later.close();
+        }));
+    });
+    const stream = new ReadableStream(move(source));
+    const reader = stream.getReader();
+    return reader.read();
+}
+
 export async function main(): Task<void> {
+    const result = await pendingRead();
+    if (result.done || result.value === null || result.value[0] !== 42) throw new Error("read did not retain its source");
+
     let source = new ReadableStreamSource();
     const pull = new Note("unused pull");
     source.pull = move(async (controller: ReadableStreamDefaultController): Task<void> => { pull.show(); });

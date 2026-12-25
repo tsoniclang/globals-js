@@ -124,7 +124,7 @@ export function createNativeRequest(
         referrerPolicy, duplex, priority);
 }
 
-export class Request implements ImplicitlyCopyable {
+export class Request implements Copyable {
     private readonly handle: NativeRequest;
     readonly url: string;
     readonly method: string;
@@ -144,7 +144,7 @@ export class Request implements ImplicitlyCopyable {
         const handle = createNativeRequest(null, input, null);
         const signal = linkedSignal(null);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -155,7 +155,7 @@ export class Request implements ImplicitlyCopyable {
         const handle = createNativeRequest(null, input, init);
         const signal = linkedSignal(init.signal);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -166,7 +166,7 @@ export class Request implements ImplicitlyCopyable {
         const handle = createNativeRequest(null, input.href(), null);
         const signal = linkedSignal(null);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -177,7 +177,7 @@ export class Request implements ImplicitlyCopyable {
         const handle = createNativeRequest(null, input.href(), init);
         const signal = linkedSignal(init.signal);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -189,7 +189,7 @@ export class Request implements ImplicitlyCopyable {
         const handle = createNativeRequest(input.handle, "", null);
         const signal = linkedSignal(input.signal);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -199,19 +199,18 @@ export class Request implements ImplicitlyCopyable {
     constructor(input: Request, init: RequestInit) {
         nativeRequestReplaceHeaders(input.handle, recordsOf(input.headers));
         const handle = createNativeRequest(input.handle, "", init);
-        const source = init.signal !== null ? init.signal : input.signal;
-        const signal = linkedSignal(source);
+        const signal = init.signal !== null ? linkedSignal(init.signal) : linkedSignal(input.signal);
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
         this.referrerPolicy = info.referrerPolicy; this.headers = headersFromRecords(nativeRequestHeaderPairs(handle));
     }
 
-    private constructor(handle: NativeRequest, signal: AbortSignal) {
+    private constructor(handle: NativeRequest, signal: owned<AbortSignal>) {
         const info = nativeRequestDetails(handle);
-        this.handle = handle; this.signal = signal;
+        this.handle = handle; this.signal = move(signal);
         this.url = info.url; this.method = info.method; this.redirect = info.redirect; this.mode = info.mode;
         this.credentials = info.credentials; this.cache = info.cache; this.integrity = info.integrity;
         this.keepalive = info.keepalive; this.destination = info.destination; this.referrer = info.referrer;
@@ -281,6 +280,6 @@ export class Request implements ImplicitlyCopyable {
         nativeRequestReplaceHeaders(this.handle, recordsOf(this.headers));
         const handle = nativeRequestClone(this.handle);
         const signal = linkedSignal(this.signal);
-        return new Request(handle, signal);
+        return new Request(handle, move(signal));
     }
 }

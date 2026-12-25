@@ -3,7 +3,7 @@ import { AbortSignal, AbortController, console, setTimeout, ReadableStream, Read
 function signalChecks(): void {
     let controller = new AbortController();
     let other = new AbortController();
-    const signals: AbortSignal[] = [controller.signal, other.signal];
+    const signals: AbortSignal[] = [copy(controller.signal), copy(other.signal)];
     let combined = AbortSignal.any(signals);
     let sub = combined.onAbort((): void => { console.log("aborted"); });
     if (combined.aborted() || combined.reason() !== null) throw new Error("initial");
@@ -29,7 +29,7 @@ export async function main(): Task<void> {
         const done = copy(channel);
         let timeout = AbortSignal.timeout(2);
         const keepAlive = setTimeout((): void => { throw new Error("timeout missing"); }, 1000);
-        const timed = timeout;
+        const timed = copy(timeout);
         const fired = timeout.onAbort(move((): void => {
             keepAlive.cancel();
             if ((timed.reason() ?? "") !== "TimeoutError") throw new Error("timeout reason");

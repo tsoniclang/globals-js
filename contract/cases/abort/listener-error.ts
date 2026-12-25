@@ -2,7 +2,7 @@ import { AbortController, console, ReadableStream } from "js:globals";
 
 export async function main(): Task<void> {
     let controller = new AbortController();
-    let signal = controller.signal;
+    let signal = copy(controller.signal);
     const first = signal.onAbort((): void => { throw new Error("listener failure"); });
     const last = signal.onAbort((): void => { console.log("later listener"); });
     controller.abort();

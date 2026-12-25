@@ -105,7 +105,7 @@ export class StreamStrategy implements ImplicitlyCopyable {
     }
 }
 
-export class PipeToOptions implements ImplicitlyCopyable {
+export class PipeToOptions implements Copyable {
     preventClose: boolean | null;
     preventAbort: boolean | null;
     preventCancel: boolean | null;
@@ -118,7 +118,7 @@ export class PipeToOptions implements ImplicitlyCopyable {
     }
 }
 
-export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+export class ReadableStreamDefaultController implements Copyable {
     private readonly handle: NativeReadableStreamDefaultController;
     constructor(handle: NativeReadableStreamDefaultController) { this.handle = handle; }
     enqueue(chunk: owned<uint8[]>): void { nativeReadableControllerEnqueue(this.handle, move(chunk)); }
@@ -297,7 +297,7 @@ export class ReadableStream implements Copyable {
     }
 }
 
-export class WritableStreamDefaultController implements ImplicitlyCopyable {
+export class WritableStreamDefaultController implements Copyable {
     private readonly handle: NativeWritableStreamDefaultController;
     constructor(handle: NativeWritableStreamDefaultController) { this.handle = handle; }
     error(message: string): void { nativeWritableControllerError(this.handle, message); }
@@ -315,7 +315,7 @@ export class WritableStreamSink {
     }
 }
 
-export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+export class WritableStreamDefaultWriter implements Copyable {
     private readonly handle: NativeWritableStreamDefaultWriter;
     constructor(handle: NativeWritableStreamDefaultWriter) { this.handle = handle; }
     write(chunk: owned<uint8[]>): Task<void> { return nativeWriterWrite(this.handle, move(chunk)); }
@@ -363,7 +363,7 @@ function createWritableStream(
     return nativeWritableStreamCreate(move(nativeWrite), move(nativeClose), move(nativeAbort));
 }
 
-export class WritableStream implements ImplicitlyCopyable {
+export class WritableStream implements Copyable {
     private readonly handle: NativeWritableStream;
     constructor() { this.handle = nativeWritableStreamEmpty(); }
     constructor(handle: NativeWritableStream) { this.handle = handle; }
@@ -386,7 +386,7 @@ export class WritableStream implements ImplicitlyCopyable {
     close(): Task<void> { return nativeWritableStreamClose(this.handle); }
 }
 
-export class TransformStreamDefaultController implements ImplicitlyCopyable {
+export class TransformStreamDefaultController implements Copyable {
     private readonly handle: NativeTransformStreamDefaultController;
     constructor(handle: NativeTransformStreamDefaultController) { this.handle = handle; }
     enqueue(chunk: owned<uint8[]>): void { nativeTransformControllerEnqueue(this.handle, move(chunk)); }
@@ -450,7 +450,7 @@ function createTransformStream(
     return nativeTransformStreamCreate(move(nativeStart), move(nativeTransform), move(nativeFlush));
 }
 
-export class TransformStream implements ImplicitlyCopyable {
+export class TransformStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor() {
         this.handle = nativeTransformStreamCreate(null, null, null);
@@ -480,7 +480,7 @@ function checkCompressionFormat(format: string): void {
     }
 }
 
-export class CompressionStream implements ImplicitlyCopyable {
+export class CompressionStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor(format: string) {
         checkCompressionFormat(format);
@@ -490,7 +490,7 @@ export class CompressionStream implements ImplicitlyCopyable {
     writable(): WritableStream { return new WritableStream(nativeTransformWritable(this.handle)); }
 }
 
-export class DecompressionStream implements ImplicitlyCopyable {
+export class DecompressionStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor(format: string) {
         checkCompressionFormat(format);

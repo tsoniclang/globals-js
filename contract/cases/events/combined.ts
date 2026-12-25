@@ -14,7 +14,7 @@ export function main(): void {
     expect(!c2.signal.aborted(), "c2 initially active");
     expect(!c3.signal.aborted(), "c3 initially active");
 
-    let inputs: AbortSignal[] = [c1.signal, c2.signal, c3.signal];
+    let inputs: AbortSignal[] = [copy(c1.signal), copy(c2.signal), copy(c3.signal)];
     let aggregate = AbortSignal.any(inputs);
     expect(!aggregate.aborted(), "aggregate initially active");
 

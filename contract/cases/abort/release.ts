@@ -1,4 +1,4 @@
-import { AbortController, console } from "js:globals";
+import { AbortController, AbortSignal, console } from "js:globals";
 
 class Note {
     readonly name: string;
@@ -15,9 +15,31 @@ class Note {
     }
 }
 
-export function main(): void {
+function checkAbortController(): void {
     let controller = new AbortController();
-    let signal = controller.signal;
+    let controllerCopy = copy(controller);
+    const signalCopy = copy(controller.signal);
+    controllerCopy.abort("stop");
+    if (!controller.signal.aborted()) throw new Error("original signal not aborted");
+    if (!signalCopy.aborted()) throw new Error("signal copy not aborted");
+    if ((controller.signal.reason() ?? "") !== "stop") throw new Error("original reason mismatch");
+    if ((signalCopy.reason() ?? "") !== "stop") throw new Error("signal copy reason mismatch");
+}
+
+function remainingSignal(): AbortSignal {
+    const source = new AbortController();
+    return copy(source.signal);
+}
+
+export function main(): void {
+    let remaining = remainingSignal();
+    if (remaining.aborted()) throw new Error("controller release aborted the signal");
+    let watch = remaining.onAbort((): void => { throw new Error("unexpected abort"); });
+    if (watch.isClosed()) throw new Error("closed with signal owner");
+    watch.close();
+    checkAbortController();
+    let controller = new AbortController();
+    let signal = copy(controller.signal);
     const skipped = new Note("removed");
     let token = signal.onAbort(move((): void => { skipped.show(); }));
     token.close();

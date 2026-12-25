@@ -39,7 +39,7 @@ async function requestBasics(): Task<void> {
     check(blob.size === 3 && blob.type === "text/plain;charset=utf-8", "request blob");
     let form = new FormData();
     form.append("a", "one");
-    i.body = form;
+    i.body = move(form);
     let fr = new Request(u, i);
     let decoded = await fr.formData();
     check((decoded.get("a") ?? "missing") === "one", "request form");
@@ -79,7 +79,20 @@ async function requestMore(): Task<void> {
     checkBytes(await bytesResp.bytes());
 }
 
+function checkHeadersAndFormData(): void {
+    const headers = new Headers();
+    let headersCopy = copy(headers);
+    headersCopy.set("name", "hello");
+    if ((headers.get("name") ?? "") !== "hello") throw new Error("headers copy not shared");
+    if ((headers.get("NAME") ?? "") !== "hello") throw new Error("headers lookup not case-insensitive");
+    const form = new FormData();
+    let formCopy = copy(form);
+    formCopy.set("name", "hello");
+    if ((form.get("name") ?? "") !== "hello") throw new Error("form copy not shared");
+}
+
 export async function main(): Task<void> {
+    checkHeadersAndFormData();
     await requestBasics();
     await requestMore();
     await streamingPost();
@@ -132,14 +145,14 @@ async function streamingPost(): Task<void> {
     headers.set("x-id", "sent");
     let init = new RequestInit();
     init.method = "POST";
-    init.headers = headers;
+    init.headers = copy(headers);
     init.body = new Blob("from blob", "text/plain");
     let upload = new Request(url, init);
     check((upload.headers.get("x-id") ?? "") === "sent", "initial request header");
     check((upload.headers.get("content-type") ?? "") === "text/plain", "request blob media type");
     check((await upload.text()) === "from blob", "blob request");
     let options = new ResponseInit();
-    options.headers = headers;
+    options.headers = move(headers);
     let response = new Response("from stream", options);
     check((response.headers.get("x-id") ?? "") === "sent", "initial response header");
     let body = response.body();

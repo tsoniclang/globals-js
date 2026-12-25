@@ -1,5 +1,13 @@
 ## js:globals
 
+`Headers`, `FormData` and `Request` implement `Copyable`. A second
+owner made with `copy` observes updates to the same state. The explicit
+`Request.clone()` operation creates a separate request. The immutable
+bytes of `Blob` and `File` can be shared implicitly. An outstanding
+body read holds its guard while waiting for the response. It completes
+on input, cancellation or failure even if the original request owner
+has gone out of scope.
+
 ### Fetch, bodies, headers and requests
 
 ```ts
@@ -15,7 +23,7 @@ export class HeaderEntry {
     readonly value: string;
 }
 
-export class Headers implements ImplicitlyCopyable {
+export class Headers implements Copyable {
     constructor();
     constructor(pairs: Slice<HeaderPair>);
     constructor(init: Headers);
@@ -76,7 +84,7 @@ export class FormDataEntry {
     readonly fileName: string | null;
 }
 
-export class FormData implements ImplicitlyCopyable {
+export class FormData implements Copyable {
     constructor(handle: NativeFormData);
     prepare(target: mut<FetchInput<NativeFormData>>): void;
     constructor();
@@ -120,7 +128,7 @@ export class RequestInit {
     priority: string | null;
 }
 
-export class Request implements ImplicitlyCopyable {
+export class Request implements Copyable {
     prepare(target: mut<FetchInput<NativeRequest>>): void;
     constructor(input: string);
     constructor(input: string, init: RequestInit);

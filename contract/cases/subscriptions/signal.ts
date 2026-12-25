@@ -4,7 +4,7 @@ export function main(): void {
     let target = new EventTarget();
     let controller = new AbortController();
     let options = new AddEventListenerOptions();
-    options.signal = controller.signal;
+    options.signal = copy(controller.signal);
     const sub = target.addEventListener("go", (e: mut<Event>): void => { console.log("unexpected"); }, options);
     controller.abort();
     if (!sub.isClosed()) throw new Error("signal link");

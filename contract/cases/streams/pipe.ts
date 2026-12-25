@@ -18,7 +18,7 @@ export async function main(): Task<void> {
     const empty = new ReadableStream();
     const other = new WritableStream();
     let control = new AbortController();
-    options.signal = control.signal;
+    options.signal = copy(control.signal);
     const waiting = new ReadableStream();
     const target = new WritableStream();
     const transfer = waiting.pipeTo(target, options);

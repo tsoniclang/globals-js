@@ -381,7 +381,20 @@ async function through(): Task<void> {
     ptReader.releaseLock();
 }
 
+function checkWritableStreamLock(): void {
+    const stream = new WritableStream();
+    const streamCopy = copy(stream);
+    const writer = stream.getWriter();
+    if (!stream.locked()) throw new Error("stream not locked");
+    if (!streamCopy.locked()) throw new Error("stream copy not locked");
+    const writerCopy = copy(writer);
+    writerCopy.releaseLock();
+    if (stream.locked()) throw new Error("stream still locked");
+    if (streamCopy.locked()) throw new Error("stream copy still locked");
+}
+
 export async function main(): Task<void> {
+    checkWritableStreamLock();
     await pipe();
     await stopPropagation(true);
     await stopPropagation(false);

@@ -240,7 +240,7 @@ function addListener(
     const subscription = new EventSubscription(handle);
     let link: EventSubscription | null = null;
     if (signal !== null) {
-        let mutableSignal: AbortSignal = signal;
+        let mutableSignal: AbortSignal = copy(signal);
         const eventHandle = copy(handle);
         const abortListener = move((): void => {
             eventHandle.close();
@@ -279,8 +279,7 @@ export class EventTarget implements Copyable {
         options: AddEventListenerOptions
     ): EventSubscription {
         const once = options.once ?? false;
-        const signal = options.signal;
-        return addListener(this.state, type, move(listener), once, signal);
+        return addListener(this.state, type, move(listener), once, options.signal);
     }
 
     dispatchEvent(this: mut<EventTarget>, event: mut<Event>): boolean {

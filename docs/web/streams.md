@@ -1,5 +1,15 @@
 ## js:globals
 
+Streams, controllers, readers, writers and `PipeToOptions` implement
+`Copyable`. Copies of handles share the stream and its lock. Pipe
+options copy the individual fields, including the handle to the same
+signal. A controller stored for later delivery must be copied explicitly.
+The platform may own the shared state or the library may own it.
+Releasing a source owner does not close a pending read. The reader
+holds the stream until the controller closes or fails it, the reader
+is cancelled, or the task is closed. A pending write observes its
+sink's outcome. Ending a task closes its own wait.
+
 ### Web streams
 
 Concrete byte-oriented web stream globals. Chunks are `uint8[]`. There are no
@@ -13,7 +23,7 @@ export class StreamStrategy implements ImplicitlyCopyable {
     readonly highWaterMark: int64;
 }
 
-export class PipeToOptions implements ImplicitlyCopyable {
+export class PipeToOptions implements Copyable {
     constructor();
     preventClose: boolean | null;
     preventAbort: boolean | null;
@@ -21,7 +31,7 @@ export class PipeToOptions implements ImplicitlyCopyable {
     signal: AbortSignal | null;
 }
 
-export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+export class ReadableStreamDefaultController implements Copyable {
     constructor(handle: NativeReadableStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     close(): void;
@@ -69,7 +79,7 @@ export class ReadableStream implements Copyable {
     tee(): ReadableStream[];
 }
 
-export class WritableStreamDefaultController implements ImplicitlyCopyable {
+export class WritableStreamDefaultController implements Copyable {
     constructor(handle: NativeWritableStreamDefaultController);
     error(message: string): void;
     signal(): AbortSignal;
@@ -82,7 +92,7 @@ export class WritableStreamSink {
     abort: ((reason: string) => Task<void>) | null;
 }
 
-export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+export class WritableStreamDefaultWriter implements Copyable {
     constructor(handle: NativeWritableStreamDefaultWriter);
     write(chunk: owned<uint8[]>): Task<void>;
     close(): Task<void>;
@@ -93,7 +103,7 @@ export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
     desiredSize(): int64 | null;
 }
 
-export class WritableStream implements ImplicitlyCopyable {
+export class WritableStream implements Copyable {
     constructor(handle: NativeWritableStream);
     constructor();
     constructor(sink: owned<WritableStreamSink>);
@@ -105,7 +115,7 @@ export class WritableStream implements ImplicitlyCopyable {
     close(): Task<void>;
 }
 
-export class TransformStreamDefaultController implements ImplicitlyCopyable {
+export class TransformStreamDefaultController implements Copyable {
     constructor(handle: NativeTransformStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     terminate(): void;
@@ -120,7 +130,7 @@ export class TransformStreamTransformer {
     flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
 }
 
-export class TransformStream implements ImplicitlyCopyable {
+export class TransformStream implements Copyable {
     constructor();
     constructor(transformer: owned<TransformStreamTransformer>);
     constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
@@ -129,13 +139,13 @@ export class TransformStream implements ImplicitlyCopyable {
     writable(): WritableStream;
 }
 
-export class CompressionStream implements ImplicitlyCopyable {
+export class CompressionStream implements Copyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;
 }
 
-export class DecompressionStream implements ImplicitlyCopyable {
+export class DecompressionStream implements Copyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;

@@ -48,7 +48,7 @@ async function copied(url: string): Task<ReadableStreamDefaultReader> {
 
 async function cloneDuringAbort(url: string): Task<void> {
     let controller = new AbortController();
-    let signal = controller.signal;
+    let signal = copy(controller.signal);
     let bodies: Response[] = [];
     const saved = new Shared<Mutex<Response[]>>(new Mutex<Response[]>(move(bodies)));
     const earlier = copy(saved);
@@ -60,7 +60,7 @@ async function cloneDuringAbort(url: string): Task<void> {
         guard.value.add(move(clone));
     }));
     let options = new RequestInit();
-    options.signal = signal;
+    options.signal = copy(signal);
     let response = await fetch(url + "/slow", move(options));
     {
         using guard = saved.value.lock();
@@ -107,7 +107,7 @@ export async function main(): Task<void> {
     console.log(await echo.text());
     let controller = new AbortController();
     let options = new RequestInit();
-    options.signal = controller.signal;
+    options.signal = copy(controller.signal);
     let stalled = await fetch(url + "/stall", move(options));
     const read = stalled.readChunk();
     controller.abort("stop");
