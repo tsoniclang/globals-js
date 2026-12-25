@@ -137,29 +137,18 @@ class ListenerCallback {
 class ListenerEntry {
     readonly id: uint32;
     readonly type: string;
-    readonly once: boolean;
-    readonly callback: Shared<ListenerCallback>;
-    readonly subscription: EventSubscription;
+    readonly item: DispatchItem;
     readonly signalLink: EventSubscription | null;
 
-    constructor(
-        id: uint32,
-        type: string,
-        once: boolean,
-        callback: Shared<ListenerCallback>,
-        subscription: EventSubscription,
-        signalLink: owned<EventSubscription | null>
-    ) {
+    constructor(id: uint32, type: string, item: owned<DispatchItem>, signalLink: owned<EventSubscription | null>) {
         this.id = id;
         this.type = type;
-        this.once = once;
-        this.callback = copy(callback);
-        this.subscription = copy(subscription);
+        this.item = move(item);
         this.signalLink = move(signalLink);
     }
 }
 
-class DispatchItem {
+class DispatchItem implements Copyable {
     readonly callback: Shared<ListenerCallback>;
     readonly once: boolean;
     readonly subscription: EventSubscription;
@@ -247,7 +236,8 @@ function addListener(
         });
         link = mutableSignal.onAbort(move(abortListener));
     }
-    const entry = new ListenerEntry(id, type, once, callback, subscription, move(link));
+    const item = new DispatchItem(callback, once, subscription);
+    const entry = new ListenerEntry(id, type, move(item), move(link));
     {
         using guard = state.value.lock();
         guard.value.entries.add(move(entry));
@@ -289,11 +279,7 @@ export class EventTarget implements Copyable {
             let i: uint32 = 0;
             while (i < guard.value.entries.count) {
                 if (guard.value.entries[i].type === event.type) {
-                    items.add(new DispatchItem(
-                        guard.value.entries[i].callback,
-                        guard.value.entries[i].once,
-                        guard.value.entries[i].subscription
-                    ));
+                    items.add(copy(guard.value.entries[i].item));
                 }
                 i += 1;
             }

@@ -122,7 +122,9 @@ The event owns dispatch flags and exposes no mutable state.
 An earlier listener may abort a signal linked to a later listener.
 Delivery skips closed subscriptions even if they were open when the
 snapshot was taken. Registration installs the signal link before storing
-the entry. No callback runs between checking the signal and insertion.
+the entry. Each entry holds one copyable dispatch item containing its
+callback owner, one-shot flag and subscription. The snapshot copies just
+that item. No callback runs between checking the signal and insertion.
 The subscription keeps a weak reference to the target so a later close
 also succeeds after the target has been released. Each listener
 failure goes to `subscriptions/report`, which throws on Node's next tick.
