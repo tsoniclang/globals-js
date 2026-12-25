@@ -78,8 +78,9 @@ recorded mark with that name, regardless of its timestamp.
 end is earlier. With one endpoint and a duration, add or subtract the
 duration to obtain the other endpoint. A computed start may be negative.
 Otherwise start defaults to zero and end to now. A duration alone has no
-effect, as in Node. An explicit negative duration, all three of `start`,
-`end` and `duration`, or a missing mark fails with `ERR_INVALID_ARG_VALUE`.
+effect, even when negative. Node validates the measurement. A negative
+duration with an endpoint, all three of `start`, `end` and `duration`, or
+a missing mark fails with `ERR_INVALID_ARG_VALUE`.
 `clearMarks()` and
 `clearMeasures()` clear all entries of that type. `PerformanceEntry` is an
 owned snapshot with readonly `name`, `entryType`, `startTime` and `duration`.
