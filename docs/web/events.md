@@ -118,7 +118,13 @@ and path are cleared.
 
 **Implementation.** The target passes a snapshot through the private
 `Delivery` type to `Event.deliver`. Only the events module constructs it.
-The event owns dispatch flags and exposes no mutable state. Each listener
+The event owns dispatch flags and exposes no mutable state.
+An earlier listener may abort a signal linked to a later listener.
+Delivery skips closed subscriptions even if they were open when the
+snapshot was taken. Registration installs the signal link before storing
+the entry. No callback runs between checking the signal and insertion.
+The subscription keeps a weak reference to the target so a later close
+also succeeds after the target has been released. Each listener
 failure goes to `subscriptions/report`, which throws on Node's next tick.
 The event implementation has no other platform dependency apart from the clock.
 Abort and WebSocket create the typed

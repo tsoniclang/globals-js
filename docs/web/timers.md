@@ -42,7 +42,7 @@ without changing its callback. It has no effect after cancellation or after a
 one-shot timer fires. `unref()` allows the process to exit while the timer is
 pending, and `ref()` restores the default. `cancel()` and the matching `clear*`
 are idempotent. `cancelled()` is true after cancellation. Clearing an already
-cleared timer is harmless. Every timer callback has signature `() => void`.
+cleared timer or a null handle is harmless. A cleared handle reports `hasRef() === false`. Every timer callback has signature `() => void`.
 There are no value callback variants. Supply data through the callback's
 captures.
 
