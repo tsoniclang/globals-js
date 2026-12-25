@@ -25,6 +25,12 @@ browser navigation, JavaScript evaluation and arbitrary prototype manipulation
 cannot be expressed as portable globals. No module changes the process, starts
 work or installs listeners when loaded.
 
+The same installed clients check each target against the full contract.
+For each client the runner checks the build, the exit status and the
+observable results on that target. Resolved uses of declarations come
+only from clients that pass all these checks. Each provider owns its
+remaining omissions and uncovered declarations.
+
 The [common design](design.md) governs the native boundary, portable
 source files and testing. The public form includes ownership, thread
 requirements, failure timing and cleanup. Each deliberate difference

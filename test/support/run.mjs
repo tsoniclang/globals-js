@@ -21,7 +21,7 @@ const names = inventory.filter(name => !parts.length || parts.some(part => name.
 const driver = process.env.TSONIC_DRIVER;
 if (Boolean(driver) !== Boolean(process.env.TSONIC_PROVIDER)) throw new Error("Specify TSONIC_DRIVER and TSONIC_PROVIDER together");
 const provider = resolve(process.env.TSONIC_PROVIDER ?? root);
-const clients = !driver && !parts.length ? [] : null;
+const clients = parts.length ? null : [];
 const pending = new Map();
 if (driver) {
     const list = JSON.parse(readFileSync(join(provider, "test/pending.json"), "utf8"));
@@ -95,7 +95,6 @@ async function check(name, folder, endpoint) {
         const program = readFileSync(join(cases, name), "utf8").replace(/(?:ws|http):\/\/127\.0\.0\.1:0/, endpoint);
         writeFileSync(join(folder, "src/main.ts"), program);
     } else copyFileSync(join(cases, name), join(folder, "src/main.ts"));
-    clients?.push(readFileSync(join(folder, "src/main.ts"), "utf8"));
     const { ok, code, output, errors } = await runClient(folder, provider);
     if (!ok) {
         if (pending.has(name) && code === "build" && unresolved(name, errors + output)) return undefined;
@@ -130,10 +129,12 @@ async function worker() {
     while (next < names.length) {
         const name = names[next++];
         try {
-            const reason = await check(name, join(work, name.replace(/[/.]/g, "-")));
+            const folder = join(work, name.replace(/[/.]/g, "-"));
+            const reason = await check(name, folder);
             if (reason === undefined) waiting.push(`PENDING ${name} needs ${pending.get(name).module}`);
             else if (reason !== null) failed.push(`FAIL ${name}\n${reason}`);
             else if (pending.has(name)) failed.push(`FAIL ${name} passes but is listed as pending`);
+            else clients?.push(readFileSync(join(folder, "src/main.ts"), "utf8"));
         } catch (error) {
             failed.push(`FAIL ${name}\n${error.message}`);
         }

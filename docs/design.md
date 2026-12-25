@@ -27,7 +27,7 @@ The test column names installed clients, grouped by module.
 | values | number | Numeric parsing and predicates | — | `src` | `src/number.ts` | `docs/web/number.md` | `contract/cases/number` |
 | values | base64 | Latin-1 and Base64 conversion | — | `src` | `src/base64.ts` | `docs/web/base64.md` | `contract/cases/base64` |
 | values | math | Numeric constants and operations | number | `src` | `src/math.ts` | `docs/web/math.md` | `contract/cases/math` |
-| values | uri | URI and component encoding, decoding and legacy escapes | — | `src` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
+| values | uri | URI and component encoding, decoding and legacy escapes | — | `src`, `src/uri` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
 | values | clone | Copy of a copyable value | — | `src` | `src/clone.ts` | `docs/web/clone.md` | `contract/cases/clone` |
 | values | text | UTF-8 encoding and incremental decoding | — | `src` | `src/text.ts` | `docs/web/text.md` | `contract/cases/text` |
 | values | intl | Locales, formatting, collation and segmentation | — | `src`, `src/intl` | `src/intl.ts` | `docs/web/intl.md` | `contract/cases/intl` |
@@ -105,6 +105,17 @@ constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
 platform omission requires its own reason.
 
+While the Mojo provider is incomplete, its `test/contract/missing.json`
+holds an ordered list of pairs. Each pair has the bare module path and the
+sorted signatures still absent from that module. Compare actual module
+files with the public map and the provider's declared private files.
+Subtract actual exports from each inventory and compare the entire
+difference to the list. Enforce field order on existing fields. The
+globals entry must re-export precisely the provided groups except Intl.
+An unknown export, changed signature, duplicate, stale entry or extra file
+fails. Remove entries as their declarations arrive. Remove this exception
+when complete.
+
 Check the registration order of two listeners in `events/immediate.ts`,
 signal propagation in `events/combined.ts`, and event option values in
 `events/listeners.ts`. Exercise stream controller calls, both directions
@@ -129,7 +140,7 @@ from the checked client. Other declarations require client uses. The
 closed bodies establish reachability. Ordinary, limit and error cases
 still have to run.
 
-Once per full JavaScript run, `test/support/run.mjs` supplies the exact client
+Once per full run on each target, `test/support/run.mjs` supplies the exact client
 sources, including generated programs, to the test reader in
 `tsonic-js/test/support/uses.mjs`. `TSONIC_USES` may name another copy of
 this script. `TSONIC_ROOT` names the compiler checkout. Without these
@@ -137,9 +148,12 @@ overrides both projects are siblings of this package. The reader uses the Tsonic
 selected calls, fields and constants. `test/contract/scope.mjs` matches each by
 declaring module and source offset. An interface call uses the source offset of the interface name
 and the ordered slot. A target that the compiler cannot identify counts for
-no declaration. No target-specific provider repeats this check.
+no declaration. Only a client that built, ran and passed on this provider
+contributes its source. Resolve these sources in the common contract
+to give each declaration the same identity for every provider. The
+independent provider check above validates its actual public surface.
 
-`test/contract/uncovered.json` lists outstanding signatures by defining file.
+Each provider’s `test/contract/uncovered.json` lists outstanding signatures by defining file.
 Reject missing, duplicate, stale or already covered entries. Report
 covered and outstanding totals independently of client execution results.
 Each completed group removes its outstanding entries. The completed

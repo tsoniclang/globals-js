@@ -28,14 +28,15 @@ const plain = text => text.trim().replace(/\s+/g, " ").replace(/\( /g, "(").repl
 const modules = new Map();
 const key = (file, start, slot) => `${file}:${start}:${slot}`;
 
-function publicRows(path) {
-    return [...exportsOf(path).values()].flat();
+function publicRows(path, source = provider) {
+    return [...exportsOf(path, [], source).values()].flat();
 }
 
-function exportsOf(path, parents = []) {
-    if (modules.has(path)) return modules.get(path);
+function exportsOf(path, parents, sourceRoot) {
+    const file = join(sourceRoot, "src", path + ".ts");
+    if (modules.has(file)) return modules.get(file);
     assert(!parents.includes(path), "Cyclic re-export in " + path);
-    const text = readFileSync(join(provider, "src", path + ".ts"), "utf8");
+    const text = readFileSync(file, "utf8");
     const found = new Map();
     function add(name, signatures) {
         if (!found.has(name)) found.set(name, []);
@@ -50,7 +51,7 @@ function exportsOf(path, parents = []) {
         const source = text.slice(index + 7);
         const reexport = source.match(/^(?:type )?\{([^}]+)\}\s+from "([.][^"]+)";/);
         if (reexport) {
-            const origin = exportsOf(posix.join(posix.dirname(path), reexport[2]), [...parents, path]);
+            const origin = exportsOf(posix.join(posix.dirname(path), reexport[2]), [...parents, path], sourceRoot);
             for (const name of reexport[1].split(",").map(item => item.trim()).filter(Boolean)) {
                 const [before, after = before] = name.split(/\s+as\s+/);
                 assert(origin.has(before), path + " forwards an unknown name " + before);
@@ -75,22 +76,27 @@ function exportsOf(path, parents = []) {
         assert(open > 0, path + " missing declaration body for " + name);
         declaration(name, plain(source.slice(0, open)), kind === "function" ? index : null);
         if (kind === "function") continue;
-        const end = source.indexOf("\n}", open);
-        assert(end > open, path + " missing class end for " + name);
-        const body = source.slice(open + 1, end);
-        let slot = 0;
-        const at = text.length - source.length + open + 1;
-        for (const match of body.matchAll(/^ {4}(?:@drop\r?\n {4})?(?!\s|\}|\)|private |\/\/|@)([^{;]+)[{;]/gm)) {
-            const header = name + ": " + plain(match[1]);
-            if (kind === "interface") declaration(name, header, text.length - source.length + "interface ".length, slot++);
-            else {
-                const field = match[1].match(/^((?:(?:public|readonly) )*)\w+: /);
-                declaration(name, header, at + match.index + 4 + (field?.[1].length ?? 0));
-            }
+        memberRows(text, source, { name, kind, open, path }, declaration);
+    }
+    modules.set(file, found);
+    return found;
+}
+
+function memberRows(text, source, header, declaration) {
+    const { name, kind, open, path } = header;
+    const end = source.indexOf("\n}", open);
+    assert(end > open, path + " missing class end for " + name);
+    const body = source.slice(open + 1, end);
+    let slot = 0;
+    const at = text.length - source.length + open + 1;
+    for (const match of body.matchAll(/^ {4}(?:@drop\r?\n {4})?(?!\s|\}|\)|private |\/\/|@)([^{;]+)[{;]/gm)) {
+        const header = name + ": " + plain(match[1]);
+        if (kind === "interface") declaration(name, header, text.length - source.length + "interface ".length, slot++);
+        else {
+            const field = match[1].match(/^((?:(?:public|readonly) )*)\w+: /);
+            declaration(name, header, at + match.index + 4 + (field?.[1].length ?? 0));
         }
     }
-    modules.set(path, found);
-    return found;
 }
 
 const folder = join(root, "docs/scope");
@@ -117,17 +123,22 @@ for (const section of page.split(/^## /m)) {
     assert(!groups.has(heading[1]), "Duplicate section " + heading[1]);
     groups.set(heading[1], members);
 }
-if (mojo) {
-    // The observers and decoder belong to the remaining web groups. Locale formatting needs Intl.
-    const enabled = ["console", "math", "number", "base64", "uri", "text", "date", "performance", "url"];
-    for (const [path, members] of groups) {
-        if (!enabled.includes(path)) groups.delete(path);
-        else groups.set(path, members.filter(line => !/^(?:class )?(?:PerformanceObserver\w*|TextDecoder)(?:[: ]|$)|^Date: toLocale/.test(line)));
-    }
-}
 const { internal = [] } = installed;
 const files = readdirSync(join(provider, "src"), { recursive: true })
     .filter(path => path.endsWith(".ts")).map(path => path.replaceAll("\\", "/").slice(0, -3));
+if (mojo) {
+    const missing = [];
+    for (const path of [...groups.keys()].sort()) {
+        const given = files.includes(path) ? new Set(publicRows(path).map(row => row.text)) : new Set();
+        const members = groups.get(path);
+        const absent = members.filter(line => !given.has(line)).sort();
+        if (absent.length) missing.push([path, absent]);
+        if (given.size) groups.set(path, members.filter(line => given.has(line)));
+        else groups.delete(path);
+    }
+    const listed = JSON.parse(readFileSync(join(provider, "test/contract/missing.json"), "utf8"));
+    assert.deepEqual(missing, listed, "Missing exports differ from test/contract/missing.json");
+}
 assert.deepEqual(files.sort(), ["globals", ...internal, ...groups.keys()].sort(), "Public and private modules");
 function compare(path, wanted) {
     const actual = publicRows(path).map(row => row.text);
@@ -145,7 +156,7 @@ console.log(globals.length + " public signatures and members in js:globals");
 export function checkUses(rows) {
     const declarations = new Map();
     for (const path of ["globals", "intl"]) {
-        for (const row of publicRows(path)) if (row.id !== null) declarations.set(row.id, row);
+        for (const row of publicRows(path, root)) if (row.id !== null) declarations.set(row.id, row);
     }
     const used = new Set(rows.filter(row => row.instance === installed.name).map(row => key(row.module, row.start, row.slot)));
     const outstanding = new Map();
@@ -160,6 +171,6 @@ export function checkUses(rows) {
     }
     const missing = [...outstanding.keys()].sort().map(file => [file, outstanding.get(file).sort()]);
     console.log(`${covered} of ${declarations.size} public declarations used, ${declarations.size - covered} outstanding`);
-    const listed = JSON.parse(readFileSync(join(root, "test/contract/uncovered.json"), "utf8"));
+    const listed = JSON.parse(readFileSync(join(provider, "test/contract/uncovered.json"), "utf8"));
     assert.deepEqual(missing, listed, "Uncovered declarations differ from test/contract/uncovered.json");
 }
