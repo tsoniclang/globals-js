@@ -1,4 +1,4 @@
-import { console, fetch, RequestInit, AbortController, ReadableStreamDefaultReader } from "js:globals";
+import { console, fetch, RequestInit, AbortController, ReadableStreamDefaultReader, Response } from "js:globals";
 
 async function before(url: string): Task<void> {
     const pending = fetch(url + "/early");
@@ -46,10 +46,47 @@ async function copied(url: string): Task<ReadableStreamDefaultReader> {
     return copy(first);
 }
 
+async function cloneDuringAbort(url: string): Task<void> {
+    let controller = new AbortController();
+    let signal = controller.signal;
+    let bodies: Response[] = [];
+    const saved = new Shared<Mutex<Response[]>>(new Mutex<Response[]>(move(bodies)));
+    const earlier = copy(saved);
+    const subscription = signal.onAbort(move((): void => {
+        using guard = earlier.value.lock();
+        let original = guard.value.remove(0);
+        const clone = original.clone();
+        guard.value.add(move(original));
+        guard.value.add(move(clone));
+    }));
+    let options = new RequestInit();
+    options.signal = signal;
+    let response = await fetch(url + "/slow", move(options));
+    {
+        using guard = saved.value.lock();
+        guard.value.add(move(response));
+    }
+    controller.abort("during clone");
+    for (let i: uint32 = 0; i < 2; i += 1) {
+        let body: Response;
+        {
+            using guard = saved.value.lock();
+            body = guard.value.remove(0);
+        }
+        try {
+            const text = await body.text();
+            throw new Error("received " + text);
+        } catch (error) {
+            if (error.message !== "AbortError: during clone") throw move(error);
+        }
+    }
+}
+
 export async function main(): Task<void> {
     const url = "http://127.0.0.1:0";
     await before(url);
     await after(url);
+    await cloneDuringAbort(url);
     await values(url);
     await reader(url);
     await dropRead(url);

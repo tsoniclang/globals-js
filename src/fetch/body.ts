@@ -53,12 +53,17 @@ export class BodyHold implements StreamLifetime {
         this.signal = signal;
         this.subscription = null;
         if (signal !== null) {
-            let source = copy(signal);
-            const watched = copy(signal);
-            const target = handle;
-            this.subscription = source.onAbort(move((): void => {
-                cancelGuard(target, abortMessage(watched));
-            }));
+            if (signal.aborted()) {
+                // A listener installed before fetch can clone during abort delivery.
+                cancelGuard(handle, abortMessage(signal));
+            } else {
+                let source = copy(signal);
+                const watched = copy(signal);
+                const target = handle;
+                this.subscription = source.onAbort(move((): void => {
+                    cancelGuard(target, abortMessage(watched));
+                }));
+            }
         }
     }
 
