@@ -47,12 +47,19 @@ A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC an
 
 `contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/run.mjs` builds each program with the JavaScript library installed.
 
-Phase A requires the same clients and fixtures with the target and library
-installation selected separately. Read both checked scopes and compare
-all signatures in both directions under LINK08, including constructors,
-origins, ownership, access and abilities. Verify thread, retention, failure
-and cleanup rules at the native boundary. Account for every documented
-platform omission. The JavaScript runner alone does not check other targets.
+The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#installed-clients)
+applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
+target. The same runner generates `url/platform.ts` and its expected results
+from Node, starts and closes the local fetch and WebSocket fixtures, and
+checks output, error output and exit status. It checks the provider's exact
+pending clients and missing modules against the full inventory. Pending
+clients run and count separately until their dependencies are available.
+
+`test/scope.mjs` checks the provider against the same declaration pages and
+`js:globals` exports in both directions under LINK08. Compare each overload,
+constructors, field order, ownership, origins, access and abilities. Verify
+the native thread, retention, failure and cleanup rules. A documented
+platform omission requires its own reason.
 
 ## 7. Files and handles
 
