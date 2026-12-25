@@ -1,6 +1,17 @@
-import { console, ReadableStream, WritableStream, WritableStreamSink, WritableStreamDefaultController } from "js:globals";
+import { console, Response, ReadableStream, WritableStream, WritableStreamSink, WritableStreamDefaultController } from "js:globals";
 
 export async function main(): Task<void> {
+    let response = new Response("test");
+    const body = response.body();
+    if (body === null) throw new Error("missing response body");
+    const count = new Shared<Atomic<uint32>>(new Atomic<uint32>(0));
+    const seen = copy(count);
+    let target = new WritableStreamSink();
+    target.write = move(async (data: owned<uint8[]>, controller: WritableStreamDefaultController): Task<void> => {
+        seen.value.store(seen.value.load() + data.count);
+    });
+    await body.pipeTo(new WritableStream(move(target)));
+    if (count.value.load() !== 4 || !response.bodyUsed()) throw new Error("piped response");
     const bytes: uint8[] = [5, 7];
     const source = ReadableStream.from(move(bytes));
     const pair = source.tee();

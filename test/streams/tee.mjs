@@ -31,3 +31,25 @@ const broken = nativeReadableStreamTee(new ReadableStream({
     pull(controller) { controller.error(failure); }
 }));
 await Promise.all(broken.map(branch => assert.rejects(branch.getReader().read(), error => error === failure)));
+
+let startPull, sendChunk;
+const pulling = new Promise(resolve => { startPull = resolve; });
+const chunks = new ReadableStream({
+    pull(controller) {
+        return new Promise(resolve => {
+            sendChunk = () => { controller.enqueue(Uint8Array.of(3)); controller.close(); resolve(); };
+            startPull();
+        });
+    }
+});
+const [cancelled, live] = nativeReadableStreamTee(chunks);
+const reading = cancelled.getReader();
+const pending = reading.read();
+await pulling;
+const stopped = reading.cancel("cancelled");
+assert.deepEqual(await pending, { value: undefined, done: true });
+sendChunk();
+const second = live.getReader();
+assert.deepEqual((await second.read()).value, Uint8Array.of(3));
+assert.equal((await second.read()).done, true);
+await stopped;

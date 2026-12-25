@@ -42,14 +42,14 @@
     "inputs": [{}]
   },
   "nativeWebSocketSendText": {
-    "fails": true,
+    "fails": false,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
     "inputs": [{}, {}]
   },
   "nativeWebSocketSendBytes": {
-    "fails": true,
+    "fails": false,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",

@@ -78,6 +78,12 @@ export function main(): void {
     }
     check(invalidCloseRejected, "invalid close rejected");
 
+    try {
+        socket.value.close(1000, "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀");
+        throw new Error("long close reason accepted");
+    } catch (error) {
+        if (!error.message.startsWith("ERR_INVALID_ARG_VALUE:")) throw move(error);
+    }
     let removed = socket.value.onOpen(move((): void => {
         console.log("unexpected");
     }));
@@ -110,6 +116,12 @@ export function main(): void {
         check(watch.isClosed() && errorWatch.isClosed(), "closed subscriptions");
         check(closing.value.readyState() === WebSocket.CLOSED, "closing state");
         closing.value.close();
+        closing.value.close(1000, "again");
+        const a = closing.value.onOpen((): void => { console.log("late open"); });
+        const b = closing.value.onMessage((item: WebSocketMessage): void => { console.log("late message"); });
+        const c = closing.value.onError((failure: Error): void => { console.log("late failure"); });
+        const d = closing.value.onClose((closed: WebSocketCloseEvent): void => { console.log("late close"); });
+        check(a.isClosed() && b.isClosed() && c.isClosed() && d.isClosed(), "late subscriptions");
         console.log("closed");
     }));
     check(!close.isClosed(), "close subscription");

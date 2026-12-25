@@ -241,7 +241,7 @@ export class WebSocket {
         if (code !== 1000 && (code < 3000 || code > 4999)) {
             throw new Error("ERR_INVALID_ARG_VALUE: Invalid WebSocket close code");
         }
-        if (reason.toBytes().count > 123) {
+        if (reason.byteCount > 123) {
             throw new Error("ERR_INVALID_ARG_VALUE: WebSocket close reason is too long");
         }
         nativeWebSocketCloseWithCode(this.handle, code, reason);

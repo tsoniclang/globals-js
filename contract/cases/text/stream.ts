@@ -6,6 +6,7 @@ export function main(): void {
     options.stream = true;
     const head: uint8[] = [0xE2, 0x82];
     const tail: uint8[] = [0xAC];
+    if (decoder.decode(head, new TextDecodeOptions()) !== "�") throw new Error("incomplete final sequence");
     if (decoder.decode(head, options) !== "") throw new Error("partial result");
     if (decoder.decode(tail) !== "€") throw new Error("split UTF-8");
     if (decoder.decode() !== "") throw new Error("flush");

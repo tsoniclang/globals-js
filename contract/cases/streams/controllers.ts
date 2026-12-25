@@ -33,6 +33,12 @@ async function expectWriteReject(writer: WritableStreamDefaultWriter, chunk: own
 }
 
 async function pipe(): Task<void> {
+    try {
+        new StreamStrategy(-1);
+        throw new Error("negative strategy accepted");
+    } catch (error) {
+        if (!error.message.startsWith("ERR_INVALID_ARG_VALUE:")) throw move(error);
+    }
     const strategy = new StreamStrategy(4);
     if (strategy.highWaterMark !== 4) throw new Error("strategy hwm");
 
@@ -59,6 +65,12 @@ async function pipe(): Task<void> {
     await pipeSrc.pipeTo(pipeDest, opts);
     if (pipeDest.locked()) throw new Error("pipe locked");
     const pipeWriter = pipeDest.getWriter();
+    try {
+        const extra = pipeDest.getWriter();
+        throw new Error("second writer");
+    } catch (error) {
+        if (!error.message.startsWith("ERR_STREAM_LOCKED:")) throw move(error);
+    }
     const extraBytes: uint8[] = [1, 2];
     await pipeWriter.write(move(extraBytes));
     await pipeWriter.close();
@@ -257,6 +269,7 @@ async function abort(): Task<void> {
     let abortClosed = false;
     try { await abortWriter.closed(); } catch (error) { abortClosed = true; }
     if (!abortClosed) throw new Error("writer closed resolved");
+    if (abortWriter.desiredSize() !== null) throw new Error("errored writer has capacity");
     abortWriter.releaseLock();
 }
 

@@ -7,6 +7,8 @@ export async function main(): Task<void> {
     const a = pair[0].getReader();
     const b = pair[1].getReader();
     try { const second = pair[1].getReader(); } catch (error) { console.log("locked"); }
+    try { const values = pair[1].values(); throw new Error("second reader"); }
+    catch (error) { if (!error.message.startsWith("ERR_STREAM_LOCKED:")) throw move(error); }
     const item = await a.read();
     let { value } = move(item);
     if (value !== null) value[0] = 8;

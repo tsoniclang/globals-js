@@ -1,13 +1,5 @@
 // Owns the JavaScript natives for the standard WebSocket global.
 
-function messageOf(error, fallback) {
-    if (error !== null && error !== undefined
-        && typeof error.message === "string" && error.message.length > 0) {
-        return error.message;
-    }
-    return fallback;
-}
-
 function webSocketClass() {
     const value = globalThis.WebSocket;
     if (typeof value !== "function") {
@@ -23,10 +15,7 @@ export function nativeWebSocketCreate(url, protocols) {
         socket.binaryType = "arraybuffer";
         return socket;
     } catch (error) {
-        throw new Error("ERR_INVALID_ARG_VALUE: " + messageOf(
-            error,
-            "Invalid WebSocket URL or protocols"
-        ));
+        throw new Error("ERR_INVALID_ARG_VALUE: " + error.message);
     }
 }
 
@@ -51,27 +40,11 @@ export function nativeWebSocketBufferedAmount(socket) {
 }
 
 export function nativeWebSocketSendText(socket, text) {
-    try {
-        socket.send(text);
-    } catch (error) {
-        throw new Error("ERR_INVALID_STATE: " + messageOf(
-            error,
-            "WebSocket is not open"
-        ));
-    }
+    socket.send(text);
 }
 
 export function nativeWebSocketSendBytes(socket, bytes) {
-    const copy = new Uint8Array(bytes.length);
-    copy.set(bytes);
-    try {
-        socket.send(copy);
-    } catch (error) {
-        throw new Error("ERR_INVALID_STATE: " + messageOf(
-            error,
-            "WebSocket is not open"
-        ));
-    }
+    socket.send(bytes);
 }
 
 export function nativeWebSocketClose(socket) {
@@ -83,20 +56,12 @@ export function nativeWebSocketCloseWithCode(socket, code, reason) {
 }
 
 function addListener(socket, eventName, listener) {
-    const token = {
-        socket: socket,
-        eventName: eventName,
-        handler: null,
-        listener: listener
-    };
-    const handler = event => {
-        const current = token.listener;
-        if (token.socket === null || current === null) return;
+    const token = { socket, eventName, handler: null };
+    token.handler = event => {
         if (eventName === "close") nativeWebSocketRemove(token);
-        current(event);
+        listener(event);
     };
-    token.handler = handler;
-    socket.addEventListener(eventName, handler);
+    socket.addEventListener(eventName, token.handler);
     return token;
 }
 
@@ -119,34 +84,18 @@ export function nativeWebSocketOnMessage(socket, listener) {
 
 export function nativeWebSocketOnError(socket, listener) {
     return addListener(socket, "error", event => {
-        let message = "WebSocket error";
-        if (event !== null && event !== undefined) {
-            if (event.error !== null && event.error !== undefined
-                && typeof event.error.message === "string"
-                && event.error.message.length > 0) {
-                message = event.error.message;
-            } else if (typeof event.message === "string" && event.message.length > 0) {
-                message = event.message;
-            }
-        }
-        listener(message);
+        listener(event.error?.message || event.message || "WebSocket error");
     });
 }
 
 export function nativeWebSocketOnClose(socket, listener) {
     return addListener(socket, "close", event => {
-        const code = typeof event.code === "number" ? event.code : 1006;
-        const reason = typeof event.reason === "string" ? event.reason : "";
-        const wasClean = event.wasClean === true;
-        listener(code, reason, wasClean);
+        listener(event.code, event.reason, event.wasClean);
     });
 }
 
 export function nativeWebSocketRemove(token) {
-    if (token.handler !== null && token.socket !== null) {
-        token.socket.removeEventListener(token.eventName, token.handler);
-    }
+    token.socket.removeEventListener(token.eventName, token.handler);
     token.handler = null;
-    token.listener = null;
     token.socket = null;
 }

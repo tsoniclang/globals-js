@@ -294,21 +294,12 @@ export function nativeTransformControllerDesiredSize(controller) {
     return sizeToInt64(controller.desiredSize);
 }
 
-function byteTransformCreate(format, name) {
-    try {
-        if (name === "compression") return new CompressionStream(format);
-        return new DecompressionStream(format);
-    } catch (error) {
-        throw new Error("ERR_INVALID_ARG_VALUE: " + error.message);
-    }
-}
-
 export function nativeCompressionStreamCreate(format) {
-    return byteTransformCreate(format, "compression");
+    return new CompressionStream(format);
 }
 
 export function nativeDecompressionStreamCreate(format) {
-    return byteTransformCreate(format, "decompression");
+    return new DecompressionStream(format);
 }
 
 export function nativeCreatePipeAbort() {

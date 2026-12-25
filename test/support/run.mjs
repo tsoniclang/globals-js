@@ -85,7 +85,7 @@ async function check(name, folder, endpoint) {
     if (name === "fetch/live.ts" && endpoint === undefined) {
         return withFetch(url => check(name, folder, url));
     }
-    if ((name === "websocket/frames.ts" || name === "websocket/send.ts") && endpoint === undefined) {
+    if (name.startsWith("websocket/") && name !== "websocket/invalid.ts" && endpoint === undefined) {
         return withFrames(url => check(name, folder, url));
     }
     mkdirSync(join(folder, "src"), { recursive: true });
@@ -102,7 +102,11 @@ async function check(name, folder, endpoint) {
         return output + errors + "exit " + code;
     }
     const wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
-    if (name.endsWith("/listener-error.ts")) {
+    if (name === "websocket/invalid.ts" && !driver) {
+        const disabled = await run([process.execPath, "--no-experimental-websocket", "out/js/start.mjs"], folder);
+        if (disabled.code !== 0 || disabled.output !== "unsupported\n") return "Missing WebSocket check failed " + disabled.errors;
+    }
+    if (name.endsWith("-error.ts")) {
         if (code !== 1 || !errors.includes("Error: listener failure")) {
             return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
         }
