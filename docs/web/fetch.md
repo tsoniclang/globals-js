@@ -298,7 +298,8 @@ own operations from `fetch.mjs`. Each has a matching rules file.
 `fetch/handles` owns opaque handle declarations and their identities.
 `File` stores its name and timestamp as the two typed constructor
 arguments. It shares byte storage and media type normalization with
-`Blob`. A byte entry always has a file name, including the default
+`Blob`. An entry with no text always holds bytes. A byte entry always has
+a file name, including the default
 `blob`. Parsed file entries supply the platform file name and type.
 The platform supplies every field of a Request and Response snapshot.
 The bridge reads them directly. Cloning Headers or copying from their
@@ -355,7 +356,12 @@ closed twice. The last owner of a response, reader or values sequence cancels
 the body and frees the connection when released before the body ends. Explicit
 `cancelBody()` earlier is still possible and makes later reads fail. Never
 abort merely because the headers arrived. Closing while waiting aborts the
-work. Finishing or explicitly cancelling the body releases its resources. If a
+work. A response without its guard has transferred or canceled its
+body and cannot produce a new reader. A failed transfer restores its
+guard so that a prior chunk reader can finish. Reading bytes or a chunk
+holds one cancellation token until the task finishes. The signal is
+checked before starting the fetch and a response can only be cloned
+before use or cancellation. Finishing or explicitly cancelling the body releases its resources. If a
 response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
