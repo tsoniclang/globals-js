@@ -24,7 +24,7 @@ function localDayOf(milliseconds: int64): int32 {
     return weekday(daysFrom(moment.year, moment.month, moment.day));
 }
 
-function fromLocal(parts: Slice<int32>): int64 {
+function fromLocal(parts: int32[7]): int64 {
     const result = nativeLocalInstant(wallMilliseconds(parts));
     if (!inRange(result)) throw new Error("ERR_OUT_OF_RANGE: Date is outside the supported range");
     return result;

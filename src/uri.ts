@@ -57,9 +57,7 @@ export function encodeURIComponent(text: string): string {
             result.add(hexDigit(b & 0x0F));
         }
     }
-    const encoded = string.fromBytes(result);
-    if (encoded === null) throw new Error("The encoded text is not valid UTF-8");
-    return encoded;
+    return componentText(result);
 }
 
 export function decodeURIComponent(text: string): string {
@@ -80,7 +78,11 @@ export function decodeURIComponent(text: string): string {
         result.add(uint8(high * 16 + low));
         i += 3;
     }
-    const decoded = string.fromBytes(result);
+    return componentText(result);
+}
+
+function componentText(bytes: Slice<uint8>): string {
+    const decoded = string.fromBytes(bytes);
     if (decoded === null) throw new Error("The decoded bytes are not valid UTF-8");
     return decoded;
 }

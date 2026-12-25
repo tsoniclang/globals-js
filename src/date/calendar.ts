@@ -17,7 +17,6 @@ function floorMod64(a: int64, b: int64): int64 {
 }
 
 function daysInMonth(year: int32, month: int32): int32 {
-    if (month < 1 || month > 12) return 0;
     if (month === 2) {
         if (isLeapYear(year)) return 29;
         return 28;

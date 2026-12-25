@@ -4,6 +4,7 @@ import { console } from "js:globals";
 export function main(): void {
     if ((parseInt(" +0XFe") ?? 0) !== 254 || (parseInt("z", 36) ?? 0) !== 35) throw new Error("radix");
     if (parseInt("0x") !== null || parseInt("-", 2) !== null) throw new Error("no digits");
+    if ((parseInt("-0") ?? 1) !== 0 || (parseInt("-0x0", 16) ?? 1) !== 0) throw new Error("negative zero");
     const infinity = parseFloat("-Infinity tail");
     if (infinity === null || isFinite(infinity) || isNaN(infinity) || infinity > 0.0) throw new Error("infinity");
     if (!isNaN(infinity - infinity)) throw new Error("nan");
