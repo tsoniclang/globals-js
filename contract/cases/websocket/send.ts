@@ -2,7 +2,9 @@ import { WebSocket, WebSocketCloseEvent, console, ReadableStream, ReadableStream
 
 function send(endpoint: string, coded: boolean, channel: ReadableStreamDefaultController): void {
     const finished = copy(channel);
-    const socket = new Shared<WebSocket>(new WebSocket(endpoint));
+    const url = coded ? endpoint.replaceAll("ws:", "http:") : endpoint;
+    const socket = new Shared<WebSocket>(new WebSocket(url));
+    if (socket.value.url !== endpoint) throw new Error("WebSocket URL");
     const active = copy(socket);
     const opened = socket.value.onOpen(move((): void => {
         if (active.value.readyState() !== WebSocket.OPEN) throw new Error("not open");

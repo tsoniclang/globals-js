@@ -1,7 +1,9 @@
 import { WebSocket, console, ReadableStream } from "js:globals";
 
 export async function main(): Task<void> {
-    const socket = new WebSocket("ws://127.0.0.1:0");
+    const endpoint = "ws://127.0.0.1:0";
+    const socket = new WebSocket(endpoint.replaceAll("ws:", "https:"));
+    if (socket.url !== endpoint.replaceAll("ws:", "wss:") + "/") throw new Error("secure URL");
     const first = socket.onError((value: Error): void => {
         throw new Error("listener failure");
     });
