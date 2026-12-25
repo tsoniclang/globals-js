@@ -296,6 +296,16 @@ own operations from `fetch.mjs`. Each has a matching rules file.
 | `model.ts`, `validation.ts` | Shared typed data and Tsonic helpers |
 
 `fetch/handles` owns opaque handle declarations and their identities.
+`File` stores its name and timestamp as the two typed constructor
+arguments. It shares byte storage and media type normalization with
+`Blob`. A byte entry always has a file name, including the default
+`blob`. Parsed file entries supply the platform file name and type.
+The platform supplies every field of a Request and Response snapshot.
+The bridge reads them directly. Cloning Headers or copying from their
+checked entries does not validate them again. A public clone checks
+body use before calling the host. The last remaining non-null request
+body type after text, bytes, form data and blob is a readable stream.
+
 Fetch and body reads are fallible tasks on the program thread. The
 target converts Promises and byte iterables under design section 8.
 `Blob.stream`, `File.stream`, `Response.body` and `Request.body` reuse
@@ -315,7 +325,7 @@ classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
 are absent.
 
 **Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`,
-`entities.ts`, `model.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
+`entities.ts`, `model.ts`, `edges.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
 
 **Required checks.** get text, post bytes, headers case insensitive, headers set
 cookie, redirect manual, body used twice, abort before response, abort mid body,
@@ -334,7 +344,11 @@ response, and the error prefix for an invalid URL.
 
 ### Response lifetime
 
-The single cancellation guard starts with the request. On success, ownership
+The single cancellation guard starts with the request. An active guard owns
+exactly one target, a pending fetch controller, a request or a response.
+A typed cancellation carries text, and cancellation before headers
+records its final error message before aborting the controller. The
+first cancellation wins. A canceled or finished guard has no target. On success, ownership
 moves into the live response and then to any transferred body reader or
 `values()` sequence. The guard is transferred once, never copied and never
 closed twice. The last owner of a response, reader or values sequence cancels
@@ -351,6 +365,7 @@ and release after the last reader. See [Fetch cancellation](https://developer.mo
 - `contract/cases/fetch/basic.out`, `contract/cases/fetch/basic.ts`
 - `contract/cases/fetch/bodies.out`, `contract/cases/fetch/bodies.ts`
 - `contract/cases/fetch/bytes.out`, `contract/cases/fetch/bytes.ts`
+- `contract/cases/fetch/edges.out`, `contract/cases/fetch/edges.ts`
 - `contract/cases/fetch/empty.out`, `contract/cases/fetch/empty.ts`
 - `contract/cases/fetch/entities.out`, `contract/cases/fetch/entities.ts`
 - `contract/cases/fetch/formdata.out`, `contract/cases/fetch/formdata.ts`
@@ -379,4 +394,7 @@ Cancellation releases the active reader or, when no reader exists, the
 underlying body. A single cancellation consumes any rejection of the host
 operation. The synchronous release remains non-throwing. The native check
 uses a rejecting source to verify both paths, repeated cancellation and the
-message observed by a later read.
+message observed by a later read. It also checks a pending iterator,
+return during fulfillment or rejection, repeated EOF, failure before
+headers and locked host readers. The installed client checks invalid
+option fields, clamped slices, status, reused bodies and signal choice.
