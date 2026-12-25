@@ -61,7 +61,7 @@ export class EventSubscription implements Copyable {
 `AbortSignal` is declared in `abort.md`.
 
 ```ts
-// src/internal/events.ts (internal handle, not exported from globals.ts)
+// src/subscriptions/handle.ts (internal handle, not exported from globals.ts)
 export class SubscriptionHandle implements Copyable {
     constructor(close: owned<() => void>);
     constructor(close: owned<() => void>, closed: Shared<Atomic<boolean>>);
@@ -119,14 +119,16 @@ and path are cleared.
 **Implementation.** The target passes a snapshot through the private
 `Delivery` type to `Event.deliver`. Only the events module constructs it.
 The event owns dispatch flags and exposes no mutable state. Each listener
-failure goes to `internal/reporterror`, which throws on Node's next tick.
+failure goes to `subscriptions/report`, which throws on Node's next tick.
 The event implementation has no other platform dependency apart from the clock.
 Abort and WebSocket create the typed
 `SubscriptionHandle` cleanup through their own bridges and return the shared
 `EventSubscription`. An `AddEventListenerOptions.signal` link uses
 `AbortSignal.onAbort` and its returned subscription is closed by the event
 cleanup guard. The creation timestamp uses the Tsonic `performance.now()`
-method. `globals.ts` exports this single `EventSubscription`.
+method. The subscriptions module owns `EventSubscription` and the underlying
+handle. Events re-exports the class and `globals.ts` forwards that same class.
+Signals can return subscriptions without importing event dispatch.
 
 **Omissions.** `removeEventListener` is omitted because listeners are owned
 values moved into `addEventListener`, so the only sound removal path is the
@@ -142,6 +144,22 @@ callbacks). `DOMException` is omitted because Tsonic throws only `Error`.
 message. `MessageEvent`, `MessageChannel` and `MessagePort` belong to
 `node:worker_threads`. Browser DOM event classes are absent.
 
-**Tests.** The installed programs under `contract/cases/events` check
+**Tests.** The installed programs under `contract/cases/events` and
+`contract/cases/subscriptions` check
 dispatch and cancellation, once, signal cleanup, redispatch, immediate stop,
 empty event types, and exact output and exit status on listener error.
+
+### Files of subscriptions
+
+- `contract/cases/subscriptions/listener-error.out`, `contract/cases/subscriptions/listener-error.ts`
+- `contract/cases/subscriptions/signal.out`, `contract/cases/subscriptions/signal.ts`
+- `src/subscriptions/handle.ts`
+- `src/subscriptions/report.mjs`, `src/subscriptions/report.rules.json`, `src/subscriptions/report.ts`
+
+### Files of events
+
+- `contract/cases/events/combined.out`, `contract/cases/events/combined.ts`
+- `contract/cases/events/dispatch.out`, `contract/cases/events/dispatch.ts`
+- `contract/cases/events/immediate.out`, `contract/cases/events/immediate.ts`
+- `contract/cases/events/listeners.out`, `contract/cases/events/listeners.ts`
+- `src/events.ts`

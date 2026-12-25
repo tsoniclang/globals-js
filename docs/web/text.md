@@ -84,3 +84,13 @@ is not exposed.
 **Required checks.** encode ascii, encode utf8 multibyte, encode into short
 buffer, encode into full buffer, decode utf8, decode bom, decode stream split,
 decode fatal invalid, decode replacement, bad label.
+
+### Files of text
+
+- `contract/cases/text/decoder-properties.out`, `contract/cases/text/decoder-properties.ts`
+- `contract/cases/text/encode-into.out`, `contract/cases/text/encode-into.ts`
+- `contract/cases/text/encoder-properties.out`, `contract/cases/text/encoder-properties.ts`
+- `contract/cases/text/invalid.out`, `contract/cases/text/invalid.ts`
+- `contract/cases/text/range.out`, `contract/cases/text/range.ts`
+- `contract/cases/text/stream.out`, `contract/cases/text/stream.ts`
+- `src/text.mjs`, `src/text.rules.json`, `src/text.ts`

@@ -26,7 +26,7 @@ export function queueMicrotask(callback: owned<() => void>): void;
 ```
 
 ```ts
-// src/internal/timers.ts (internal handle, not exported from globals.ts)
+// src/timers/handles.ts (internal handle, not exported from globals.ts)
 export declare class NativeTimer implements ImplicitlyCopyable {
     private constructor();
 }
@@ -48,7 +48,7 @@ captures.
 
 **Ownership and errors.** `Timer` is a handle, and `cancel()` is its explicit
 end. Programs obtain a `Timer` only from the timer functions through the typed
-internal handle in `src/internal/timers.ts`. The event loop keeps a pending
+internal handle in `src/timers/handles.ts`. The event loop keeps a pending
 timer until it fires or is cancelled. The callback is owned until completion
 or cancellation. No loan may cross a timer callback. Errors in a callback are
 uncaught platform errors and do not reach the scheduler. Valid calls never
@@ -76,3 +76,9 @@ no cancellation, as in the standard global.
 **Required checks.** timeout order, interval cancel, immediate cancel, microtask
 before immediate, unref does not hold process, refresh interval, zero delay,
 delay out of range, clear null.
+
+### Files of timers
+
+- `contract/cases/timers/lifetime.out`, `contract/cases/timers/lifetime.ts`
+- `src/timers.mjs`, `src/timers.rules.json`, `src/timers.ts`
+- `src/timers/handles.mjs`, `src/timers/handles.rules.json`, `src/timers/handles.ts`

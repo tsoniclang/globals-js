@@ -27,3 +27,8 @@ include U+FEFF and exclude U+0085, following ECMAScript.
 These predicates and integer parsing use Tsonic and retain no input.
 The installed checks cover whitespace, signs, radices, prefixes, both
 range ends and overflow, decimal prefixes, infinity and NaN.
+
+### Files of number
+
+- `contract/cases/number/parsing.out`, `contract/cases/number/parsing.ts`
+- `src/number.mjs`, `src/number.rules.json`, `src/number.ts`

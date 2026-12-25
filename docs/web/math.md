@@ -87,8 +87,17 @@ next neighbors, fractions, negative zero, infinity and NaN. Each static
 constant has a constant initializer. No boxed Number object, string coercion or
 mutable static field is exposed.
 
-**Installed clients.** `contract/cases/math` contains `constants.ts`, `host-operations.ts`, `limits.ts`, `min-max-rest.ts`, `roots-and-rounding.ts`.
 
 **Required checks.** constants, clz32 edges, imul overflow, fround precision,
 log1p small, expm1 small, hyperbolics, random range, min max rest, hypot
 overflow, signed zero.
+
+### Files of math
+
+- `contract/cases/math/constants.out`, `contract/cases/math/constants.ts`
+- `contract/cases/math/host-operations.out`, `contract/cases/math/host-operations.ts`
+- `contract/cases/math/limits.out`, `contract/cases/math/limits.ts`
+- `contract/cases/math/min-max-rest.out`, `contract/cases/math/min-max-rest.ts`
+- `contract/cases/math/operations.out`, `contract/cases/math/operations.ts`
+- `contract/cases/math/roots-and-rounding.out`, `contract/cases/math/roots-and-rounding.ts`
+- `src/math.mjs`, `src/math.rules.json`, `src/math.ts`

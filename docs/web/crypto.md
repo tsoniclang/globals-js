@@ -303,7 +303,7 @@ export class SubtleCrypto {
 ```
 
 ```ts
-// src/internal/crypto.ts (internal handles, not exported from globals.ts)
+// src/crypto/handles.ts (internal handles, not exported from globals.ts)
 export declare class NativeSubtleCrypto implements ImplicitlyCopyable {
     private constructor();
 }
@@ -435,3 +435,22 @@ cryptography or offensive use is designed.
 - public checks standard host signature and public key operations.
 - options checks parameter fields and copies of byte inputs.
 - pairs checks key pair construction and public fields with ephemeral keys.
+
+### Files of crypto
+
+- `contract/cases/crypto/agreement.out`, `contract/cases/crypto/agreement.ts`
+- `contract/cases/crypto/auth.out`, `contract/cases/crypto/auth.ts`
+- `contract/cases/crypto/bytes.out`, `contract/cases/crypto/bytes.ts`
+- `contract/cases/crypto/derive.out`, `contract/cases/crypto/derive.ts`
+- `contract/cases/crypto/encrypt.out`, `contract/cases/crypto/encrypt.ts`
+- `contract/cases/crypto/format.out`, `contract/cases/crypto/format.ts`
+- `contract/cases/crypto/keys.out`, `contract/cases/crypto/keys.ts`
+- `contract/cases/crypto/options.out`, `contract/cases/crypto/options.ts`
+- `contract/cases/crypto/pairs.out`, `contract/cases/crypto/pairs.ts`
+- `contract/cases/crypto/public.out`, `contract/cases/crypto/public.ts`
+- `contract/cases/crypto/wrap.out`, `contract/cases/crypto/wrap.ts`
+- `src/crypto.mjs`, `src/crypto.rules.json`, `src/crypto.ts`
+- `src/crypto/handles.rules.json`, `src/crypto/handles.ts`
+- `src/crypto/model.ts`
+- `src/crypto/operations.ts`
+- `src/crypto/validation.ts`

@@ -127,15 +127,28 @@ zone-less date-time parsing gives `null`.
 `toJSON` is omitted with the JSON exclusion. No nanosecond or timezone
 database API exists in JavaScript `Date`.
 
-**Installed clients.** `contract/cases/date` contains `constructors.ts`, `host-date.ts`, `limits.ts`, `parts.ts`, `text.ts`.
 
 **Required checks.** local constructor, local constructor rollover, local
 constructor year literal, local getters, timezone offset, date copy, utc string,
 local string, locale format, out of range, parse zone less time.
 
 
-`test/date.mjs` generates one installed client and computes its control
+`test/support/date.mjs` generates one installed client and computes its control
 with Node. Run it with `TZ=Europe/Paris` and `TZ=Europe/Dublin` on
 29 March and 25 October 2026, with `TZ=Pacific/Apia` on 30 December
 2011, and in UTC. Include the historical seconds, large positive and
 negative carries, literal early years and both range boundaries.
+
+### Files of date
+
+- `contract/cases/date/constructors.out`, `contract/cases/date/constructors.ts`
+- `contract/cases/date/host-date.out`, `contract/cases/date/host-date.ts`
+- `contract/cases/date/limits.out`, `contract/cases/date/limits.ts`
+- `contract/cases/date/locales.out`, `contract/cases/date/locales.ts`
+- `contract/cases/date/overloads.out`, `contract/cases/date/overloads.ts`
+- `contract/cases/date/parts.out`, `contract/cases/date/parts.ts`
+- `contract/cases/date/text.out`, `contract/cases/date/text.ts`
+- `src/date.mjs`, `src/date.rules.json`, `src/date.ts`
+- `src/date/calendar.ts`
+- `src/date/iso.ts`
+- `src/date/local.ts`

@@ -86,19 +86,19 @@ calendar queries. Only `getTimezoneOffset` truncates to whole minutes.
 
 ## 6. Tests
 
-`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/run.mjs` builds each program with the JavaScript library installed.
+`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/globals` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/support/run.mjs` builds each program with the JavaScript library installed.
 
 The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#installed-clients)
 applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
 target. The same runner generates `url/platform.ts` and its expected results
-from Node. `test/date.mjs` supplies `date/zone.ts` and its direct Node
+from Node. `test/support/date.mjs` supplies `date/zone.ts` and its direct Node
 control for the active time zone, including transitions and range edges.
 The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. It checks the provider's exact
 pending clients and missing modules against the full inventory. Pending
 clients run and count separately until their dependencies are available.
 
-`test/scope.mjs` checks the provider against the same declaration pages and
+`test/contract/scope.mjs` checks the provider against the same declaration pages and
 `js:globals` exports in both directions under LINK08. Compare each overload,
 constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. A documented
@@ -128,17 +128,17 @@ from the checked client. Other declarations require client uses. The
 closed bodies establish reachability. Ordinary, limit and error cases
 still have to run.
 
-Once per full JavaScript run, `test/run.mjs` supplies the exact client
+Once per full JavaScript run, `test/support/run.mjs` supplies the exact client
 sources, including generated programs, to the test reader in
 `tsonic-js/test/support/uses.mjs`. `TSONIC_USES` may name another copy of
 this script. `TSONIC_ROOT` names the compiler checkout. Without these
 overrides both projects are siblings of this package. The reader uses the Tsonic compiler's
-selected calls, fields and constants. `test/scope.mjs` matches each by
+selected calls, fields and constants. `test/contract/scope.mjs` matches each by
 declaring module and source offset. An interface call uses the source offset of the interface name
 and the ordered slot. A target that the compiler cannot identify counts for
 no declaration. No target-specific provider repeats this check.
 
-`test/uncovered.json` lists outstanding signatures by defining file.
+`test/contract/uncovered.json` lists outstanding signatures by defining file.
 Reject missing, duplicate, stale or already covered entries. Report
 covered and outstanding totals independently of client execution results.
 Each completed group removes its outstanding entries. The completed
@@ -148,7 +148,7 @@ suite leaves the list empty.
 
 `src/globals.ts` re-exports each global name once. `src/intl.ts` owns the
 separate public `js:intl` module. Each group listed in
-[the tree](web/overview.md) owns its public Tsonic classes and functions,
+[the map](#2-module-map) owns its public Tsonic classes and functions,
 the minimum native calls and their rules. New private helper modules belong
 in `internal` in `tsonic.json`. No private constructor accepts a platform
 value from a caller. A class returned by the host stays behind a typed
@@ -156,7 +156,7 @@ handle. A close, abort or removal applies to that handle across all aliases.
 The program thread invokes stored, owned callbacks. Host-only values never
 become platform types in a public signature.
 
-`test/scope.mjs` compares names and complete public signatures in both
+`test/contract/scope.mjs` compares names and complete public signatures in both
 directions, including class members and the exports of `globals.ts`.
 Cases check ordinary use, limits and errors, including cleanup on early exit.
 
@@ -186,3 +186,18 @@ and the copy operation in `src/clone.ts` are independent of a platform.
 Other implementations can verify their copies byte for byte. Keep the
 clock, time zone conversion and host services in their respective native
 operations. Do not split a host-backed class solely to share a declaration.
+
+### Files of contract
+
+- `test/contract/scope.mjs`
+- `test/contract/structure.mjs`
+- `test/contract/uncovered.json`
+
+### Files of support
+
+- `test/support/date.mjs`
+- `test/support/fetch.mjs`
+- `test/support/run.mjs`
+- `test/support/url-cases.mjs`
+- `test/support/urls.mjs`
+- `test/support/websocket.mjs`

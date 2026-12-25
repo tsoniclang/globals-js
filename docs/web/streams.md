@@ -143,7 +143,7 @@ export class DecompressionStream implements ImplicitlyCopyable {
 ```
 
 ```ts
-// src/internal/streams.ts (internal handles, not exported from globals.ts)
+// src/streams/handles.ts (internal handles, not exported from globals.ts)
 export declare class NativeReadableStream implements ImplicitlyCopyable {
     private constructor();
 }
@@ -218,7 +218,7 @@ literal format names `gzip`, `deflate` and `deflate-raw`. Any other format
 fails synchronously with `Error` prefix `ERR_INVALID_ARG_VALUE`.
 `StreamStrategy.highWaterMark` must be non-negative. A negative value fails
 with `ERR_INVALID_ARG_VALUE`. All stream controllers, readers and writers take
-typed internal handles from `src/internal/streams.ts`. Programs obtain them
+typed internal handles from `src/streams/handles.ts`. Programs obtain them
 through their stream constructors or callbacks.
 
 **Ownership and errors.** Ordinary streams have explicit consumption,
@@ -269,5 +269,22 @@ names. The `node:zlib` module remains separate.
 
 **Tests.** `contract/cases/streams/` covers locks, independent reader and
 pipe branches, transform backpressure, abort, close and compression.
-`test/streams.mjs` checks byte identity, both consumption orders and
+`test/streams/identity.mjs` checks byte identity. `test/streams/tee.mjs` checks both consumption orders and
 cancellation at the native boundary.
+
+### Files of streams
+
+- `contract/cases/streams/backpressure.out`, `contract/cases/streams/backpressure.ts`
+- `contract/cases/streams/branches.out`, `contract/cases/streams/branches.ts`
+- `contract/cases/streams/codec.out`, `contract/cases/streams/codec.ts`
+- `contract/cases/streams/controllers.out`, `contract/cases/streams/controllers.ts`
+- `contract/cases/streams/flush.out`, `contract/cases/streams/flush.ts`
+- `contract/cases/streams/pipe.out`, `contract/cases/streams/pipe.ts`
+- `contract/cases/streams/tee.out`, `contract/cases/streams/tee.ts`
+- `src/streams.mjs`, `src/streams.rules.json`, `src/streams.ts`
+- `src/streams/handles.rules.json`, `src/streams/handles.ts`
+
+### Files of native-streams
+
+- `test/streams/identity.mjs`
+- `test/streams/tee.mjs`

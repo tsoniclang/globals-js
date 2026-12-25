@@ -86,7 +86,7 @@ an external resource.
 **JavaScript implementation.** `websocket.mjs` calls the standard global
 `WebSocket` only inside the wrapper. It sets binary message handling so binary
 frames are copied to bytes and returns one native removal token per listener.
-The token is passed through the internal `src/internal/events.ts` handle so
+The token is passed through the internal `src/subscriptions/handle.ts` handle so
 every listener returns the shared pure Tsonic `EventSubscription`.
 `websocket.rules.json` states retained callbacks are owned, called later,
 repeatedly, possibly never after an error, on the program thread, serialized
@@ -111,3 +111,10 @@ send bytes receive, close event, error on refused, subscription close, invalid
 url, send before open, close code validation, message data union.
 Protocol tests use a local loopback server owned by the test harness, not by
 the library.
+
+### Files of websocket
+
+- `contract/cases/websocket/frames.out`, `contract/cases/websocket/frames.ts`
+- `contract/cases/websocket/invalid.out`, `contract/cases/websocket/invalid.ts`
+- `src/websocket.mjs`, `src/websocket.rules.json`, `src/websocket.ts`
+- `src/websocket/handles.rules.json`, `src/websocket/handles.ts`

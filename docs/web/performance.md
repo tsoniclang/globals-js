@@ -130,3 +130,11 @@ Node diagnostics.
 observer delivery, observer disconnect, take records, invalid measure, time
 origin, supported entry types, repeated marks out of time order, reversed marks,
 signed intervals, duration with one endpoint, duration alone.
+
+### Files of performance
+
+- `contract/cases/performance/observer-list.out`, `contract/cases/performance/observer-list.ts`
+- `contract/cases/performance/records.out`, `contract/cases/performance/records.ts`
+- `contract/cases/performance/resume.out`, `contract/cases/performance/resume.ts`
+- `contract/cases/performance/timeline.out`, `contract/cases/performance/timeline.ts`
+- `src/performance.mjs`, `src/performance.rules.json`, `src/performance.ts`

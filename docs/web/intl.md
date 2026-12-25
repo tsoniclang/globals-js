@@ -483,7 +483,7 @@ unknown keys or units fail with `ERR_INVALID_ARG_VALUE`. `ListFormat.format`
 takes `Slice<string>` synchronously and never stores it. `Segments.toArray`
 returns a new owned array, and `containing` returns a copied snapshot or null.
 
-**JavaScript implementation.** The private modules in `src/intl/` own typed scalar option records, the corresponding native handle, its operations and synchronous rules. The public entry `src/intl.ts` exports only the named classes and functions. Use the common option conversion in `src/intl/shared.mjs` to omit null fields from each record. No class of the program is inspected in JavaScript. Date methods use the same date and time options as the formatter and the platform's own defaults for date, time or both. Invalid locale tags and option values remain distinct failures.
+**JavaScript implementation.** The private modules in `src/intl/` own typed scalar option records, the corresponding native handle, its operations and synchronous rules. The public entry `src/intl.ts` exports only the named classes and functions. Use the common option conversion in `src/intl/options.mjs` to omit null fields from each record. No class of the program is inspected in JavaScript. Date methods use the same date and time options as the formatter and the platform's own defaults for date, time or both. Invalid locale tags and option values remain distinct failures.
 
 `DurationFormat` uses the platform locale and unit display options. Omitted
 parts are absent. At least one part must be present, all nonzero parts have
@@ -509,3 +509,32 @@ number format currency, number format notation, plural select, relative time,
 duration format, duration mixed signs, list format, segmenter words, display
 names, locale maximize, supported values, canonical locales, constructor no
 options, invalid locale.
+
+### Files of intl
+
+- `contract/cases/intl/calendar.out`, `contract/cases/intl/calendar.ts`
+- `contract/cases/intl/collate.out`, `contract/cases/intl/collate.ts`
+- `contract/cases/intl/date-options.out`, `contract/cases/intl/date-options.ts`
+- `contract/cases/intl/duration-options.out`, `contract/cases/intl/duration-options.ts`
+- `contract/cases/intl/duration.out`, `contract/cases/intl/duration.ts`
+- `contract/cases/intl/locale-options.out`, `contract/cases/intl/locale-options.ts`
+- `contract/cases/intl/locales.out`, `contract/cases/intl/locales.ts`
+- `contract/cases/intl/number-options.out`, `contract/cases/intl/number-options.ts`
+- `contract/cases/intl/numbers.out`, `contract/cases/intl/numbers.ts`
+- `contract/cases/intl/parts.out`, `contract/cases/intl/parts.ts`
+- `contract/cases/intl/resolved.out`, `contract/cases/intl/resolved.ts`
+- `contract/cases/intl/rounding.out`, `contract/cases/intl/rounding.ts`
+- `contract/cases/intl/segment.out`, `contract/cases/intl/segment.ts`
+- `src/intl.ts`
+- `src/intl/collator.mjs`, `src/intl/collator.rules.json`, `src/intl/collator.ts`
+- `src/intl/date-time-format.mjs`, `src/intl/date-time-format.rules.json`, `src/intl/date-time-format.ts`
+- `src/intl/display-names.mjs`, `src/intl/display-names.rules.json`, `src/intl/display-names.ts`
+- `src/intl/duration-format.mjs`, `src/intl/duration-format.rules.json`, `src/intl/duration-format.ts`
+- `src/intl/list-format.mjs`, `src/intl/list-format.rules.json`, `src/intl/list-format.ts`
+- `src/intl/locale.mjs`, `src/intl/locale.rules.json`, `src/intl/locale.ts`
+- `src/intl/number-format.mjs`, `src/intl/number-format.rules.json`, `src/intl/number-format.ts`
+- `src/intl/options.mjs`, `src/intl/options.ts`
+- `src/intl/parts.mjs`, `src/intl/parts.rules.json`, `src/intl/parts.ts`
+- `src/intl/plural-rules.mjs`, `src/intl/plural-rules.rules.json`, `src/intl/plural-rules.ts`
+- `src/intl/relative-time-format.mjs`, `src/intl/relative-time-format.rules.json`, `src/intl/relative-time-format.ts`
+- `src/intl/segmenter.mjs`, `src/intl/segmenter.rules.json`, `src/intl/segmenter.ts`

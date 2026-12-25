@@ -31,3 +31,10 @@ They do not retain inputs or call the program. The encoder accepts scalar
 text and can fail at the host output limit. Decoding and unescaping report the errors
 above. The two component operations use Tsonic. Check reserved characters,
 invalid escapes, paired and isolated surrogates, and component round trips.
+
+### Files of uri
+
+- `contract/cases/uri/address.out`, `contract/cases/uri/address.ts`
+- `contract/cases/uri/decode.out`, `contract/cases/uri/decode.ts`
+- `contract/cases/uri/encode.out`, `contract/cases/uri/encode.ts`
+- `src/uri.mjs`, `src/uri.rules.json`, `src/uri.ts`

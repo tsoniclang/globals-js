@@ -66,3 +66,10 @@ diagnostic probes, not portable output. Format-string substitution (`%s`,
 **Tests.** `contract/cases/console/lines.ts` covers text and newlines.
 `operations.ts` checks variadic output, groups, counters, assertions and both
 channels. `timing.ts` checks default and named timers and the trace prefix.
+
+### Files of console
+
+- `contract/cases/console/lines.out`, `contract/cases/console/lines.ts`
+- `contract/cases/console/operations.err`, `contract/cases/console/operations.out`, `contract/cases/console/operations.ts`
+- `contract/cases/console/timing.out`, `contract/cases/console/timing.ts`
+- `src/console.mjs`, `src/console.rules.json`, `src/console.ts`

@@ -27,7 +27,7 @@ export class AbortSignal implements ImplicitlyCopyable {
 ```
 
 ```ts
-// src/internal/abort.ts (internal handle, not exported from globals.ts)
+// src/abort/handles.ts (internal handle, not exported from globals.ts)
 export declare class NativeAbortSignal implements ImplicitlyCopyable {
     private constructor();
 }
@@ -57,7 +57,7 @@ no explicit close. Copies name the same controller or signal. `abort` is the
 operation that changes state and never fails. Listeners are owned callbacks
 called on the program thread. They must not capture or move a loan across the
 callback boundary. The subscription closes before the callback runs. Each listener error goes
-to the shared `internal/reporterror` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
+to the shared `subscriptions/report` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
 cancelled by closing a subscription. The timer ends when it fires.
 `AbortSignal.any` reads the input slice synchronously. The returned signal owns
 its platform composition handle, input signals keep their existing owners, and
@@ -69,7 +69,7 @@ reachable.
 `AbortSignal`, its `abort`, `timeout` and `any` operations. It returns typed
 native handles for controller and signal objects and one native removal token
 for a listener. The token is passed through the internal
-`src/internal/events.ts` handle so the returned object is the shared pure
+`src/subscriptions/handle.ts` handle so the returned object is the shared pure
 Tsonic `EventSubscription`. Its rules state listener callbacks are owned, called
 later once, on the program thread, with native error handling. Signal queries
 do not fail. `throwIfAborted` may fail with the documented message.
@@ -85,3 +85,9 @@ does not create a Tsonic listener list.
 **Required checks.** abort before, listener close, timeout, timeout too large,
 throw if aborted, reason recorded, any first reason, any already aborted, any
 empty.
+
+### Files of abort
+
+- `contract/cases/abort/reason.out`, `contract/cases/abort/reason.ts`
+- `src/abort.mjs`, `src/abort.rules.json`, `src/abort.ts`
+- `src/abort/handles.rules.json`, `src/abort/handles.ts`

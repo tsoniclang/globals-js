@@ -282,7 +282,7 @@ entry storage, retaining file names and media types. An active body guard
 owns its abort registration. Completion or release removes that registration.
 
 **JavaScript implementation.** `fetch.mjs` implements the native operations
-using the platform globals and `internal/fetch-native.mjs`. `fetch.rules.json`
+using the platform globals and `fetch/platform.mjs`. `fetch.rules.json`
 describes `nativeFetch` only. The bridges under `fetch/` re-export their
 own operations from `fetch.mjs`. Each has a matching rules file.
 
@@ -293,9 +293,9 @@ own operations from `fetch.mjs`. Each has a matching rules file.
 | `formdata` | Form entries, file metadata and decoding |
 | `request` | Request construction, cloning, body reads and sequences |
 | `response` | Response construction, cloning, reads, chunks, sequences and cancellation |
-| `model.ts`, `helpers.ts` | Shared typed data and Tsonic helpers |
+| `model.ts`, `validation.ts` | Shared typed data and Tsonic helpers |
 
-`internal/fetch` owns opaque handle declarations and their identities.
+`fetch/handles` owns opaque handle declarations and their identities.
 Fetch and body reads are fallible tasks on the program thread. The
 target converts Promises and byte iterables under design section 8.
 `Blob.stream`, `File.stream`, `Response.body` and `Request.body` reuse
@@ -343,3 +343,28 @@ work. Finishing or explicitly cancelling the body releases its resources. If a
 response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
+
+### Files of fetch
+
+- `contract/cases/fetch/basic.out`, `contract/cases/fetch/basic.ts`
+- `contract/cases/fetch/bodies.out`, `contract/cases/fetch/bodies.ts`
+- `contract/cases/fetch/bytes.out`, `contract/cases/fetch/bytes.ts`
+- `contract/cases/fetch/empty.out`, `contract/cases/fetch/empty.ts`
+- `contract/cases/fetch/entities.out`, `contract/cases/fetch/entities.ts`
+- `contract/cases/fetch/formdata.out`, `contract/cases/fetch/formdata.ts`
+- `contract/cases/fetch/live.out`, `contract/cases/fetch/live.ts`
+- `contract/cases/fetch/media.out`, `contract/cases/fetch/media.ts`
+- `contract/cases/fetch/model.out`, `contract/cases/fetch/model.ts`
+- `contract/cases/fetch/overloads.out`, `contract/cases/fetch/overloads.ts`
+- `contract/cases/fetch/request.out`, `contract/cases/fetch/request.ts`
+- `contract/cases/fetch/sequence.out`, `contract/cases/fetch/sequence.ts`
+- `src/fetch.mjs`, `src/fetch.rules.json`, `src/fetch.ts`
+- `src/fetch/body.mjs`, `src/fetch/body.rules.json`, `src/fetch/body.ts`
+- `src/fetch/entities.mjs`, `src/fetch/entities.rules.json`, `src/fetch/entities.ts`
+- `src/fetch/formdata.mjs`, `src/fetch/formdata.rules.json`, `src/fetch/formdata.ts`
+- `src/fetch/handles.rules.json`, `src/fetch/handles.ts`
+- `src/fetch/model.ts`
+- `src/fetch/platform.mjs`
+- `src/fetch/request.mjs`, `src/fetch/request.rules.json`, `src/fetch/request.ts`
+- `src/fetch/response.mjs`, `src/fetch/response.rules.json`, `src/fetch/response.ts`
+- `src/fetch/validation.ts`

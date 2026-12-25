@@ -12,3 +12,8 @@ fail with `ERR_INVALID_CHARACTER`. The URL-safe alphabet is outside
 these functions. The native calls run on the program thread, retain
 nothing and never invoke program callbacks. Check empty inputs, whitespace,
 the top of the byte range and both error paths.
+
+### Files of base64
+
+- `contract/cases/base64/latin1.out`, `contract/cases/base64/latin1.ts`
+- `src/base64.mjs`, `src/base64.rules.json`, `src/base64.ts`
