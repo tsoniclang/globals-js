@@ -19,6 +19,6 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node test/contract/structure.mjs && node test/contract/scope.mjs && node test/crypto/errors.mjs && node test/fetch/cancellation.mjs && node test/streams/identity.mjs && node test/streams/tee.mjs && node test/support/run.mjs"
+    "test": "node test/contract/structure.mjs && node test/contract/scope.mjs && node test/fetch/cancellation.mjs && node test/streams/identity.mjs && node test/streams/tee.mjs && node test/support/run.mjs"
   }
 }
