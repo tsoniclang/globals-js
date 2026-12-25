@@ -78,7 +78,7 @@ function checkPlural(): void {
     check(a.select(1.0) !== "", "pr noarg select");
     const b = new PluralRules(tags);
     const br = b.resolvedOptions();
-    check(br.locale === "en-US" && br.type === "cardinal" && br.minimumIntegerDigits === 1, "pr slice core");
+    check(br.locale === "en" && br.type === "cardinal" && br.minimumIntegerDigits === 1, "pr slice core");
     check((br.minimumFractionDigits ?? -1) === 0 && (br.maximumFractionDigits ?? -1) === 3, "pr slice frac");
     check(b.select(1.0) === "one" && b.select(2.0) === "other" && b.select(1.5) === "other", "pr select");
     check(b.selectRange(1.0, 2.0) === "other", "pr selectRange");
@@ -91,7 +91,7 @@ function checkPlural(): void {
     o.maximumFractionDigits = 2;
     const c = new PluralRules(tags, o);
     const cr = c.resolvedOptions();
-    check(cr.locale === "en-US" && cr.type === "cardinal" && cr.minimumIntegerDigits === 2, "pr opt resolved core");
+    check(cr.locale === "en" && cr.type === "cardinal" && cr.minimumIntegerDigits === 2, "pr opt resolved core");
     check((cr.minimumFractionDigits ?? -1) === 1 && (cr.maximumFractionDigits ?? -1) === 2, "pr opt resolved frac");
     o = new PluralRulesOptions();
     o.minimumSignificantDigits = 3;

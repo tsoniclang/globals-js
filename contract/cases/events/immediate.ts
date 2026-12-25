@@ -7,7 +7,7 @@ export function main(): void {
     const firstShared = copy(firstCount);
     const secondShared = copy(secondCount);
 
-    const firstSub = target.addEventListener("ping", move((event: mut<Event>): void => {
+    let firstSub = target.addEventListener("ping", move((event: mut<Event>): void => {
         firstShared.value.store(firstShared.value.load() + 1);
         event.stopImmediatePropagation();
         event.preventDefault();
