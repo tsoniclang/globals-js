@@ -10,6 +10,9 @@ const inputs = [
     "file:", "mailto:someone@example.org", "data:text/plain,a b ?q=1#f f", "sc://x/./..", "sc:/a/b", "sc://",
     "sc:", "sc://a@b:1/", "non-spec:/.//p", "blob:https://example.com/uuid", "blob:nothing", "ws://h/p?a='\"<>",
     "sc://h/p?a='\"<>", "http://h/a'\"<>`{}|^[]?b'`{}#c`\"<> ", "http://h/%2e/%2E%2e/x", "http://h/é/😃?é#é",
+    "http://💡.com/", "http://ς.gr/", "http://xn--a.ß.de/", "http://xn--ds8h.com/", "http://ab--é.de/",
+    "http://-é-.de/", "http://مثال1١/", "http://a\u200Cb.com/", "http://é" + "z".repeat(130) + ".test/",
+    "http://xn--a.com/", "http://Bücher.example", "http://faß.de/", "http://例え.テスト",
     "http://xn--bcher-kva.de/", "1http://x", "ftp://h:21/", "wss://h:443/", "javascript:alert(1)", "http://a.b.c?",
     "http://a.b.c#", "http://%zz/", "http://[v1.x]/", "http://[::1]x/"
 ];
