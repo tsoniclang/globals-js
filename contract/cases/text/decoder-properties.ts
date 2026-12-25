@@ -15,6 +15,10 @@ export function main(): void {
     let opts = new TextDecoderOptions();
     expect(opts.fatal === null, "options fatal default");
     expect(opts.ignoreBOM === null, "options ignoreBOM default");
+    let defaults = new TextDecoder("utf-8", opts);
+    expect(!defaults.fatal && !defaults.ignoreBOM, "nullable defaults");
+    const invalid: uint8[] = [0xef, 0xbb, 0xbf, 0xff];
+    expect(defaults.decode(invalid) === "�", "replace invalid bytes after the BOM");
     opts.fatal = true;
     opts.ignoreBOM = true;
     expect((opts.fatal ?? false), "options fatal set");
