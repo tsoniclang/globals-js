@@ -1,8 +1,9 @@
-// Owns Event, EventTarget and the shared EventSubscription in pure Tsonic.
+// Owns Event and EventTarget in pure Tsonic.
 import { reportError } from "./subscriptions/report";
 import { performance } from "./performance";
 import type { AbortSignal } from "./abort";
 import {
+    EventSubscription,
     closedSubscriptionHandle,
     SubscriptionHandle
 } from "./subscriptions/handle";
@@ -343,18 +344,4 @@ export class EventTarget implements Copyable {
     }
 }
 
-export class EventSubscription implements Copyable {
-    private readonly handle: SubscriptionHandle;
-
-    constructor(handle: SubscriptionHandle) {
-        this.handle = copy(handle);
-    }
-
-    close(this: mut<EventSubscription>): void {
-        this.handle.close();
-    }
-
-    isClosed(): boolean {
-        return this.handle.isClosed();
-    }
-}
+export { EventSubscription } from "./subscriptions/handle";

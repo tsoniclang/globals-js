@@ -1,7 +1,6 @@
 // Owns AbortController, AbortSignal and their native platform bridge declarations.
 import { reportError } from "./subscriptions/report";
-import { EventSubscription } from "./events";
-import { closedSubscriptionHandle, SubscriptionHandle } from "./subscriptions/handle";
+import { EventSubscription, closedSubscriptionHandle, SubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeAbortController,
     NativeAbortListener,

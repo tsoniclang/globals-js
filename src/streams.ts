@@ -1,6 +1,6 @@
 // Owns the byte-oriented web stream globals and their thin native bridge.
 import { AbortSignal } from "./abort";
-import { EventSubscription } from "./events";
+import { EventSubscription } from "./subscriptions/handle";
 import type { NativeAbortSignal } from "./abort/handles";
 import {
     NativeReadableStream,

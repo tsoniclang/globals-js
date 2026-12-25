@@ -1,7 +1,6 @@
 // Owns WebSocket and its typed connection snapshots over the platform global.
 import { reportError } from "./subscriptions/report";
-import { EventSubscription } from "./events";
-import { SubscriptionHandle, closedSubscriptionHandle } from "./subscriptions/handle";
+import { EventSubscription, SubscriptionHandle, closedSubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeWebSocket,
     NativeWebSocketListener

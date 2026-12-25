@@ -2,7 +2,7 @@
 import type { StreamLifetime } from "../streams/handles";
 import { reportError } from "../subscriptions/report";
 import type { AbortSignal } from "../abort";
-import type { EventSubscription } from "../events";
+import type { EventSubscription } from "../subscriptions/handle";
 import { abortMessage } from "./validation";
 import type {
     NativeFetchGuard,

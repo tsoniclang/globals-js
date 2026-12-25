@@ -38,3 +38,19 @@ export function closedSubscriptionHandle(): SubscriptionHandle {
     handle.close();
     return move(handle);
 }
+
+export class EventSubscription implements Copyable {
+    private readonly handle: SubscriptionHandle;
+
+    constructor(handle: SubscriptionHandle) {
+        this.handle = copy(handle);
+    }
+
+    close(this: mut<EventSubscription>): void {
+        this.handle.close();
+    }
+
+    isClosed(): boolean {
+        return this.handle.isClosed();
+    }
+}
