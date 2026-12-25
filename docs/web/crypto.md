@@ -391,7 +391,8 @@ material and concurrent reads are allowed. No key material is logged or
 included in error text. `CryptoKeyAlgorithm`, `CryptoKeyPair` and `Jwk` are
 owned plain-data value snapshots. `CryptoKey.usages()`, `Jwk.key_ops`,
 `Jwk.x5c` and result arrays are owned copies. Mutating an array inside a
-returned snapshot changes only that snapshot. An import task takes ownership of its Jwk. The platform reads its fields
+returned snapshot changes only that snapshot. The native provider reports use of a key with a different algorithm as
+`InvalidAccessError`, mapped to `ERR_INVALID_ACCESS`. An import task takes ownership of its Jwk. The platform reads its fields
 and arrays during import. No wrapper retains them after completion.
 
 **JavaScript implementation.** `crypto.mjs` calls the platform global `crypto`,

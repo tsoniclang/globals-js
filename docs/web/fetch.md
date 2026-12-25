@@ -368,7 +368,10 @@ cancels its body immediately with that reason. Adding a listener alone
 would miss that abort. The live client checks the failure of both reads.
 Finishing or explicitly cancelling the body releases its resources.
 The body subscription belongs to the abort signal. Detaching it
-removes a native listener without invoking user code. Test failure
+removes a native listener without invoking user code. The shared
+subscription type also accepts fallible cleanup actions, so a drop
+method must catch and report a failure even when its own action
+cannot fail. Test failure
 of the request before a response, completion of a leased iterator,
 and release after the first item. If a
 response is cloned, cancelling one reader leaves the other readable. Test

@@ -55,8 +55,9 @@ subscription attaches one owned listener and returns the shared
 standard numeric state: 0 for `CONNECTING`, 1 for `OPEN`, 2 for `CLOSING` and
 3 for `CLOSED`, matching the static constants. `send` has two typed
 overloads: a string sends UTF-8 text and a `Slice<uint8>` is copied into a
-binary frame before returning. Sending while not open fails with `Error` prefix
-`ERR_INVALID_STATE`.
+binary frame before returning. While `CONNECTING` either overload fails with `Error` prefix
+`ERR_INVALID_STATE`. In `CLOSING` or `CLOSED` it returns normally and
+discards the data. A send queued by an application can race peer closure.
 `bufferedAmount()` reports queued bytes. `close()` closes with normal closure.
 `close(code, reason)` validates a permitted close code (1000 or 3000-4999) and
 UTF-8 reason length, failing with `ERR_INVALID_ARG_VALUE`, and is idempotent
