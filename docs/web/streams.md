@@ -12,6 +12,11 @@ sink's outcome. Ending a task closes its own wait.
 
 ### Web streams
 
+`src/streams/model.ts` owns stream strategies, pipe options, callback
+records and read results on both targets. Controller names in this
+file are type imports. Each target defines the operations of its own
+controllers and stream endpoints.
+
 Concrete byte-oriented web stream globals. Chunks are `uint8[]`. There are no
 generic or untyped chunk streams and no `DuplexLike` wrapper. `node:stream`
 wrappers remain in `node-js`. Use `Readable.from(web.values())` and
@@ -307,6 +312,7 @@ reason, including empty text. Forward that reason unchanged to the pipe.
 - `contract/cases/streams/tee.out`, `contract/cases/streams/tee.ts`
 - `src/streams.mjs`, `src/streams.rules.json`, `src/streams.ts`
 - `src/streams/handles.rules.json`, `src/streams/handles.ts`
+- `src/streams/model.ts`
 
 ### Native callback lifetime
 

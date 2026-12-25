@@ -34,6 +34,7 @@
         "intl/relative-time-format",
         "intl/segmenter",
         "streams/handles",
+        "streams/model",
         "subscriptions/handle",
         "subscriptions/report",
         "timers/handles",

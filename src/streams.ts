@@ -12,6 +12,16 @@ import {
     NativeTransformStreamDefaultController
 } from "./streams/handles";
 
+import {
+    StreamStrategy, PipeToOptions, ReadableStreamSource, ReadableStreamReadResult,
+    WritableStreamSink, TransformStreamTransformer
+} from "./streams/model";
+
+export {
+    StreamStrategy, PipeToOptions, ReadableStreamSource, ReadableStreamReadResult,
+    WritableStreamSink, TransformStreamTransformer
+} from "./streams/model";
+
 declare class NativeWritableStream implements ImplicitlyCopyable {}
 declare class NativeTransformStream implements ImplicitlyCopyable {}
 declare class NativePipeAbort implements ImplicitlyCopyable {}
@@ -97,27 +107,6 @@ declare function nativePipeTo(
     preventClose: boolean, preventAbort: boolean, preventCancel: boolean, abortHandle: NativePipeAbort
 ): Task<void>;
 
-export class StreamStrategy implements ImplicitlyCopyable {
-    readonly highWaterMark: int64;
-    constructor(highWaterMark: int64) {
-        if (highWaterMark < 0) throw new Error("ERR_INVALID_ARG_VALUE: highWaterMark must be non-negative");
-        this.highWaterMark = highWaterMark;
-    }
-}
-
-export class PipeToOptions implements Copyable {
-    preventClose: boolean | null;
-    preventAbort: boolean | null;
-    preventCancel: boolean | null;
-    signal: AbortSignal | null;
-    constructor() {
-        this.preventClose = null;
-        this.preventAbort = null;
-        this.preventCancel = null;
-        this.signal = null;
-    }
-}
-
 export class ReadableStreamDefaultController implements Copyable {
     private readonly handle: NativeReadableStreamDefaultController;
     constructor(handle: NativeReadableStreamDefaultController) { this.handle = handle; }
@@ -125,26 +114,6 @@ export class ReadableStreamDefaultController implements Copyable {
     close(): void { nativeReadableControllerClose(this.handle); }
     error(message: string): void { nativeReadableControllerError(this.handle, message); }
     desiredSize(): int64 | null { return nativeReadableControllerDesiredSize(this.handle); }
-}
-
-export class ReadableStreamSource {
-    start: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
-    pull: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
-    cancel: ((reason: string) => Task<void>) | null;
-    constructor() {
-        this.start = null;
-        this.pull = null;
-        this.cancel = null;
-    }
-}
-
-export class ReadableStreamReadResult {
-    readonly done: boolean;
-    readonly value: uint8[] | null;
-    constructor(done: boolean, value: owned<uint8[] | null>) {
-        this.done = done;
-        this.value = move(value);
-    }
 }
 
 async function readFromReader(handle: NativeReadableStreamDefaultReader, lease: owned<Shared<StreamLifetime> | null>): Task<ReadableStreamReadResult> {
@@ -304,17 +273,6 @@ export class WritableStreamDefaultController implements Copyable {
     signal(): AbortSignal { return new AbortSignal(nativeWritableControllerSignal(this.handle)); }
 }
 
-export class WritableStreamSink {
-    write: ((chunk: owned<uint8[]>, controller: WritableStreamDefaultController) => Task<void>) | null;
-    close: (() => Task<void>) | null;
-    abort: ((reason: string) => Task<void>) | null;
-    constructor() {
-        this.write = null;
-        this.close = null;
-        this.abort = null;
-    }
-}
-
 export class WritableStreamDefaultWriter implements Copyable {
     private readonly handle: NativeWritableStreamDefaultWriter;
     constructor(handle: NativeWritableStreamDefaultWriter) { this.handle = handle; }
@@ -393,17 +351,6 @@ export class TransformStreamDefaultController implements Copyable {
     terminate(): void { nativeTransformControllerTerminate(this.handle); }
     error(message: string): void { nativeTransformControllerError(this.handle, message); }
     desiredSize(): int64 | null { return nativeTransformControllerDesiredSize(this.handle); }
-}
-
-export class TransformStreamTransformer {
-    start: ((controller: TransformStreamDefaultController) => Task<void>) | null;
-    transform: ((chunk: owned<uint8[]>, controller: TransformStreamDefaultController) => Task<void>) | null;
-    flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
-    constructor() {
-        this.start = null;
-        this.transform = null;
-        this.flush = null;
-    }
 }
 
 function wrapTransformStart(callback: owned<TransformPublicStart>): TransformStart {
