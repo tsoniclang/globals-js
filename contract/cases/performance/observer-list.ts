@@ -86,6 +86,8 @@ export function main(): void {
     entries.add(new PerformanceEntry("beta", "mark", 5.0, 0.0));
     const list = new PerformanceObserverEntryList(move(entries));
 
+    const filtered = list.getEntriesByType("measure");
+    assertSingle(filtered, "alpha", "measure", 2.0, 3.5);
     const all = list.getEntries();
     assertAll(all);
     const byName = list.getEntriesByName("alpha");

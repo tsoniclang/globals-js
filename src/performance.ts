@@ -214,14 +214,7 @@ export class PerformanceObserver {
         if (entryTypes === null) {
             throw new Error("ERR_INVALID_ARG_VALUE: options must contain either type or entryTypes");
         }
-        if (entryTypes.count === 0) {
-            throw new Error("ERR_INVALID_ARG_VALUE: entryTypes must not be empty");
-        }
-        let copied: string[] = [];
-        for (const entryType of entryTypes) {
-            copied.add(entryType);
-        }
-        nativePerformanceObserverObserveEntryTypes(this.handle, copied);
+        nativePerformanceObserverObserveEntryTypes(this.handle, entryTypes);
     }
 
     disconnect(this: mut<PerformanceObserver>): void {

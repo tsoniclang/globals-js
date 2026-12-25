@@ -102,7 +102,7 @@ async function check(name, folder, endpoint) {
         return output + errors + "exit " + code;
     }
     const wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
-    if (name === "subscriptions/listener-error.ts") {
+    if (name.endsWith("/listener-error.ts")) {
         if (code !== 1 || !errors.includes("Error: listener failure")) {
             return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
         }

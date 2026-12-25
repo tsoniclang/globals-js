@@ -46,11 +46,7 @@ export function nativePerformanceMark(name, hasStartTime, startTime, hasDetail, 
 }
 
 export function nativePerformanceMeasure(name) {
-    try {
-        return recordOf(performance.measure(name));
-    } catch (error) {
-        throw invalidValue(error, "Invalid performance measure");
-    }
+    return recordOf(performance.measure(name));
 }
 
 export function nativePerformanceMeasureByMarks(name, start, end) {
@@ -121,7 +117,7 @@ export function nativePerformanceObserverCreate(callback) {
 
 export function nativePerformanceObserverObserveEntryTypes(observer, entryTypes) {
     try {
-        observer.observe({ entryTypes: Array.from(entryTypes) });
+        observer.observe({ entryTypes });
     } catch (error) {
         throw invalidValue(error, "Invalid performance observer options");
     }

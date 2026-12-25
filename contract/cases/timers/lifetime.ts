@@ -16,6 +16,9 @@ export function main(): void {
     clearTimeout(null);
     const skip = setImmediate((): void => { console.log("unexpected immediate"); });
     clearImmediate(skip);
+    clearImmediate(null);
+    clearInterval(null);
+    if (skip.hasRef() || interval.hasRef() || timer.hasRef()) throw new Error("cleared reference");
     setImmediate((): void => { console.log("immediate"); });
     queueMicrotask((): void => { console.log("microtask"); });
     try { setTimeout((): void => { console.log("overflow"); }, 2147483648); }
