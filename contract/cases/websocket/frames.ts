@@ -56,7 +56,7 @@ export function main(): void {
     try {
         socket.value.send("early");
     } catch (error) {
-        earlyTextRejected = true;
+        earlyTextRejected = error.message.startsWith("ERR_INVALID_STATE:");
         console.log("early");
     }
     check(earlyTextRejected, "early text rejected");
@@ -65,7 +65,7 @@ export function main(): void {
     try {
         socket.value.send(payload);
     } catch (error) {
-        earlyBytesRejected = true;
+        earlyBytesRejected = error.message.startsWith("ERR_INVALID_STATE:");
     }
     check(earlyBytesRejected, "early bytes rejected");
 
@@ -87,11 +87,13 @@ export function main(): void {
     let removed = socket.value.onOpen(move((): void => {
         console.log("unexpected");
     }));
-    removed.close();
-    check(removed.isClosed(), "removed subscription");
-
     const opened = socket.value.onOpen((): void => { console.log("open"); });
     check(!opened.isClosed(), "opened subscription");
+    let after = socket.value.onError((failure: Error): void => { console.log("removed error listener"); });
+    after.close();
+    if (!after.isClosed() || opened.isClosed()) throw new Error("remove later listener");
+    removed.close();
+    check(removed.isClosed(), "removed subscription");
 
     const messages = socket.value.onMessage((event: WebSocketMessage): void => {
         if (is<string>(event.data)) {
@@ -115,6 +117,10 @@ export function main(): void {
         check(event.wasClean, "clean close");
         check(watch.isClosed() && errorWatch.isClosed(), "closed subscriptions");
         check(closing.value.readyState() === WebSocket.CLOSED, "closing state");
+        closing.value.send("closed");
+        const data: uint8[] = [1, 2];
+        closing.value.send(data);
+        check(closing.value.bufferedAmount() === 0, "data after close");
         closing.value.close();
         closing.value.close(1000, "again");
         const a = closing.value.onOpen((): void => { console.log("late open"); });

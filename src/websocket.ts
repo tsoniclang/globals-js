@@ -216,14 +216,14 @@ export class WebSocket {
     }
 
     send(data: string): void {
-        if (this.readyState() !== WebSocket.OPEN) {
+        if (this.readyState() === WebSocket.CONNECTING) {
             throw new Error("ERR_INVALID_STATE: WebSocket is not open");
         }
         nativeWebSocketSendText(this.handle, data);
     }
 
     send(data: Slice<uint8>): void {
-        if (this.readyState() !== WebSocket.OPEN) {
+        if (this.readyState() === WebSocket.CONNECTING) {
             throw new Error("ERR_INVALID_STATE: WebSocket is not open");
         }
         nativeWebSocketSendBytes(this.handle, data);

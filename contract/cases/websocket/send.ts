@@ -12,6 +12,10 @@ function send(endpoint: string, coded: boolean): void {
         if (coded) active.value.close(3001, "done");
         else active.value.close();
         if (active.value.readyState() !== WebSocket.CLOSING) throw new Error("not closing");
+        const before = active.value.bufferedAmount();
+        active.value.send("closing");
+        active.value.send(bytes);
+        if (active.value.bufferedAmount() !== before) throw new Error("queued after close");
     }));
     let removed = socket.value.onClose((event: WebSocketCloseEvent): void => {
         throw new Error("removed close listener called");
