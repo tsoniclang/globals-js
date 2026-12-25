@@ -12,24 +12,61 @@ What a library is, and which contents this one has, is in the specification of T
 - A name of the language, such as `Map`, is never declared here.
 - `Math` and `console` are classes with static functions and a private constructor. See [Math](web/math.md) for numeric constants and rest inputs.
 
-## 2. Directory structure
+## 2. Module map
 
-The [module tree](web/overview.md) lists every source file and module contract.
+A row names the sole owner of a decision. The folders contain its source
+files. Public entries stay at their import paths, including subpaths.
+The linker resolves native calls and rules by replacing the same module's
+`.ts` suffix with `.mjs` and `.rules.json`. These companions must stay
+beside the declaration. All other Tsonic source files appear in
+`tsonic.json` under `internal`. Every part lists the full paths it owns.
+The test column names installed clients, grouped by module.
 
-    tsonic.json                name, targets and private modules
-    package.json               @tsonic/globals-js
-    docs/
-      HLD.md                   responsibilities and public form
-      design.md                common rules
-      scope.md, scope/         checked public declarations
-      web/                     module contracts
-    src/
-      globals.ts               public js:globals entry
-      intl.ts                  public js:intl entry
-    contract/cases/            programs with their expected output
-    test/
-      scope.mjs                compares source exports to the scope
-      run.mjs                  builds and runs the cases, and compares their output
+| Layer | Module | Owns | May import | Folders | Public entries | Part | Tests |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| values | number | Numeric parsing and predicates | — | `src` | `src/number.ts` | `docs/web/number.md` | `contract/cases/number` |
+| values | base64 | Latin-1 and Base64 conversion | — | `src` | `src/base64.ts` | `docs/web/base64.md` | `contract/cases/base64` |
+| values | math | Numeric constants and operations | number | `src` | `src/math.ts` | `docs/web/math.md` | `contract/cases/math` |
+| values | uri | URI and component encoding, decoding and legacy escapes | — | `src` | `src/uri.ts` | `docs/web/uri.md` | `contract/cases/uri` |
+| values | clone | Copy of a copyable value | — | `src` | `src/clone.ts` | `docs/web/clone.md` | `contract/cases/clone` |
+| values | text | UTF-8 encoding and incremental decoding | — | `src` | `src/text.ts` | `docs/web/text.md` | `contract/cases/text` |
+| values | intl | Locales, formatting, collation and segmentation | — | `src`, `src/intl` | `src/intl.ts` | `docs/web/intl.md` | `contract/cases/intl` |
+| values | date | Calendar, time zones and date values | intl | `src`, `src/date` | `src/date.ts` | `docs/web/date.md` | `contract/cases/date` |
+| values | url | URL, search parameters and their shared state | — | `src`, `src/url` | `src/url.ts` | `docs/web/url.md` | `contract/cases/url` |
+| values | crypto | Key objects and cryptographic operations | — | `src`, `src/crypto` | `src/crypto.ts` | `docs/web/crypto.md` | `contract/cases/crypto` |
+| delivery | subscriptions | Subscription lifetime and delivery of listener errors | — | `src/subscriptions` | — | `docs/web/events.md` | `contract/cases/subscriptions` |
+| delivery | performance | Performance marks, measures and observers | — | `src` | `src/performance.ts` | `docs/web/performance.md` | `contract/cases/performance` |
+| delivery | abort | Cancellation signals, reasons and timeouts | subscriptions | `src`, `src/abort` | `src/abort.ts` | `docs/web/abort.md` | `contract/cases/abort` |
+| delivery | events | Event registration and dispatch | abort, performance, subscriptions | `src` | `src/events.ts` | `docs/web/events.md` | `contract/cases/events` |
+| delivery | timers | Timers and microtasks | — | `src`, `src/timers` | `src/timers.ts` | `docs/web/timers.md` | `contract/cases/timers` |
+| services | console | Console output and groups | — | `src` | `src/console.ts` | `docs/web/console.md` | `contract/cases/console` |
+| services | streams | Byte stream controllers, readers, writers and transforms | abort, subscriptions | `src`, `src/streams` | `src/streams.ts` | `docs/web/streams.md` | `contract/cases/streams` |
+| services | websocket | WebSocket messages and closing handshake | subscriptions | `src`, `src/websocket` | `src/websocket.ts` | `docs/web/websocket.md` | `contract/cases/websocket` |
+| services | fetch | Requests, responses, bodies, headers and form data | abort, streams, subscriptions, text, url | `src`, `src/fetch` | `src/fetch.ts` | `docs/web/fetch.md` | `contract/cases/fetch` |
+| exports | globals | Re-exports for js:globals | abort, base64, clone, console, crypto, date, events, fetch, math, number, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
+| tests | contract | Package structure, signatures and checked client uses | — | `test/contract` | — | `docs/design.md` | `test/contract` |
+| tests | native-crypto | Platform refusals on random values, digest and key export | crypto | `test/crypto` | — | `docs/web/crypto.md` | `test/crypto` |
+| tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/fetch` | — | `docs/web/fetch.md` | `test/fetch` |
+| tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
+| tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
+
+### Structure check
+
+`test/contract/structure.mjs` reads this map and the file lists below
+each module heading in the parts. Check files and folders in both
+directions, including clients, rules, native files and outputs. No
+file has two owners. Compare all package imports and re-exports against
+the allowed module edges. Reject cycles, including cycles in the map.
+The public entries must be exactly the files outside the private list.
+
+Use the limits in [the high-level design](HLD.md). The folder count
+groups companions by stem, including diagnostic expectations. Give
+every folder a subject. Reject `internal`, `misc`, `common` and
+`helpers` as folder names. Only the test runner and its tools can live
+in `test/support`. Group three units starting with one word under a
+folder named for that word and omit it from the unit names. Keep
+tests below `test` in their subject folders. The installed clients
+stand under `contract/cases`. Their module name matches the map.
 
 ## 3. JSON
 
@@ -43,22 +80,77 @@ They belong to the language: `/…/`, `RegExp` and `Match`. The rules are in par
 
 A `Date` is a whole number of milliseconds since the beginning of 1970 in UTC and does not change. It lies between -8,640,000,000,000,000 and 8,640,000,000,000,000. The calendar is computed in Tsonic with whole numbers. `Date.parse` reads `YYYY-MM-DD` and `YYYY-MM-DDTHH:MM`, with `:SS` and `.` and one to nine digits if wanted, and a zone, `Z`, `+HH:MM` or `-HH:MM`, for a text with a time. The zone is taken into account before the limits are checked. A text without a zone is read only if it has no time, and means UTC. A time needs a zone so that the result is independent of the host time zone. Digits behind the milliseconds are cut off before anything is computed, so `1969-12-31T23:59:59.9999Z` is -1. Years are taken as they are written, also in `UTC`: 99 means year 99. This keeps numeric construction consistent with the ISO year. Years have four digits, or a sign and six. Anything else, including a nonexistent day, yields `null` so callers can detect a bad date before any rollover. The [local time operations](web/date.md) use the host without changing these UTC rules.
 
+`src/date/local.ts` owns local construction for every target. Normalize
+the seven signed parts once using the shared calendar. Host operations
+resolve the zone at the resulting wall time and return the offset in
+seconds at a given instant. Preserve historical offsets through local
+calendar queries. Only `getTimezoneOffset` truncates to whole minutes.
+
 ## 6. Tests
 
-`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/programs` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/run.mjs` builds each program with the JavaScript library installed.
+`contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/globals` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/support/run.mjs` builds each program with the JavaScript library installed.
 
-Phase A requires the same clients and fixtures with the target and library
-installation selected separately. Read both checked scopes and compare
-all signatures in both directions under LINK08, including constructors,
-origins, ownership, access and abilities. Verify thread, retention, failure
-and cleanup rules at the native boundary. Account for every documented
-platform omission. The JavaScript runner alone does not check other targets.
+The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#installed-clients)
+applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
+target. The same runner generates `url/platform.ts` and its expected results
+from Node. `test/support/date.mjs` supplies `date/zone.ts` and its direct Node
+control for the active time zone, including transitions and range edges.
+The runner starts and closes the local fetch and WebSocket fixtures, and
+checks output, error output and exit status. It checks the provider's exact
+pending clients and missing modules against the full inventory. Pending
+clients run and count separately until their dependencies are available.
+
+`test/contract/scope.mjs` checks the provider against the same declaration pages and
+the `js:globals` and `js:intl` exports in both directions under LINK08. Compare each overload,
+constructors, field order, ownership, origins, access and abilities. Verify
+the native thread, retention, failure and cleanup rules. A documented
+platform omission requires its own reason.
+
+Check the registration order of two listeners in `events/immediate.ts`,
+signal propagation in `events/combined.ts`, and event option values in
+`events/listeners.ts`. Exercise stream controller calls, both directions
+of failure propagation and the output produced at flush in
+`streams/controllers.ts` and `streams/flush.ts`.
+
+### Shared client coverage
+
+Each public function, overload, constructor, method, field or constant
+requires a use in a checked common client. Aliases share the declaration
+they forward. Type names and headings alone do not count. A field read
+or write counts. A client release of a class value counts its release
+hook. Its source position starts at the `@drop` annotation, as in the
+checked declaration. An interface member requires a call through that interface or a bound
+that includes it. A call through the class counts the class member.
+
+A declaration with an input type outside the public module exports,
+including a type inside another input, may require a call inside the
+library. This exception applies only when no public declaration supplies
+a value of that type. Count an actual call to that declaration reachable
+from the checked client. Other declarations require client uses. The
+closed bodies establish reachability. Ordinary, limit and error cases
+still have to run.
+
+Once per full JavaScript run, `test/support/run.mjs` supplies the exact client
+sources, including generated programs, to the test reader in
+`tsonic-js/test/support/uses.mjs`. `TSONIC_USES` may name another copy of
+this script. `TSONIC_ROOT` names the compiler checkout. Without these
+overrides both projects are siblings of this package. The reader uses the Tsonic compiler's
+selected calls, fields and constants. `test/contract/scope.mjs` matches each by
+declaring module and source offset. An interface call uses the source offset of the interface name
+and the ordered slot. A target that the compiler cannot identify counts for
+no declaration. No target-specific provider repeats this check.
+
+`test/contract/uncovered.json` lists outstanding signatures by defining file.
+Reject missing, duplicate, stale or already covered entries. Report
+covered and outstanding totals independently of client execution results.
+Each completed group removes its outstanding entries. The completed
+suite leaves the list empty.
 
 ## 7. Files and handles
 
 `src/globals.ts` re-exports each global name once. `src/intl.ts` owns the
 separate public `js:intl` module. Each group listed in
-[the tree](web/overview.md) owns its public Tsonic classes and functions,
+[the map](#2-module-map) owns its public Tsonic classes and functions,
 the minimum native calls and their rules. New private helper modules belong
 in `internal` in `tsonic.json`. No private constructor accepts a platform
 value from a caller. A class returned by the host stays behind a typed
@@ -66,7 +158,7 @@ handle. A close, abort or removal applies to that handle across all aliases.
 The program thread invokes stored, owned callbacks. Host-only values never
 become platform types in a public signature.
 
-`test/scope.mjs` compares names and complete public signatures in both
+`test/contract/scope.mjs` compares names and complete public signatures in both
 directions, including class members and the exports of `globals.ts`.
 Cases check ordinary use, limits and errors, including cleanup on early exit.
 
@@ -91,8 +183,23 @@ the required compiler features against the build that implements them.
 
 ## 9. Portable sources
 
-The calendar and ISO routines in `src/date/calendar.ts` and `src/date/iso.ts`
+The calendar, ISO and local routines in `src/date/calendar.ts`, `src/date/iso.ts` and `src/date/local.ts`
 and the copy operation in `src/clone.ts` are independent of a platform.
 Other implementations can verify their copies byte for byte. Keep the
 clock, time zone conversion and host services in their respective native
 operations. Do not split a host-backed class solely to share a declaration.
+
+### Files of contract
+
+- `test/contract/scope.mjs`
+- `test/contract/structure.mjs`
+- `test/contract/uncovered.json`
+
+### Files of support
+
+- `test/support/date.mjs`
+- `test/support/fetch.mjs`
+- `test/support/run.mjs`
+- `test/support/url-cases.mjs`
+- `test/support/urls.mjs`
+- `test/support/websocket.mjs`

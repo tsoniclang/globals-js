@@ -1,7 +1,7 @@
 // Owns Duration, DurationFormat, options and resolved options over the platform Intl.DurationFormat.
-import { IntlPart, partsFromNative } from "./common";
-import type { NativeIntlPart } from "./common";
-import { emptyLocales, oneLocale } from "./shared";
+import { IntlPart, partsFromNative } from "./parts";
+import type { NativeIntlPart } from "./parts";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeDurationFormat implements ImplicitlyCopyable {
 }

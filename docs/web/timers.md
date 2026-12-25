@@ -26,7 +26,7 @@ export function queueMicrotask(callback: owned<() => void>): void;
 ```
 
 ```ts
-// src/internal/timers.ts (internal handle, not exported from globals.ts)
+// src/timers/handles.ts (internal handle, not exported from globals.ts)
 export declare class NativeTimer implements ImplicitlyCopyable {
     private constructor();
 }
@@ -36,19 +36,19 @@ export declare class NativeTimer implements ImplicitlyCopyable {
 `setInterval` repeats until cancelled, and `setImmediate` runs in the check
 phase, with no guaranteed order relative to an independent timeout. `queueMicrotask` runs before the next macrotask and cannot be
 cancelled. Delays are `uint32` milliseconds. Zero uses the native minimum
-delay. A delay above 2147483647 fails synchronously with `Error` prefix
-`ERR_OUT_OF_RANGE`. `Timer.refresh()` restarts an active timeout or interval
+delay. Node schedules a delay above 2147483647 at one millisecond and emits
+`TimeoutOverflowWarning`. Pass the delay to Node unchanged. `Timer.refresh()` restarts an active timeout or interval
 without changing its callback. It has no effect after cancellation or after a
-one-shot timer fires. `unref()` allows the process to exit while the timer is
+one-shot timer fires because the owned callback is released on completion. `unref()` allows the process to exit while the timer is
 pending, and `ref()` restores the default. `cancel()` and the matching `clear*`
 are idempotent. `cancelled()` is true after cancellation. Clearing an already
-cleared timer is harmless. Every timer callback has signature `() => void`.
+cleared timer or a null handle is harmless. A cleared handle reports `hasRef() === false`. Every timer callback has signature `() => void`.
 There are no value callback variants. Supply data through the callback's
 captures.
 
 **Ownership and errors.** `Timer` is a handle, and `cancel()` is its explicit
 end. Programs obtain a `Timer` only from the timer functions through the typed
-internal handle in `src/internal/timers.ts`. The event loop keeps a pending
+internal handle in `src/timers/handles.ts`. The event loop keeps a pending
 timer until it fires or is cancelled. The callback is owned until completion
 or cancellation. No loan may cross a timer callback. Errors in a callback are
 uncaught platform errors and do not reach the scheduler. Valid calls never
@@ -75,4 +75,10 @@ no cancellation, as in the standard global.
 
 **Required checks.** timeout order, interval cancel, immediate cancel, microtask
 before immediate, unref does not hold process, refresh interval, zero delay,
-delay out of range, clear null.
+overflow schedules a short delay, clear null.
+
+### Files of timers
+
+- `contract/cases/timers/lifetime.out`, `contract/cases/timers/lifetime.ts`
+- `src/timers.mjs`, `src/timers.rules.json`, `src/timers.ts`
+- `src/timers/handles.mjs`, `src/timers/handles.rules.json`, `src/timers/handles.ts`

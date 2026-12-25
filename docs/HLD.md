@@ -30,3 +30,44 @@ source files and testing. The public form includes ownership, thread
 requirements, failure timing and cleanup. Each deliberate difference
 from JavaScript has a reason on the relevant module page and applies on
 every target.
+
+## Layers and dependencies
+
+The [module map](design.md#2-module-map) assigns decisions, imports,
+source paths, public entries and installed clients. Imports within a
+layer follow the map and cannot form a cycle. Each layer can use the
+preceding layers. A bare platform import goes to the host.
+
+1. Values own data conversions, records and their host operations.
+2. Delivery owns callbacks, cancellation, observation and time.
+3. Services consume these facilities for output, streams and network I/O.
+4. Exports assemble the globals entry without implementing operations.
+
+Subscription lifetime belongs to the delivery layer below both event
+dispatch and abort signals. Both reuse the same handle and class.
+The events entry re-exports the class.
+
+
+The test layer runs installed programs and checks the package contract.
+Product modules never depend on it. Each source, test and design file
+has at most 600 lines, preferably at most 500. A folder holds at most
+20 units directly, preferably at most 15. An implementation, native file,
+rules and expected output with one stem count as one unit. Subfolders
+do not count.
+
+## Excluded JavaScript globals
+
+These boundaries apply across targets. A covered operation that a target has yet to implement remains in its scope.
+
+| Names and operations | Reason |
+| --- | --- |
+| Arrays, `Map`, `Set`, strings, numbers, errors, regular expressions | The language supplies these types and operations. |
+| `Promise`, `Atomics`, `SharedArrayBuffer` | The language supplies tasks, atomic operations and shared storage. |
+| `JSON` | Typed JSON belongs to `@tsonic/json`. |
+| `process`, `Buffer`, `MessageChannel`, `BroadcastChannel` | The `node:` library provides these facilities. |
+| `Object`, `Function`, `Symbol`, `Proxy`, `Reflect`, `eval`, `globalThis`, `require` | Dynamic JavaScript object access, evaluation and loading cannot be expressed by the portable interface. |
+| `WeakMap`, `WeakSet`, `FinalizationRegistry` | Their JavaScript garbage collector semantics cannot be guaranteed across targets. |
+| `CustomEvent`, `DOMException`, specialized event classes | The library uses simpler event values and language errors. The supported event types are in the [scope](scope.md). |
+| Typed arrays, `DataView`, `BigInt` | The public interface uses simpler typed collections, slices and numeric values. |
+| `navigator`, web storage, `WebAssembly`, `TextEncoderStream`, `TextDecoderStream`, `URLPattern`, `Temporal` | These APIs are outside the selected public surface. |
+| Byte streams that use a buffer supplied by the reader | The streams contract excludes this form of reading. |

@@ -1,11 +1,12 @@
-// Owns Event, EventTarget and the shared EventSubscription in pure Tsonic.
-import { reportError } from "./internal/reporterror";
+// Owns Event and EventTarget in pure Tsonic.
+import { reportError } from "./subscriptions/report";
 import { performance } from "./performance";
 import type { AbortSignal } from "./abort";
 import {
+    EventSubscription,
     closedSubscriptionHandle,
     SubscriptionHandle
-} from "./internal/events";
+} from "./subscriptions/handle";
 
 export class EventInit {
     bubbles: boolean | null;
@@ -139,21 +140,22 @@ class ListenerEntry {
     readonly once: boolean;
     readonly callback: Shared<ListenerCallback>;
     readonly subscription: EventSubscription;
-    signalLink: EventSubscription | null;
+    readonly signalLink: EventSubscription | null;
 
     constructor(
         id: uint32,
         type: string,
         once: boolean,
         callback: Shared<ListenerCallback>,
-        subscription: EventSubscription
+        subscription: EventSubscription,
+        signalLink: owned<EventSubscription | null>
     ) {
         this.id = id;
         this.type = type;
         this.once = once;
         this.callback = copy(callback);
         this.subscription = copy(subscription);
-        this.signalLink = null;
+        this.signalLink = move(signalLink);
     }
 }
 
@@ -204,59 +206,18 @@ function allocateId(state: Shared<Mutex<TargetState>>): uint32 {
     return id;
 }
 
-function addEntry(
-    state: Shared<Mutex<TargetState>>,
-    id: uint32,
-    type: string,
-    once: boolean,
-    callback: Shared<ListenerCallback>,
-    subscription: EventSubscription
-): void {
-    const entry = new ListenerEntry(id, type, once, callback, subscription);
-    {
-        using guard = state.value.lock();
-        guard.value.entries.add(move(entry));
-    }
-}
-
-function setSignalLink(
-    state: Shared<Mutex<TargetState>>,
-    id: uint32,
-    link: EventSubscription
-): void {
-    {
-        using guard = state.value.lock();
-        let i: uint32 = 0;
-        while (i < guard.value.entries.count) {
-            if (guard.value.entries[i].id === id) {
-                guard.value.entries[i].signalLink = copy(link);
-                break;
-            }
-            i += 1;
-        }
-    }
-}
-
 function detachEntry(weak: Weak<Mutex<TargetState>>, id: uint32): void {
     const state = weak.upgrade();
     if (state === null) return;
-    let removed: ListenerEntry | null = null;
+    let removed: ListenerEntry;
     {
         using guard = state.value.lock();
         let i: uint32 = 0;
-        while (i < guard.value.entries.count) {
-            if (guard.value.entries[i].id === id) {
-                removed = guard.value.entries.remove(i);
-                break;
-            }
-            i += 1;
-        }
+        // Only this entry's first close can remove it.
+        while (guard.value.entries[i].id !== id) i += 1;
+        removed = guard.value.entries.remove(i);
     }
-    if (removed !== null) {
-        if (removed.signalLink !== null) {
-            closeSubscriptionValue(removed.signalLink);
-        }
-    }
+    if (removed.signalLink !== null) closeSubscriptionValue(removed.signalLink);
 }
 
 function addListener(
@@ -277,19 +238,19 @@ function addListener(
         detachEntry(weakState, entryId);
     }));
     const subscription = new EventSubscription(handle);
-    addEntry(state, id, type, once, callback, subscription);
+    let link: EventSubscription | null = null;
     if (signal !== null) {
         let mutableSignal: AbortSignal = signal;
         const eventHandle = copy(handle);
         const abortListener = move((): void => {
             eventHandle.close();
         });
-        const link = mutableSignal.onAbort(move(abortListener));
-        if (link.isClosed()) {
-            closeSubscriptionValue(subscription);
-        } else {
-            setSignalLink(state, id, link);
-        }
+        link = mutableSignal.onAbort(move(abortListener));
+    }
+    const entry = new ListenerEntry(id, type, once, callback, subscription, move(link));
+    {
+        using guard = state.value.lock();
+        guard.value.entries.add(move(entry));
     }
     return move(subscription);
 }
@@ -343,18 +304,4 @@ export class EventTarget implements Copyable {
     }
 }
 
-export class EventSubscription implements Copyable {
-    private readonly handle: SubscriptionHandle;
-
-    constructor(handle: SubscriptionHandle) {
-        this.handle = copy(handle);
-    }
-
-    close(this: mut<EventSubscription>): void {
-        this.handle.close();
-    }
-
-    isClosed(): boolean {
-        return this.handle.isClosed();
-    }
-}
+export { EventSubscription } from "./subscriptions/handle";

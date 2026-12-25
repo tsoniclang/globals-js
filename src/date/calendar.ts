@@ -4,7 +4,7 @@ function isLeapYear(year: int32): boolean {
     return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
-function floorDiv(a: int64, b: int64): int64 {
+export function floorDiv(a: int64, b: int64): int64 {
     const q = a / b;
     const r = a % b;
     if (r !== 0 && a < 0) return q - 1;
@@ -17,7 +17,6 @@ function floorMod64(a: int64, b: int64): int64 {
 }
 
 function daysInMonth(year: int32, month: int32): int32 {
-    if (month < 1 || month > 12) return 0;
     if (month === 2) {
         if (isLeapYear(year)) return 29;
         return 28;

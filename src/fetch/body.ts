@@ -1,14 +1,14 @@
 // Owns the cancellation guard holders and guarded body sequence for fetch.
-import type { StreamLifetime } from "../internal/streams";
-import { reportError } from "../internal/reporterror";
+import type { StreamLifetime } from "../streams/handles";
+import { reportError } from "../subscriptions/report";
 import type { AbortSignal } from "../abort";
-import type { EventSubscription } from "../events";
-import { abortMessage } from "./helpers";
+import type { EventSubscription } from "../subscriptions/handle";
+import { abortMessage } from "./validation";
 import type {
     NativeFetchGuard,
     NativeRequest,
     NativeResponse
-} from "../internal/fetch";
+} from "./handles";
 
 declare function nativeFetchGuardCreate(): NativeFetchGuard;
 declare function nativeRequestGuard(request: NativeRequest): NativeFetchGuard;
@@ -53,8 +53,10 @@ export class BodyHold implements StreamLifetime {
         this.signal = signal;
         this.subscription = null;
         if (signal !== null) {
-            if (signal.aborted()) cancelGuard(handle, abortMessage(signal));
-            else {
+            if (signal.aborted()) {
+                // A listener installed before fetch can clone during abort delivery.
+                cancelGuard(handle, abortMessage(signal));
+            } else {
                 let source = copy(signal);
                 const watched = copy(signal);
                 const target = handle;

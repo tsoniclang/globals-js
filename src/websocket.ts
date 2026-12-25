@@ -1,11 +1,10 @@
 // Owns WebSocket and its typed connection snapshots over the platform global.
-import { reportError } from "./internal/reporterror";
-import { EventSubscription } from "./events";
-import { SubscriptionHandle, closedSubscriptionHandle } from "./internal/events";
+import { reportError } from "./subscriptions/report";
+import { EventSubscription, SubscriptionHandle, closedSubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeWebSocket,
     NativeWebSocketListener
-} from "./internal/websocket";
+} from "./websocket/handles";
 
 declare function nativeWebSocketCreate(url: string, protocols: string[]): NativeWebSocket;
 declare function nativeWebSocketUrl(socket: NativeWebSocket): string;
@@ -217,14 +216,14 @@ export class WebSocket {
     }
 
     send(data: string): void {
-        if (this.readyState() !== WebSocket.OPEN) {
+        if (this.readyState() === WebSocket.CONNECTING) {
             throw new Error("ERR_INVALID_STATE: WebSocket is not open");
         }
         nativeWebSocketSendText(this.handle, data);
     }
 
     send(data: Slice<uint8>): void {
-        if (this.readyState() !== WebSocket.OPEN) {
+        if (this.readyState() === WebSocket.CONNECTING) {
             throw new Error("ERR_INVALID_STATE: WebSocket is not open");
         }
         nativeWebSocketSendBytes(this.handle, data);
@@ -242,7 +241,7 @@ export class WebSocket {
         if (code !== 1000 && (code < 3000 || code > 4999)) {
             throw new Error("ERR_INVALID_ARG_VALUE: Invalid WebSocket close code");
         }
-        if (reason.toBytes().count > 123) {
+        if (reason.byteCount > 123) {
             throw new Error("ERR_INVALID_ARG_VALUE: WebSocket close reason is too long");
         }
         nativeWebSocketCloseWithCode(this.handle, code, reason);

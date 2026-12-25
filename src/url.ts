@@ -1,5 +1,5 @@
 // Owns URL, URLSearchParams and URLSearchParamsEntry over the platform globals.
-import type { NativeURL, NativeURLSearchParams } from "./internal/url";
+import type { NativeURL, NativeURLSearchParams } from "./url/handles";
 
 declare function nativeCreateURL(input: string): NativeURL;
 declare function nativeCreateURLWithBase(input: string, base: string): NativeURL;

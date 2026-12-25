@@ -3,7 +3,7 @@ import { ReadableStream } from "../streams";
 import type {
     NativeFormData,
     NativeResponse
-} from "../internal/fetch";
+} from "./handles";
 import { ResponseInit } from "./model";
 import { Blob, Headers, recordsOf, headersFromRecords } from "./entities";
 import type { HeaderRecord } from "./entities";
@@ -13,7 +13,7 @@ import {
     createResponseGuard,
     guardedSequence
 } from "./body";
-import { decodeUtf8 } from "./helpers";
+import { decodeUtf8 } from "./validation";
 import { FormData, nativeFormFromPublic, parseFormData } from "./formdata";
 
 type ResponseDetails = {
@@ -270,33 +270,46 @@ export class Response {
         return nativeResponseUsed(this.handle);
     }
 
+    private transfer(this: mut<Response>): { sequence: AsyncSequence<uint8[]>, hold: BodyHold } {
+        const hold = replace(this.guard, null);
+        if (hold === null) throw new Error("ERR_BODY_USED: The body has already been used");
+        let sequence: AsyncSequence<uint8[]>;
+        try {
+            sequence = nativeResponseTakeSequence(this.handle);
+        } catch (error) {
+            this.guard = move(hold);
+            throw move(error);
+        }
+        return { sequence: move(sequence), hold: move(hold) };
+    }
+
+    private reading(): ReadCancel {
+        if (this.guard === null) throw new Error("ERR_BODY_USED: The body has already been used");
+        return this.guard.reading();
+    }
+
     body(this: mut<Response>): ReadableStream | null {
         if (!nativeResponseHasBody(this.handle)) return null;
-        let sequence = nativeResponseTakeSequence(this.handle);
-        const hold = replace(this.guard, null);
-        if (hold === null) return ReadableStream.from(move(sequence));
+        const { sequence, hold } = this.transfer();
         return new ReadableStream(move(sequence), move(hold));
     }
 
     values(this: mut<Response>): AsyncSequence<uint8[]> | null {
         if (!nativeResponseHasBody(this.handle)) return null;
-        let sequence = nativeResponseTakeSequence(this.handle);
-        const hold = replace(this.guard, null);
-        if (hold === null) return move(sequence);
+        const { sequence, hold } = this.transfer();
         let wrapped = guardedSequence(move(sequence), move(hold));
         return move(wrapped);
     }
 
     async bytes(this: mut<Response>): Task<uint8[]> {
         const handle = this.handle;
-        let active: ReadCancel | null = null;
-        if (this.guard !== null) active = this.guard.reading();
+        let active = this.reading();
         try {
             const data = await nativeResponseReadAll(handle);
-            if (active !== null) active.finish();
+            active.finish();
             return move(data);
         } catch (error) {
-            if (active !== null) active.complete();
+            active.complete();
             throw move(error);
         }
     }
@@ -322,30 +335,27 @@ export class Response {
     }
 
     clone(this: mut<Response>): Response {
-        if (this.bodyUsed()) {
+        if (this.guard === null || this.bodyUsed()) {
             throw new Error("ERR_BODY_USED: Cannot clone a Response whose body has been consumed");
         }
         const handle = nativeResponseClone(this.handle);
         const guard = createResponseGuard(handle);
-        const watch = this.guard === null ? null : this.guard.signal;
+        const watch = this.guard.signal;
         return new Response(handle, new BodyHold(guard, watch));
     }
 
     async readChunk(this: mut<Response>): Task<uint8[] | null> {
         const handle = this.handle;
-        let active: ReadCancel | null = null;
-        if (this.guard !== null) active = this.guard.reading();
+        let active = this.reading();
         try {
             const result = await nativeResponseReadChunk(handle);
             const { done, value } = move(result);
-            if (active !== null) {
-                if (done) active.finish();
-                else active.complete();
-            }
+            if (done) active.finish();
+            else active.complete();
             if (done) return null;
             return move(value);
         } catch (error) {
-            if (active !== null) active.complete();
+            active.complete();
             throw move(error);
         }
     }

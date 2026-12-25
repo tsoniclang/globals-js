@@ -87,7 +87,7 @@ arrays and texts are owned copies. No bytes are retained. The constructor and hr
 Other setters keep the platform behavior, including ignored changes. Array
 accessors do not fail.
 
-The handle constructor receives the private `internal/url` type from the URL
+The handle constructor receives the private `url/handles` type from the URL
 wrapper, so callers cannot manufacture a live view.
 
 **JavaScript implementation.** `url.mjs` calls global `URL` and `URLSearchParams`, maps
@@ -103,9 +103,15 @@ target and not needed by current programs. `URL.createObjectURL` and
 `node:url`/`node:buffer` modules of `node-js`. They are not duplicated here.
 Protocol registration is not offered.
 
-**Installed clients.** `contract/cases/url` contains `live.ts`.
 The runner also generates `url/platform.ts`.
 
 **Required checks.** parse absolute, parse relative base, invalid url, can
 parse, href components, search params live, search params sort, search params
 entries, url setter mutation, search params mutation.
+
+### Files of url
+
+- `contract/cases/url/components.out`, `contract/cases/url/components.ts`
+- `contract/cases/url/live.out`, `contract/cases/url/live.ts`
+- `src/url.mjs`, `src/url.rules.json`, `src/url.ts`
+- `src/url/handles.rules.json`, `src/url/handles.ts`

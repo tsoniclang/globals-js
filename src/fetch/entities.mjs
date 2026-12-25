@@ -10,12 +10,9 @@ export {
     nativeHeadersGetSetCookie,
     nativeHeadersEntries,
     nativeBlobCreateBytes,
-    nativeFileCreate,
     nativeBlobSize,
     nativeBlobType,
     nativeBlobReadBytes,
     nativeBlobStream,
-    nativeBlobSlice,
-    nativeFileName,
-    nativeFileLastModified
+    nativeBlobSlice
 } from "../fetch.mjs";

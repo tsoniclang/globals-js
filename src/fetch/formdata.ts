@@ -1,10 +1,10 @@
 // Owns FormData over its native entry handle and form-data parsing.
-import { FetchInput } from "../internal/fetch";
-import type { NativeFormData, NativeBlob } from "../internal/fetch";
+import { FetchInput } from "./handles";
+import type { NativeFormData, NativeBlob } from "./handles";
 import type { Blob, File } from "./entities";
 import { FormDataEntry } from "./model";
 
-type FormMeta = { name: string, text: string | null, bytes: boolean, fileName: string | null };
+type FormMeta = { name: string, text: string | null, fileName: string | null };
 
 declare function nativeFormDataEmpty(): NativeFormData;
 declare function nativeFormDataAppendText(form: NativeFormData, name: string, text: string): void;
@@ -103,7 +103,7 @@ export class FormData implements ImplicitlyCopyable {
         const metas = nativeFormDataEntries(this.handle);
         for (let i: uint32 = 0; i < metas.count; i += 1) {
             if (metas[i].name === name) {
-                if (metas[i].bytes) return nativeFormDataBytesAt(this.handle, i);
+                if (metas[i].text === null) return nativeFormDataBytesAt(this.handle, i);
                 return null;
             }
         }
@@ -119,7 +119,7 @@ export class FormData implements ImplicitlyCopyable {
             if (meta.text !== null) {
                 let item: string | uint8[] = meta.text;
                 result.add(move(item));
-            } else if (meta.bytes) {
+            } else {
                 let item: string | uint8[] = nativeFormDataBytesAt(this.handle, i);
                 result.add(move(item));
             }
@@ -145,7 +145,7 @@ export class FormData implements ImplicitlyCopyable {
             const meta = metas[i];
             if (meta.text !== null) {
                 result.add(new FormDataEntry(meta.name, meta.text, null, null));
-            } else if (meta.bytes) {
+            } else {
                 const bytes = nativeFormDataBytesAt(this.handle, i);
                 result.add(new FormDataEntry(meta.name, null, bytes, meta.fileName));
             }

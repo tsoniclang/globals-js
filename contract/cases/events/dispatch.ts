@@ -1,6 +1,31 @@
-import { Event, EventInit, EventTarget, AddEventListenerOptions, console } from "js:globals";
+import { Event, EventInit, EventTarget, AddEventListenerOptions, AbortController, EventSubscription, console } from "js:globals";
+
+function released(): EventSubscription {
+    let target = new EventTarget();
+    return target.addEventListener("event", (event: mut<Event>): void => { console.log("unexpected"); });
+}
+
+function closeDuringDispatch(): void {
+    let target = new EventTarget();
+    let controller = new AbortController();
+    let options = new AddEventListenerOptions();
+    options.signal = controller.signal;
+    const first = target.addEventListener("change", move((event: mut<Event>): void => {
+        let owner = controller;
+        owner.abort();
+    }));
+    const other = target.addEventListener("other", (event: mut<Event>): void => { console.log("wrong type"); });
+    const last = target.addEventListener("change", (event: mut<Event>): void => { console.log("removed"); }, options);
+    let changed = new Event("change", new EventInit());
+    if (changed.cancelable || !target.dispatchEvent(changed)) throw new Error("dispatch");
+    if (first.isClosed() || other.isClosed() || !last.isClosed()) throw new Error("abort during delivery");
+    let detached = released();
+    detached.close();
+    if (!detached.isClosed()) throw new Error("released target");
+}
 
 export function main(): void {
+    closeDuringDispatch();
     let target = new EventTarget();
     let options = new AddEventListenerOptions();
     options.once = true;

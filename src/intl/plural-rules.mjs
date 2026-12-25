@@ -3,14 +3,14 @@ import {
     checkedLocaleTags,
     invalidValueFailure,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreatePluralRules(locales, options) {
     const tags = checkedLocaleTags(locales);
     try {
         return new Intl.PluralRules(tags, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid plural rules options");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -22,7 +22,7 @@ export function nativePluralRulesSelectRange(plural, start, end) {
     try {
         return plural.selectRange(start, end);
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid plural rules range");
+        throw invalidValueFailure(error);
     }
 }
 

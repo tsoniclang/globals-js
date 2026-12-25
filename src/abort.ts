@@ -1,12 +1,11 @@
 // Owns AbortController, AbortSignal and their native platform bridge declarations.
-import { reportError } from "./internal/reporterror";
-import { EventSubscription } from "./events";
-import { closedSubscriptionHandle, SubscriptionHandle } from "./internal/events";
+import { reportError } from "./subscriptions/report";
+import { EventSubscription, closedSubscriptionHandle, SubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeAbortController,
     NativeAbortListener,
     NativeAbortSignal
-} from "./internal/abort";
+} from "./abort/handles";
 
 declare function nativeCreateAbortController(): NativeAbortController;
 declare function nativeAbortControllerSignal(controller: NativeAbortController): NativeAbortSignal;
@@ -58,9 +57,6 @@ export class AbortSignal implements ImplicitlyCopyable {
     }
 
     static timeout(milliseconds: uint32): AbortSignal {
-        if (milliseconds > 2147483647) {
-            throw new Error("ERR_OUT_OF_RANGE: The delay must be at most 2147483647 milliseconds");
-        }
         return new AbortSignal(nativeAbortSignalTimeout(milliseconds));
     }
 

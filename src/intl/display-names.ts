@@ -1,5 +1,5 @@
 // Owns DisplayNames, its options and resolved options over the platform Intl.DisplayNames.
-import { oneLocale } from "./shared";
+import { oneLocale } from "./options";
 
 declare class NativeDisplayNames implements ImplicitlyCopyable {
 }
@@ -84,9 +84,6 @@ function displayNamesOptionsOf(options: DisplayNamesOptions): NativeDisplayNames
     if (languageDisplay !== null && languageDisplay !== "dialect"
         && languageDisplay !== "standard") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid display names languageDisplay");
-    }
-    if (languageDisplay !== null && type !== "language") {
-        throw new Error("ERR_INVALID_ARG_VALUE: languageDisplay requires language type");
     }
     return {
         type: type,

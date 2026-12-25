@@ -1,17 +1,12 @@
 // Owns the JavaScript natives for Segmenter over the platform Intl.Segmenter.
 import {
     checkedLocaleTags,
-    invalidValueFailure,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateSegmenter(locales, options) {
     const tags = checkedLocaleTags(locales);
-    try {
-        return new Intl.Segmenter(tags, platformOptions(options));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid segmenter options");
-    }
+    return new Intl.Segmenter(tags, platformOptions(options));
 }
 
 export function nativeSegmenterSegment(segmenter, text) {

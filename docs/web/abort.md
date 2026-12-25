@@ -27,7 +27,7 @@ export class AbortSignal implements ImplicitlyCopyable {
 ```
 
 ```ts
-// src/internal/abort.ts (internal handle, not exported from globals.ts)
+// src/abort/handles.ts (internal handle, not exported from globals.ts)
 export declare class NativeAbortSignal implements ImplicitlyCopyable {
     private constructor();
 }
@@ -43,8 +43,8 @@ listeners added to an aborted signal are not called. `reason()` is `null`
 before abort. `AbortSignal.abort()` returns an already aborted signal.
 `AbortSignal.timeout` aborts after the delay with reason `TimeoutError` and
 follows the timer delay rules in `timers.md`: zero uses the native minimum
-delay, and a delay above 2147483647 fails synchronously with `Error` prefix
-`ERR_OUT_OF_RANGE`. `AbortSignal.any` returns a signal that aborts when the
+delay, and a delay above 2147483647 schedules a one-millisecond timer with
+a `TimeoutOverflowWarning` from Node. `AbortSignal.any` returns a signal that aborts when the
 first input signal aborts, with that signal's reason text. An already aborted
 input makes the result aborted immediately with the first aborted input's
 reason. Empty input returns a signal that never aborts. `throwIfAborted()`
@@ -57,7 +57,7 @@ no explicit close. Copies name the same controller or signal. `abort` is the
 operation that changes state and never fails. Listeners are owned callbacks
 called on the program thread. They must not capture or move a loan across the
 callback boundary. The subscription closes before the callback runs. Each listener error goes
-to the shared `internal/reporterror` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
+to the shared `subscriptions/report` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
 cancelled by closing a subscription. The timer ends when it fires.
 `AbortSignal.any` reads the input slice synchronously. The returned signal owns
 its platform composition handle, input signals keep their existing owners, and
@@ -69,10 +69,14 @@ reachable.
 `AbortSignal`, its `abort`, `timeout` and `any` operations. It returns typed
 native handles for controller and signal objects and one native removal token
 for a listener. The token is passed through the internal
-`src/internal/events.ts` handle so the returned object is the shared pure
+`src/subscriptions/handle.ts` handle so the returned object is the shared pure
 Tsonic `EventSubscription`. Its rules state listener callbacks are owned, called
 later once, on the program thread, with native error handling. Signal queries
-do not fail. `throwIfAborted` may fail with the documented message.
+do not fail. An aborted reason is the supplied string or a timeout
+exception with its name. The platform removes a once listener before
+invocation. The token releases the listener and signal then, or when an
+active subscription closes. Its shared closed flag allows one removal.
+`throwIfAborted` may fail with the documented message.
 
 **Omissions.** `onabort` as a writable property is replaced by `onAbort`. A
 custom abort reason type is not exposed because Tsonic signals carry no
@@ -80,8 +84,15 @@ unconstrained value. No second subscription type is defined for composite
 signals, because `AbortSignal.any` uses the platform composition operation and
 does not create a Tsonic listener list.
 
-**Installed clients.** `contract/cases/abort` contains `reason.ts`.
+**Installed clients.** `contract/cases/abort` contains `reason.ts` and `listener-error.ts`. The error client checks that the later listener runs and the program then exits with an uncaught listener failure.
 
 **Required checks.** abort before, listener close, timeout, timeout too large,
 throw if aborted, reason recorded, any first reason, any already aborted, any
 empty.
+
+### Files of abort
+
+- `contract/cases/abort/listener-error.out`, `contract/cases/abort/listener-error.ts`
+- `contract/cases/abort/reason.out`, `contract/cases/abort/reason.ts`
+- `src/abort.mjs`, `src/abort.rules.json`, `src/abort.ts`
+- `src/abort/handles.rules.json`, `src/abort/handles.ts`

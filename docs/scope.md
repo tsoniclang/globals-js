@@ -95,6 +95,10 @@ The declarations below and the [stream and fetch declarations](scope/web.md) mak
 
 ## uri.ts
 
+    export function encodeURI(text: string): string;
+    export function decodeURI(text: string): string;
+    export function escape(text: string): string;
+    export function unescape(text: string): string;
     export function encodeURIComponent(text: string): string;
     export function decodeURIComponent(text: string): string;
 
@@ -104,14 +108,13 @@ The declarations below and the [stream and fetch declarations](scope/web.md) mak
 
     export function structuredClone<T extends Copyable>(value: T): T;
 
-## core.ts
+## base64.ts
 
-    export function encodeURI(text: string): string;
-    export function decodeURI(text: string): string;
-    export function escape(text: string): string;
-    export function unescape(text: string): string;
     export function atob(data: string): string;
     export function btoa(data: string): string;
+
+## number.ts
+
     export function parseFloat(text: string): float64 | null;
     export function parseInt(text: string): int64 | null;
     export function parseInt(text: string, radix: int32): int64 | null;

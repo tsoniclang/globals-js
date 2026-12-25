@@ -6,12 +6,12 @@
     "requires": "nothing",
     "inputs": []
   },
-  "nativeLocalToMilliseconds": {
-    "fails": true,
+  "nativeLocalInstant": {
+    "fails": false,
     "reenters": false,
     "thread": "any",
     "requires": "nothing",
-    "inputs": [{ "escapes": "no" }]
+    "inputs": [{}]
   },
   "nativeLocalOffset": {
     "fails": false,

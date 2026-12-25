@@ -1,12 +1,7 @@
 // Owns the JavaScript natives for the performance timeline and observers.
 
-function invalidValue(error, fallback) {
-    let message = fallback;
-    if (error !== null && error !== undefined
-        && typeof error.message === "string" && error.message.length > 0) {
-        message = error.message;
-    }
-    return new Error("ERR_INVALID_ARG_VALUE: " + message);
+function invalidValue(error) {
+    return new Error("ERR_INVALID_ARG_VALUE: " + error.message);
 }
 
 function recordOf(entry) {
@@ -41,23 +36,19 @@ export function nativePerformanceMark(name, hasStartTime, startTime, hasDetail, 
     try {
         return recordOf(performance.mark(name, options));
     } catch (error) {
-        throw invalidValue(error, "Invalid performance mark");
+        throw invalidValue(error);
     }
 }
 
 export function nativePerformanceMeasure(name) {
-    try {
-        return recordOf(performance.measure(name));
-    } catch (error) {
-        throw invalidValue(error, "Invalid performance measure");
-    }
+    return recordOf(performance.measure(name));
 }
 
 export function nativePerformanceMeasureByMarks(name, start, end) {
     try {
         return recordOf(performance.measure(name, start, end));
     } catch (error) {
-        throw invalidValue(error, "Invalid performance measure");
+        throw invalidValue(error);
     }
 }
 
@@ -80,7 +71,7 @@ export function nativePerformanceMeasureWithOptions(
     try {
         return recordOf(performance.measure(name, options));
     } catch (error) {
-        throw invalidValue(error, "Invalid performance measure");
+        throw invalidValue(error);
     }
 }
 
@@ -121,9 +112,9 @@ export function nativePerformanceObserverCreate(callback) {
 
 export function nativePerformanceObserverObserveEntryTypes(observer, entryTypes) {
     try {
-        observer.observe({ entryTypes: Array.from(entryTypes) });
+        observer.observe({ entryTypes });
     } catch (error) {
-        throw invalidValue(error, "Invalid performance observer options");
+        throw invalidValue(error);
     }
 }
 
@@ -131,7 +122,7 @@ export function nativePerformanceObserverObserveType(observer, type, buffered) {
     try {
         observer.observe({ type, buffered });
     } catch (error) {
-        throw invalidValue(error, "Invalid performance observer options");
+        throw invalidValue(error);
     }
 }
 

@@ -8,4 +8,5 @@ export function main(): void {
     console.timeLog("watch");
     console.timeEnd("watch");
     console.trace("end", "here");
+    console.trace();
 }

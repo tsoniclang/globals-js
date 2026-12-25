@@ -57,8 +57,9 @@ replacement characters according to `fatal`. `fatal` defaults false and
 `decode` overload changes the decoder's streaming state and therefore requires
 `this: mut<TextDecoder>`.
 
-**Ownership and errors.** `TextEncoder` and `TextDecoder` are handles. The
-decoder keeps streaming state between calls and changes that state through
+**Ownership and errors.** `TextEncoder` stores only the encoding label. Each native
+encoding call creates its own platform encoder. `TextDecoder` holds a
+platform decoder with streaming state between calls and changes it through
 `this: mut<TextDecoder>`. Neither has a platform close operation, so no close
 duty or finalizer is added. Byte inputs are `Slice<uint8>` used only during
 the call and never retained. Results are owned `uint8[]` or `string`. Unknown
@@ -79,8 +80,23 @@ ownership or open generic chunks. Programs combine `TextEncoder.encode` or
 `TextDecoder.decode` with byte streams. Direct access to internal decoder state
 is not exposed.
 
-**Installed clients.** `contract/cases/text` contains `encode-into.ts`, `range.ts`, `stream.ts`.
+Passing a fresh options record gives the same two false flags as the
+argument-free constructor. The decoder-properties client checks the flags
+and the resulting handling of an invalid sequence and a byte order mark.
+
+**Installed clients.** `contract/cases/text` contains `decoder-properties.ts`, `encode-into.ts`, `encoder-properties.ts`, `invalid.ts`, `range.ts`, `stream.ts`.
 
 **Required checks.** encode ascii, encode utf8 multibyte, encode into short
 buffer, encode into full buffer, decode utf8, decode bom, decode stream split,
-decode fatal invalid, decode replacement, bad label.
+decode fatal invalid, decode replacement, bad label and an incomplete
+suffix with a fresh options object.
+
+### Files of text
+
+- `contract/cases/text/decoder-properties.out`, `contract/cases/text/decoder-properties.ts`
+- `contract/cases/text/encode-into.out`, `contract/cases/text/encode-into.ts`
+- `contract/cases/text/encoder-properties.out`, `contract/cases/text/encoder-properties.ts`
+- `contract/cases/text/invalid.out`, `contract/cases/text/invalid.ts`
+- `contract/cases/text/range.out`, `contract/cases/text/range.ts`
+- `contract/cases/text/stream.out`, `contract/cases/text/stream.ts`
+- `src/text.mjs`, `src/text.rules.json`, `src/text.ts`

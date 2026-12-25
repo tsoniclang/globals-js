@@ -9,7 +9,7 @@ import {
 
 export async function main(): Task<void> {
     const subtle = crypto.subtle();
-    let keyParams = new AesKeyGenParams("AES-GCM", 256);
+    let keyParams = new AesKeyGenParams("aeS-Gcm", 256);
     let usages: string[] = [];
     usages.add("encrypt");
     usages.add("decrypt");
@@ -27,7 +27,9 @@ export async function main(): Task<void> {
     const message = "Tsonic Web Crypto synthetic text";
     let plain = encoder.encode(message);
     const plainLength = plain.count;
-    let encryptParams = new AesGcmParams("AES-GCM", iv);
+    let encryptParams = new AesGcmParams("aes-gcm", iv);
+    encryptParams.additionalData = "header".toBytes();
+    encryptParams.tagLength = 128;
     let cipher = await subtle.encrypt(move(encryptParams), key, move(plain));
     if (cipher.count !== plainLength + 16) throw new Error("cipher length");
 
@@ -37,6 +39,8 @@ export async function main(): Task<void> {
     else tampered[0] = tampered[0] - 1;
 
     let decryptParams = new AesGcmParams("AES-GCM", iv);
+    decryptParams.additionalData = "header".toBytes();
+    decryptParams.tagLength = 128;
     let recovered = await subtle.decrypt(move(decryptParams), key, move(cipher));
     let decoder = new TextDecoder();
     let cleartext = decoder.decode(recovered);
@@ -44,6 +48,8 @@ export async function main(): Task<void> {
     console.log("aes-gcm round trip ok");
 
     let badParams = new AesGcmParams("AES-GCM", iv);
+    badParams.additionalData = "header".toBytes();
+    badParams.tagLength = 128;
     try {
         await subtle.decrypt(move(badParams), key, move(tampered));
         throw new Error("modified ciphertext accepted");

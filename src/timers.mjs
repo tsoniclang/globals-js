@@ -1,4 +1,4 @@
-import { NativeTimer } from "./internal/timers.mjs";
+import { NativeTimer } from "./timers/handles.mjs";
 
 export function nativeSetTimeout(callback, milliseconds) {
     const handle = new NativeTimer(clearTimeout);

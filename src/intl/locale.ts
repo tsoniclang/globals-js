@@ -3,7 +3,6 @@ declare class NativeLocale implements ImplicitlyCopyable {
 }
 
 type NativeLocaleOptions = {
-    localeMatcher: string | null,
     calendar: string | null,
     collation: string | null,
     hourCycle: string | null,
@@ -59,7 +58,6 @@ export class LocaleOptions {
 function localeOptionsOf(options: LocaleOptions | null): NativeLocaleOptions {
     if (options === null) {
         return {
-            localeMatcher: null,
             calendar: null,
             collation: null,
             hourCycle: null,
@@ -70,10 +68,6 @@ function localeOptionsOf(options: LocaleOptions | null): NativeLocaleOptions {
             script: null,
             region: null
         };
-    }
-    const localeMatcher = options.localeMatcher;
-    if (localeMatcher !== null && localeMatcher !== "lookup" && localeMatcher !== "best fit") {
-        throw new Error("ERR_INVALID_ARG_VALUE: Invalid locale localeMatcher");
     }
     const hourCycle = options.hourCycle;
     if (hourCycle !== null && hourCycle !== "h11" && hourCycle !== "h12"
@@ -86,7 +80,6 @@ function localeOptionsOf(options: LocaleOptions | null): NativeLocaleOptions {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid locale caseFirst");
     }
     return {
-        localeMatcher: localeMatcher,
         calendar: options.calendar,
         collation: options.collation,
         hourCycle: hourCycle,

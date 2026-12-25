@@ -1,6 +1,7 @@
 # globals-js
 
 A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
+This package requires Node.js 26.13.1 or later.
 
 | Module | Contents |
 | --- | --- |
@@ -9,7 +10,7 @@ A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this packa
 | `js:globals` | Timers, performance, observers and Web Crypto |
 | `js:intl` | Locale operations, formatters, collation, plural rules, display names and segmentation |
 
-[Scope](docs/scope.md) lists every function. [Regular expressions](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/regular-expressions.md) belong to the language and are not part of this library.
+[Scope](docs/scope.md) lists every function. [Regular expressions](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/basics/regular-expressions.md) belong to the language and are not part of this library.
 
 ## Use
 

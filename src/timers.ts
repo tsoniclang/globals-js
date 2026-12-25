@@ -1,5 +1,5 @@
 // Owns the timer API and its native declarations.
-import type { NativeTimer } from "./internal/timers";
+import type { NativeTimer } from "./timers/handles";
 
 declare function nativeSetTimeout(callback: owned<() => void>, milliseconds: uint32): NativeTimer;
 declare function nativeSetInterval(callback: owned<() => void>, milliseconds: uint32): NativeTimer;
@@ -11,12 +11,6 @@ declare function nativeHasRef(timer: NativeTimer): boolean;
 declare function nativeRef(timer: NativeTimer): void;
 declare function nativeUnref(timer: NativeTimer): void;
 declare function nativeCancelled(timer: NativeTimer): boolean;
-
-function checkDelay(milliseconds: uint32): void {
-    if (milliseconds > 2147483647) {
-        throw new Error("ERR_OUT_OF_RANGE: The delay must be at most 2147483647 milliseconds");
-    }
-}
 
 export class Timer implements ImplicitlyCopyable {
     private readonly handle: NativeTimer;
@@ -51,7 +45,6 @@ export class Timer implements ImplicitlyCopyable {
 }
 
 export function setTimeout(callback: owned<() => void>, milliseconds: uint32): Timer {
-    checkDelay(milliseconds);
     return new Timer(nativeSetTimeout(move(callback), milliseconds));
 }
 
@@ -60,7 +53,6 @@ export function clearTimeout(timer: Timer | null): void {
 }
 
 export function setInterval(callback: owned<() => void>, milliseconds: uint32): Timer {
-    checkDelay(milliseconds);
     return new Timer(nativeSetInterval(move(callback), milliseconds));
 }
 

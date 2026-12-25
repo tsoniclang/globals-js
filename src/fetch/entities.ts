@@ -1,10 +1,10 @@
 // Owns Headers, Blob and File over their minimal native operations.
-import type { NativeReadableStream } from "../internal/streams";
-import { FetchInput } from "../internal/fetch";
+import type { NativeReadableStream } from "../streams/handles";
+import { FetchInput } from "./handles";
 import { ReadableStream } from "../streams";
-import type { NativeBlob, NativeHeaders } from "../internal/fetch";
+import type { NativeBlob, NativeHeaders } from "./handles";
 import { HeaderEntry, HeaderPair } from "./model";
-import { decodeUtf8, encodeUtf8, normalizeMediaType, sliceBounds } from "./helpers";
+import { decodeUtf8, encodeUtf8, normalizeMediaType, sliceBounds } from "./validation";
 
 export type HeaderRecord = { name: string, value: string };
 
@@ -20,14 +20,11 @@ declare function nativeHeadersGetSetCookie(headers: NativeHeaders): string[];
 declare function nativeHeadersEntries(headers: NativeHeaders): HeaderRecord[];
 
 declare function nativeBlobCreateBytes(data: Slice<uint8>, mediaType: string): NativeBlob;
-declare function nativeFileCreate(data: Slice<uint8>, name: string, mediaType: string, lastModified: int64): NativeBlob;
 declare function nativeBlobSize(blob: NativeBlob): int64;
 declare function nativeBlobType(blob: NativeBlob): string;
 declare function nativeBlobStream(blob: NativeBlob): NativeReadableStream;
 declare function nativeBlobReadBytes(blob: NativeBlob): uint8[];
 declare function nativeBlobSlice(blob: NativeBlob, start: int64, end: int64, mediaType: string): NativeBlob;
-declare function nativeFileName(blob: NativeBlob): string;
-declare function nativeFileLastModified(blob: NativeBlob): int64;
 
 export function recordsOf(headers: Headers): HeaderRecord[] {
     const entries = headers.entries();
@@ -189,10 +186,10 @@ export class File implements ImplicitlyCopyable {
 
     constructor(data: Slice<uint8>, name: string, mediaType: string, lastModified: int64) {
         const type = normalizeMediaType(mediaType);
-        const handle = nativeFileCreate(data, name, type, lastModified);
+        const handle = nativeBlobCreateBytes(data, type);
         this.handle = handle;
-        this.name = nativeFileName(handle);
-        this.lastModified = nativeFileLastModified(handle);
+        this.name = name;
+        this.lastModified = lastModified;
         this.size = nativeBlobSize(handle);
         this.type = nativeBlobType(handle);
     }

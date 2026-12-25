@@ -1,4 +1,23 @@
-// Owns encodeURIComponent and decodeURIComponent for the JS globals library.
+declare function nativeEncodeURI(text: string): string;
+declare function nativeDecodeURI(text: string): string;
+declare function nativeEscape(text: string): string;
+declare function nativeUnescape(text: string): string;
+
+export function encodeURI(text: string): string {
+    return nativeEncodeURI(text);
+}
+
+export function decodeURI(text: string): string {
+    return nativeDecodeURI(text);
+}
+
+export function escape(text: string): string {
+    return nativeEscape(text);
+}
+
+export function unescape(text: string): string {
+    return nativeUnescape(text);
+}
 
 function inRange(b: uint8, low: uint8, high: uint8): boolean {
     return b >= low && b <= high;
@@ -38,9 +57,7 @@ export function encodeURIComponent(text: string): string {
             result.add(hexDigit(b & 0x0F));
         }
     }
-    const encoded = string.fromBytes(result);
-    if (encoded === null) throw new Error("The encoded text is not valid UTF-8");
-    return encoded;
+    return componentText(result);
 }
 
 export function decodeURIComponent(text: string): string {
@@ -61,7 +78,11 @@ export function decodeURIComponent(text: string): string {
         result.add(uint8(high * 16 + low));
         i += 3;
     }
-    const decoded = string.fromBytes(result);
+    return componentText(result);
+}
+
+function componentText(bytes: Slice<uint8>): string {
+    const decoded = string.fromBytes(bytes);
     if (decoded === null) throw new Error("The decoded bytes are not valid UTF-8");
     return decoded;
 }

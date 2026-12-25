@@ -214,14 +214,7 @@ export class PerformanceObserver {
         if (entryTypes === null) {
             throw new Error("ERR_INVALID_ARG_VALUE: options must contain either type or entryTypes");
         }
-        if (entryTypes.count === 0) {
-            throw new Error("ERR_INVALID_ARG_VALUE: entryTypes must not be empty");
-        }
-        let copied: string[] = [];
-        for (const entryType of entryTypes) {
-            copied.add(entryType);
-        }
-        nativePerformanceObserverObserveEntryTypes(this.handle, copied);
+        nativePerformanceObserverObserveEntryTypes(this.handle, entryTypes);
     }
 
     disconnect(this: mut<PerformanceObserver>): void {
@@ -273,12 +266,6 @@ export class performance {
         const end = options.end;
         const duration = options.duration;
         const detail = options.detail;
-        if (duration !== null && start !== null && end !== null) {
-            throw new Error("ERR_INVALID_ARG_VALUE: duration cannot be combined with both start and end");
-        }
-        if (duration !== null && (duration < 0.0 || duration !== duration)) {
-            throw new Error("ERR_INVALID_ARG_VALUE: duration must be non-negative");
-        }
         return entryFromNative(nativePerformanceMeasureWithOptions(
             name,
             start !== null,

@@ -63,7 +63,7 @@
     "inputs": [{}]
   },
   "nativeResponseClone": {
-    "fails": true,
+    "fails": false,
     "reenters": false,
     "thread": "program",
     "requires": "nothing",

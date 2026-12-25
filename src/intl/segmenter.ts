@@ -1,5 +1,5 @@
 // Owns Segmenter, SegmentData, Segments, options and resolved options over Intl.Segmenter.
-import { emptyLocales, oneLocale } from "./shared";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeSegmenter implements ImplicitlyCopyable {
 }

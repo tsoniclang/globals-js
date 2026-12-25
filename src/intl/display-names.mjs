@@ -3,15 +3,11 @@ import {
     checkedLocaleTags,
     invalidValueFailure,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateDisplayNames(locales, options) {
     const tags = checkedLocaleTags(locales);
-    try {
-        return new Intl.DisplayNames(tags, platformOptions(options));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid display names options");
-    }
+    return new Intl.DisplayNames(tags, platformOptions(options));
 }
 
 export function nativeDisplayNamesOf(display, code) {
@@ -19,7 +15,7 @@ export function nativeDisplayNamesOf(display, code) {
         const result = display.of(code);
         return result === undefined ? null : result;
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid display name code");
+        throw invalidValueFailure(error);
     }
 }
 

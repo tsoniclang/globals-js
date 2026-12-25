@@ -1,7 +1,7 @@
 // Owns NumberFormat, its options and resolved options over the platform Intl.NumberFormat.
-import { IntlPart, partsFromNative } from "./common";
-import type { NativeIntlPart } from "./common";
-import { emptyLocales, oneLocale } from "./shared";
+import { IntlPart, partsFromNative } from "./parts";
+import type { NativeIntlPart } from "./parts";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeNumberFormat implements ImplicitlyCopyable {
 }

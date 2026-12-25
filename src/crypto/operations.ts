@@ -13,8 +13,9 @@ import {
 import {
     checkCurveName,
     checkEcName,
-    checkName,
-    validateRsaKeyGen
+    checkAlgorithm,
+    checkRsaHashedName,
+    checkDigestName
 } from "./validation";
 
 export type CipherParams = {
@@ -33,30 +34,30 @@ export function normalizeCipher(
     switch (algorithm) {
         case is<AesCbcParams>: {
             const { name, iv } = move(algorithm);
-            checkName(name, "AES-CBC", "AES-CBC algorithm");
-            return { name, iv: move(iv), counter: null, counterLength: null,
+            checkAlgorithm(name, "AES-CBC", "AES-CBC algorithm");
+            return { name: "AES-CBC", iv: move(iv), counter: null, counterLength: null,
                 additionalData: null, tagLength: null, label: null };
         }
         case is<AesCtrParams>: {
             const { name, counter, length } = move(algorithm);
-            checkName(name, "AES-CTR", "AES-CTR algorithm");
-            return { name, iv: null, counter: move(counter), counterLength: length,
+            checkAlgorithm(name, "AES-CTR", "AES-CTR algorithm");
+            return { name: "AES-CTR", iv: null, counter: move(counter), counterLength: length,
                 additionalData: null, tagLength: null, label: null };
         }
         case is<AesGcmParams>: {
             const { name, iv, additionalData, tagLength } = move(algorithm);
-            checkName(name, "AES-GCM", "AES-GCM algorithm");
-            return { name, iv: move(iv), counter: null, counterLength: null,
+            checkAlgorithm(name, "AES-GCM", "AES-GCM algorithm");
+            return { name: "AES-GCM", iv: move(iv), counter: null, counterLength: null,
                 additionalData: move(additionalData), tagLength, label: null };
         }
         case is<RsaOaepParams>: {
             const { name, label } = move(algorithm);
-            checkName(name, "RSA-OAEP", "RSA-OAEP algorithm");
-            return { name, iv: null, counter: null, counterLength: null,
+            checkAlgorithm(name, "RSA-OAEP", "RSA-OAEP algorithm");
+            return { name: "RSA-OAEP", iv: null, counter: null, counterLength: null,
                 additionalData: null, tagLength: null, label: move(label) };
         }
         case is<AesKwParams>:
-            checkName(algorithm.name, "AES-KW", "AES-KW algorithm");
+            checkAlgorithm(algorithm.name, "AES-KW", "AES-KW algorithm");
             return { name: "AES-KW", iv: null, counter: null, counterLength: null,
                 additionalData: null, tagLength: null, label: null };
     }
@@ -75,21 +76,24 @@ export function normalizeAsymmetricKeyGen(
 ): AsymmetricKeyGenInfo {
     switch (algorithm) {
         case is<RsaHashedKeyGenParams>:
-            validateRsaKeyGen(algorithm);
             const { name, modulusLength, publicExponent, hash } = move(algorithm);
-            return { name, modulusLength, publicExponent: move(publicExponent), namedCurve: null, hash };
+            return {
+                name: checkRsaHashedName(name, "RSA key generation"),
+                modulusLength, publicExponent: move(publicExponent), namedCurve: null,
+                hash: checkDigestName(hash, "RSA key generation")
+            };
         case is<EcKeyGenParams>:
-            checkEcName(algorithm.name, "EC key generation");
+            const ecName = checkEcName(algorithm.name, "EC key generation");
             checkCurveName(algorithm.namedCurve, "EC key generation");
             return {
-                name: algorithm.name,
+                name: ecName,
                 modulusLength: null,
                 publicExponent: null,
                 namedCurve: algorithm.namedCurve,
                 hash: null
             };
         case is<Ed25519Params>:
-            checkName(algorithm.name, "Ed25519", "Ed25519 key generation");
+            checkAlgorithm(algorithm.name, "ED25519", "Ed25519 key generation");
             return {
                 name: "Ed25519",
                 modulusLength: null,
@@ -98,7 +102,7 @@ export function normalizeAsymmetricKeyGen(
                 hash: null
             };
         case is<X25519Params>:
-            checkName(algorithm.name, "X25519", "X25519 key generation");
+            checkAlgorithm(algorithm.name, "X25519", "X25519 key generation");
             return {
                 name: "X25519",
                 modulusLength: null,

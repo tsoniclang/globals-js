@@ -23,43 +23,12 @@ behavior. The package needs no installed `node:` library.
       date.md              Date local time and constructors, immutable rules
       math.md              Math and Number constants, remaining functions and rest forms
       console.md           console operations
-      uri.md               URI, base64 and numeric global functions
+      uri.md               URI, component and legacy escaping
+      base64.md            Latin-1 and Base64
+      number.md            numeric parsing and predicates
 
-Product source tree (exact):
-
-    src/
-      globals.ts                 passes on every js:globals public name
-      fetch.ts, fetch.mjs, fetch.rules.json
-      fetch/
-        body, entities, formdata, request, response     each has .ts, .mjs and .rules.json
-        model.ts, helpers.ts
-      streams.ts, streams.mjs, streams.rules.json
-      websocket.ts, websocket.mjs, websocket.rules.json
-      abort.ts, abort.mjs, abort.rules.json
-      events.ts
-      url.ts, url.mjs, url.rules.json
-      timers.ts, timers.mjs, timers.rules.json
-      performance.ts, performance.mjs, performance.rules.json
-      crypto.ts, crypto.mjs, crypto.rules.json
-      crypto/model.ts, crypto/operations.ts, crypto/validation.ts
-      text.ts, text.mjs, text.rules.json
-      clone.ts
-      intl.ts (js:intl module entry)
-      intl/
-        common, collator, date-time-format, number-format, display-names,
-        duration-format, list-format, locale, plural-rules, relative-time-format,
-        segmenter              each has .ts, .mjs and .rules.json
-        shared.ts, shared.mjs  locale lists, option records, errors and parts
-      date.ts, date/calendar.ts, date/iso.ts, date/local.ts, date.mjs, date.rules.json
-      math.ts, math.mjs, math.rules.json
-      console.ts, console.mjs, console.rules.json
-      core.ts, core.mjs, core.rules.json
-      uri.ts
-      internal/
-        events.ts              shared subscription cleanup
-        abort, crypto, fetch, streams, url, websocket    each has .ts and .rules.json
-        fetch-native.mjs       shared native fetch helpers
-        timers, reporterror    each has .ts, .mjs and .rules.json
+The [module map](../design.md#2-module-map) assigns the files to these
+subjects. The full paths appear in each module's part.
 
 Native files are thin Node/JS bridges for platform operations that existing
 descriptions cannot express: fetch and body classes, web streams, WebSocket,
@@ -67,22 +36,28 @@ platform abort objects, URL parser, timers and the event loop, performance
 clock and entries, Web Crypto and random source, Intl formatters, platform
 local-time conversion and Math. Event dispatch and cleanup are Tsonic.
 Event, abort and WebSocket listener failures go through
-`internal/reporterror.mjs`, which uses `nextTick` from Node's `node:process`
+`subscriptions/report.mjs`, which uses `nextTick` from Node's `node:process`
 to throw after dispatch. No work starts at import. Async calls return Promises,
 which the target converts to Tsonic tasks. Native byte values are Uint8Array,
 and native 64-bit integers are bigint.
+
+`js:globals` forwards whole URI and component operations from `js:uri`,
+Latin-1 conversions from `js:base64` and numeric parsing and predicates
+from `js:number`. The math classes in `js:math` use the same predicates.
+The installed `globals/host-conversions.ts` checks the forwarded names
+together. Direct imports exercise each subject separately.
 
 ## Common contracts
 
 - No platform class, opaque module id, Node type, `any`, `Unknown` cast,
   `unsafe` or raw untyped internal handle appears in a public signature. Typed
-  internal handle types from the listed `src/internal/` path appear only where
+  internal handle types from a private module in the map appear only where
   the owning file declares a handle constructor for a class created by a
   factory or callback.
-- `Task<T>` is the only asynchronous result. Every async failure is delivered
-  by its task. Sync failures throw `Error` with the documented code prefix.
-  `AsyncSequence<T>` is an async iterable that yields one owned item per
-  request and closes early without waiting for another item.
+- `Task<T>` delivers one result or failure at `await`.
+  `AsyncSequence<T>` delivers an owned item, failure or end on each
+  request. A consumer may close it early. Synchronous failures throw
+  `Error` as specified by the module.
 - Bytes: synchronous inputs are `Slice<uint8>`; retained or asynchronous byte
   inputs are `owned<uint8[]>`; byte results are owned `uint8[]`. Options with
   stored arrays use `T[]` or `T[] | null`. Async retained options are passed as
@@ -98,10 +73,10 @@ and native 64-bit integers are bigint.
 - Overloaded constructors are allowed. Each constructor initializes the whole
   object and never delegates to another constructor. A class created by a
   factory uses a public constructor with plain data, or a typed internal handle
-  from the listed `src/internal/` path. A private constructor is called only by
+  from a private module in the map. A private constructor is called only by
   its own class. Static-only classes may have a private constructor.
-- String choices are checked when used. Literal names match the Web platform
-  and invalid values fail with `Error` prefix `ERR_INVALID_ARG_VALUE`.
+- String choices are checked when used. The module contract specifies which
+  names the platform ignores and the error code for a rejected name.
 - Events are typed. `EventSubscription` is declared once in `events.md` with
   `close(): void` and `isClosed(): boolean`; abort, EventTarget and WebSocket
   reuse it. There are no other subscription classes.
@@ -160,8 +135,8 @@ and reason travel in the `Error` message prefix.
 
 ## Test requirements
 
-`test/run.mjs` discovers grouped clients under `contract/cases` and generates
-`url/platform.ts`. Module pages identify installed clients and list required
+`test/support/run.mjs` discovers grouped clients under `contract/cases` and generates
+`url/platform.ts` and `date/zone.ts`. Module pages identify installed clients and list required
 scenarios. An item in a test plan alone does not establish coverage. Section 6
 of [the design](../design.md) covers the phase A comparison across targets.
 
@@ -183,3 +158,14 @@ of [the design](../design.md) covers the phase A comparison across targets.
 - No `eval`, `Function`, `Proxy`, `Reflect`, prototype mutation or global
   object mutation.
 - No untyped `Unknown` or open record arguments.
+
+### Files of globals
+
+- `contract/cases/globals/calc.out`, `contract/cases/globals/calc.ts`
+- `contract/cases/globals/csv.out`, `contract/cases/globals/csv.ts`
+- `contract/cases/globals/history.out`, `contract/cases/globals/history.ts`
+- `contract/cases/globals/host-conversions.out`, `contract/cases/globals/host-conversions.ts`
+- `contract/cases/globals/pipeline.out`, `contract/cases/globals/pipeline.ts`
+- `contract/cases/globals/repository.out`, `contract/cases/globals/repository.ts`
+- `contract/cases/globals/scene.out`, `contract/cases/globals/scene.ts`
+- `src/globals.ts`

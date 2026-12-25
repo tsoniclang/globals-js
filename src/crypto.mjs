@@ -1,21 +1,8 @@
 // Owns the thin JavaScript bridge for Web Crypto and secure randomness.
 
-function errorWithCode(error, code) {
-    let message = "Web Crypto operation failed";
-    if (error !== null && error !== undefined && typeof error.message === "string"
-        && error.message.length > 0) {
-        message = error.message;
-    }
-    return new Error(code + ": " + message);
-}
-
 function failure(error) {
-    let name = "";
-    if (error !== null && error !== undefined && typeof error.name === "string") {
-        name = error.name;
-    }
-    if (name === "InvalidAccessError") return errorWithCode(error, "ERR_INVALID_ACCESS");
-    return errorWithCode(error, "ERR_INVALID_ARG_VALUE");
+    const code = error.name === "InvalidAccessError" ? "ERR_INVALID_ACCESS" : "ERR_INVALID_ARG_VALUE";
+    return new Error(code + ": " + error.message);
 }
 
 function copyOptionalBytes(value) {
@@ -25,16 +12,16 @@ function copyOptionalBytes(value) {
 
 function importAlgorithmParams(name, hash, namedCurve, length) {
     const params = { name };
-    if (hash !== null && hash !== undefined) params.hash = { name: hash };
-    if (namedCurve !== null && namedCurve !== undefined) params.namedCurve = namedCurve;
-    if (length !== null && length !== undefined) params.length = length;
+    if (hash !== null) params.hash = { name: hash };
+    if (namedCurve !== null) params.namedCurve = namedCurve;
+    if (length !== null) params.length = length;
     return params;
 }
 
 function symmetricKeyGenParams(name, length, hash) {
     const params = { name };
     if (name === "HMAC") params.hash = { name: hash };
-    if (length !== null && length !== undefined) params.length = length;
+    if (length !== null) params.length = length;
     return params;
 }
 
@@ -58,15 +45,15 @@ function cipherParams(name, iv, counter, counterLength, additionalData, tagLengt
     }
     if (name === "AES-GCM") {
         const params = { name, iv: iv };
-        if (additionalData !== null && additionalData !== undefined) {
+        if (additionalData !== null) {
             params.additionalData = additionalData;
         }
-        if (tagLength !== null && tagLength !== undefined) params.tagLength = tagLength;
+        if (tagLength !== null) params.tagLength = tagLength;
         return params;
     }
     if (name === "RSA-OAEP") {
         const params = { name };
-        if (label !== null && label !== undefined) params.label = label;
+        if (label !== null) params.label = label;
         return params;
     }
     return { name };
@@ -90,15 +77,7 @@ function deriveParams(name, hash, salt, info, iterations, publicKey) {
     if (name === "PBKDF2") {
         return { name, hash: { name: hash }, salt: salt, iterations };
     }
-    if (name === "ECDH" || name === "X25519") return { name, public: publicKey };
-    return { name };
-}
-
-function derivedKeyParams(name, hash, length) {
-    const params = { name };
-    if (name === "HMAC") params.hash = { name: hash };
-    if (length !== null && length !== undefined) params.length = length;
-    return params;
+    return { name, public: publicKey };
 }
 
 function buildJwk(
@@ -106,27 +85,27 @@ function buildJwk(
     n, e, d, p, q, dp, dq, qi, k, crv, x, y
 ) {
     const jwk = { kty };
-    if (use !== null && use !== undefined) jwk.use = use;
-    if (keyOps !== null && keyOps !== undefined) jwk.key_ops = keyOps;
-    if (alg !== null && alg !== undefined) jwk.alg = alg;
-    if (kid !== null && kid !== undefined) jwk.kid = kid;
-    if (x5u !== null && x5u !== undefined) jwk.x5u = x5u;
-    if (x5c !== null && x5c !== undefined) jwk.x5c = x5c;
-    if (x5t !== null && x5t !== undefined) jwk.x5t = x5t;
-    if (x5tS256 !== null && x5tS256 !== undefined) jwk["x5t#S256"] = x5tS256;
-    if (ext !== null && ext !== undefined) jwk.ext = ext;
-    if (n !== null && n !== undefined) jwk.n = n;
-    if (e !== null && e !== undefined) jwk.e = e;
-    if (d !== null && d !== undefined) jwk.d = d;
-    if (p !== null && p !== undefined) jwk.p = p;
-    if (q !== null && q !== undefined) jwk.q = q;
-    if (dp !== null && dp !== undefined) jwk.dp = dp;
-    if (dq !== null && dq !== undefined) jwk.dq = dq;
-    if (qi !== null && qi !== undefined) jwk.qi = qi;
-    if (k !== null && k !== undefined) jwk.k = k;
-    if (crv !== null && crv !== undefined) jwk.crv = crv;
-    if (x !== null && x !== undefined) jwk.x = x;
-    if (y !== null && y !== undefined) jwk.y = y;
+    if (use !== null) jwk.use = use;
+    if (keyOps !== null) jwk.key_ops = keyOps;
+    if (alg !== null) jwk.alg = alg;
+    if (kid !== null) jwk.kid = kid;
+    if (x5u !== null) jwk.x5u = x5u;
+    if (x5c !== null) jwk.x5c = x5c;
+    if (x5t !== null) jwk.x5t = x5t;
+    if (x5tS256 !== null) jwk["x5t#S256"] = x5tS256;
+    if (ext !== null) jwk.ext = ext;
+    if (n !== null) jwk.n = n;
+    if (e !== null) jwk.e = e;
+    if (d !== null) jwk.d = d;
+    if (p !== null) jwk.p = p;
+    if (q !== null) jwk.q = q;
+    if (dp !== null) jwk.dp = dp;
+    if (dq !== null) jwk.dq = dq;
+    if (qi !== null) jwk.qi = qi;
+    if (k !== null) jwk.k = k;
+    if (crv !== null) jwk.crv = crv;
+    if (x !== null) jwk.x = x;
+    if (y !== null) jwk.y = y;
     return jwk;
 }
 
@@ -138,14 +117,9 @@ function stringArrayOrNull(value) {
     return Array.isArray(value) ? Array.from(value) : null;
 }
 
-function booleanOrNull(value) {
-    return typeof value === "boolean" ? value : null;
-}
-
 function jwkRecord(source) {
-    const kty = typeof source.kty === "string" ? source.kty : "";
     return {
-        kty,
+        kty: source.kty,
         use: stringOrNull(source.use),
         key_ops: stringArrayOrNull(source.key_ops),
         alg: stringOrNull(source.alg),
@@ -154,7 +128,7 @@ function jwkRecord(source) {
         x5c: stringArrayOrNull(source.x5c),
         x5t: stringOrNull(source.x5t),
         x5tS256: stringOrNull(source["x5t#S256"]),
-        ext: booleanOrNull(source.ext),
+        ext: source.ext,
         n: stringOrNull(source.n),
         e: stringOrNull(source.e),
         d: stringOrNull(source.d),
@@ -352,7 +326,7 @@ export async function nativeCryptoDeriveKey(
 ) {
     try {
         const params = deriveParams(name, hash, salt, info, iterations, publicKey);
-        const derived = derivedKeyParams(derivedName, derivedHash, derivedLength);
+        const derived = symmetricKeyGenParams(derivedName, derivedLength, derivedHash);
         return await subtle.deriveKey(
             params, baseKey, derived, extractable, usages
         );

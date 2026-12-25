@@ -1,6 +1,23 @@
 import { console, Response, ReadableStream } from "js:globals";
 
 export async function main(): Task<void> {
+    let leased = new Response("parts");
+    const stream = leased.body();
+    if (stream === null) throw new Error("missing body");
+    let seen = false;
+    for await (const chunk of stream.values()) {
+        if ((string.fromBytes(chunk) ?? "") !== "parts") throw new Error("leased sequence");
+        seen = true;
+    }
+    if (!seen) throw new Error("lost response");
+    let interrupted = new Response("stopped");
+    let items = interrupted.values();
+    if (items === null) throw new Error("missing values");
+    for await (const chunk of move(items)) {
+        if ((string.fromBytes(chunk) ?? "") !== "stopped") throw new Error("first item");
+        break;
+    }
+    if (!interrupted.bodyUsed()) throw new Error("undisturbed after break");
     const input: uint8[] = [4, 6];
     let response = new Response(ReadableStream.from(move(input)));
     const first = await response.readChunk();

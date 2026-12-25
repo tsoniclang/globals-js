@@ -31,35 +31,22 @@ export function nativeAbortSignalAborted(signal) {
 export function nativeAbortSignalReason(signal) {
     if (!signal.aborted) return null;
     const reason = signal.reason;
-    if (typeof reason === "string") return reason;
-    if (reason !== null && reason !== undefined && typeof reason.name === "string") {
-        return reason.name;
-    }
-    return "";
+    return typeof reason === "string" ? reason : reason.name;
 }
 
 export function nativeAbortSignalOnAbort(signal, listener) {
-    const token = { signal: signal, handler: null, listener: listener };
-    const handler = () => {
-        const current = token.listener;
-        if (token.signal !== null) {
-            token.signal.removeEventListener("abort", handler);
-            token.signal = null;
-        }
+    const token = { signal, handler: null };
+    token.handler = () => {
+        token.signal = null;
         token.handler = null;
-        token.listener = null;
-        if (current !== null) current();
+        listener();
     };
-    token.handler = handler;
-    signal.addEventListener("abort", handler, { once: true });
+    signal.addEventListener("abort", token.handler, { once: true });
     return token;
 }
 
 export function nativeAbortListenerRemove(token) {
-    if (token.handler !== null && token.signal !== null) {
-        token.signal.removeEventListener("abort", token.handler);
-    }
-    token.handler = null;
-    token.listener = null;
+    token.signal.removeEventListener("abort", token.handler);
     token.signal = null;
+    token.handler = null;
 }

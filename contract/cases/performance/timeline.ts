@@ -37,6 +37,12 @@ function intervals(): void {
     span.duration = -1.0;
     try { performance.measure("negative", span); }
     catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }
+    span.start = null;
+    const beforeNegative = performance.now();
+    const ignored = performance.measure("negative alone", span);
+    if (ignored.startTime !== 0.0 || ignored.duration < beforeNegative || ignored.duration > performance.now()) {
+        throw new Error("ignored duration");
+    }
     performance.clearMarks("start");
     try { performance.measure("missing", "start", "finish"); }
     catch (error) { if (error.message.startsWith("ERR_INVALID_ARG_VALUE:")) rejected += 1; }

@@ -78,15 +78,17 @@ recorded mark with that name, regardless of its timestamp.
 end is earlier. With one endpoint and a duration, add or subtract the
 duration to obtain the other endpoint. A computed start may be negative.
 Otherwise start defaults to zero and end to now. A duration alone has no
-effect, as in Node. An explicit negative duration, all three of `start`,
-`end` and `duration`, or a missing mark fails with `ERR_INVALID_ARG_VALUE`.
+effect, even when negative. Node validates the measurement. A negative
+duration with an endpoint, all three of `start`, `end` and `duration`, or
+a missing mark fails with `ERR_INVALID_ARG_VALUE`.
 `clearMarks()` and
 `clearMeasures()` clear all entries of that type. `PerformanceEntry` is an
 owned snapshot with readonly `name`, `entryType`, `startTime` and `duration`.
-`PerformanceObserver` delivers entries in recording order once per observation
-on the program thread. `disconnect()` stops delivery. The observer keeps its callback
+An observer callback receives a batch in start-time order on the program
+thread. Equal start times keep their recording order. `disconnect()` stops delivery. The observer keeps its callback
 so that a later `observe` can resume delivery.
-`takeRecords()` removes and returns pending entries. `observe`, `disconnect`
+`takeRecords()` removes and returns pending entries in recording order,
+even when their start times decrease. `observe`, `disconnect`
 and `takeRecords` change the observer through `this:
 mut<PerformanceObserver>`. `PerformanceObserver.supportedEntryTypes()` returns
 a new owned string array of the target's supported entry type names.
@@ -102,9 +104,12 @@ is an `owned` function that must not retain a loan of the entry list. It may
 copy `PerformanceEntry` values before returning. All returned arrays are owned
 `PerformanceEntry[]`. `observe` validates options synchronously and copies the
 option fields during the call. Both `entryTypes` and `type` present, or neither
-present, fails with `ERR_INVALID_ARG_VALUE`. No option array is retained.
-`buffered` with `type` is forwarded as the platform supports. Invalid names or
-measurements fail with `ERR_INVALID_ARG_VALUE`.
+present, fails with `ERR_INVALID_ARG_VALUE`. An empty list is valid and
+selects no entries. Switching from single to multiple types or back on
+an active observer fails with `ERR_INVALID_ARG_VALUE`. No option array is
+retained. The native observer reads the supplied names synchronously.
+`buffered` with `type` is forwarded as the platform supports. Node ignores unsupported entry types. Invalid measurements and missing
+endpoint marks fail with `ERR_INVALID_ARG_VALUE`.
 
 **JavaScript implementation.** `performance.mjs` calls the global `performance`
 object and global `PerformanceObserver`, copies entries into owned plain-data
@@ -115,7 +120,10 @@ recover the order in which the marks were made. It reads the platform
 string array for the static method. `performance.rules.json` states that the
 observer callback is owned, called later, repeatedly and on the program thread,
 with native error handling. Mark and measure allocate owned entries and keep no
-input loans. `now` is non-failing and monotonic per process. `disconnect` and
+input loans. A measure with just a name uses zero and the current
+timestamp, so it cannot fail validation. Explicit negative timestamps
+and unknown marks fail during the native call. The platform supplies
+a message with each timestamp, mark or observer-mode error. `now` is non-failing and monotonic per process. `disconnect` and
 `takeRecords` do not fail for a live observer. Runtime-valued static data uses
 the method because a static constant requires a constant initializer.
 
@@ -124,9 +132,18 @@ browser-only entry types are absent. `toJSON` is omitted because JSON is not
 part of the language. Buffer and file output of performance data belongs to
 Node diagnostics.
 
-**Installed clients.** `contract/cases/performance` contains `resume.ts`, `timeline.ts`.
+**Installed clients.** `contract/cases/performance` contains `validation.ts`, `observer-list.ts`, `records.ts`, `resume.ts`, `timeline.ts`.
 
 **Required checks.** now monotonic, mark measure, measure by name, clear marks,
 observer delivery, observer disconnect, take records, invalid measure, time
 origin, supported entry types, repeated marks out of time order, reversed marks,
 signed intervals, duration with one endpoint, duration alone.
+
+### Files of performance
+
+- `contract/cases/performance/validation.out`, `contract/cases/performance/validation.ts`
+- `contract/cases/performance/observer-list.out`, `contract/cases/performance/observer-list.ts`
+- `contract/cases/performance/records.out`, `contract/cases/performance/records.ts`
+- `contract/cases/performance/resume.out`, `contract/cases/performance/resume.ts`
+- `contract/cases/performance/timeline.out`, `contract/cases/performance/timeline.ts`
+- `src/performance.mjs`, `src/performance.rules.json`, `src/performance.ts`

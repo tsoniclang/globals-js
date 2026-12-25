@@ -4,19 +4,14 @@ import {
     invalidValueFailure,
     partsToRecords,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateNumberFormat(locales, options) {
     const tags = checkedLocaleTags(locales);
     try {
-        const formatter = new Intl.NumberFormat(tags, platformOptions(options));
-        if (options.roundingMode !== null
-            && formatter.resolvedOptions().roundingMode === undefined) {
-            throw new Error("roundingMode is not supported by this platform");
-        }
-        return formatter;
+        return new Intl.NumberFormat(tags, platformOptions(options));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format options");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -25,18 +20,14 @@ export function nativeNumberFormatFormat(formatter, value) {
 }
 
 export function nativeNumberFormatFormatToParts(formatter, value) {
-    try {
-        return partsToRecords(formatter.formatToParts(value));
-    } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format value");
-    }
+    return partsToRecords(formatter.formatToParts(value));
 }
 
 export function nativeNumberFormatFormatRange(formatter, start, end) {
     try {
         return formatter.formatRange(start, end);
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format range");
+        throw invalidValueFailure(error);
     }
 }
 
@@ -44,7 +35,7 @@ export function nativeNumberFormatFormatRangeToParts(formatter, start, end) {
     try {
         return partsToRecords(formatter.formatRangeToParts(start, end));
     } catch (error) {
-        throw invalidValueFailure(error, "Invalid number format range");
+        throw invalidValueFailure(error);
     }
 }
 

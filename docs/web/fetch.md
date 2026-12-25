@@ -237,7 +237,10 @@ body with a null-body status (204, 205, 304) fails with
 `ERR_INVALID_ARG_VALUE`. No body is allowed for those statuses. `Headers` names
 are case-insensitive in lookup and normalized by the platform. Invalid names
 or forbidden value characters fail with `ERR_INVALID_ARG_VALUE`. Name validation applies to `get`, `has` and `delete` as well as `append` and `set`.
-`getSetCookie` returns set-cookie values in order. `Headers.append`, `set` and
+`getSetCookie` returns set-cookie values in order. The records of `entries`,
+`keys`, `values`, `forEach`, requests and responses preserve the iterator
+order of Node Headers. Each cookie occupies its own position. The shared
+`headerPairsOf` reads the iterator once, including every set-cookie pair. `Headers.append`, `set` and
 `delete` mutate through `this: mut<Headers>`.
 
 `Blob.slice` and `File.slice` use standard relative offsets: a negative start
@@ -279,7 +282,7 @@ entry storage, retaining file names and media types. An active body guard
 owns its abort registration. Completion or release removes that registration.
 
 **JavaScript implementation.** `fetch.mjs` implements the native operations
-using the platform globals and `internal/fetch-native.mjs`. `fetch.rules.json`
+using the platform globals and `fetch/platform.mjs`. `fetch.rules.json`
 describes `nativeFetch` only. The bridges under `fetch/` re-export their
 own operations from `fetch.mjs`. Each has a matching rules file.
 
@@ -290,9 +293,20 @@ own operations from `fetch.mjs`. Each has a matching rules file.
 | `formdata` | Form entries, file metadata and decoding |
 | `request` | Request construction, cloning, body reads and sequences |
 | `response` | Response construction, cloning, reads, chunks, sequences and cancellation |
-| `model.ts`, `helpers.ts` | Shared typed data and Tsonic helpers |
+| `model.ts`, `validation.ts` | Shared typed data and Tsonic helpers |
 
-`internal/fetch` owns opaque handle declarations and their identities.
+`fetch/handles` owns opaque handle declarations and their identities.
+`File` stores its name and timestamp as the two typed constructor
+arguments. It shares byte storage and media type normalization with
+`Blob`. An entry with no text always holds bytes. A byte entry always has
+a file name, including the default
+`blob`. Parsed file entries supply the platform file name and type.
+The platform supplies every field of a Request and Response snapshot.
+The bridge reads them directly. Cloning Headers or copying from their
+checked entries does not validate them again. A public clone checks
+body use before calling the host. The last remaining non-null request
+body type after text, bytes, form data and blob is a readable stream.
+
 Fetch and body reads are fallible tasks on the program thread. The
 target converts Promises and byte iterables under design section 8.
 `Blob.stream`, `File.stream`, `Response.body` and `Request.body` reuse
@@ -311,7 +325,8 @@ streaming is concrete through the single `body` union and `body()`. There is no
 classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
 are absent.
 
-**Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`.
+**Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`,
+`entities.ts`, `model.ts`, `edges.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
 
 **Required checks.** get text, post bytes, headers case insensitive, headers set
 cookie, redirect manual, body used twice, abort before response, abort mid body,
@@ -324,18 +339,83 @@ response no init, invalid header names.
 
 The installed examples in `contract/cases/fetch` check data URLs,
 multipart files and media types, empty streams, cloning, chunk reads,
-repeated use, abort and loopback connection lifetime.
+repeated use, abort and loopback connection lifetime. `request.ts` checks a
+streaming POST, a blob with a media type, initial headers on both request and
+response, and the error prefix for an invalid URL.
 
 ### Response lifetime
 
-The single cancellation guard starts with the request. On success, ownership
+The single cancellation guard starts with the request. An active guard owns
+exactly one target, a pending fetch controller, a request or a response.
+A typed cancellation carries text, and cancellation before headers
+records its final error message before aborting the controller. The
+first cancellation wins. A canceled or finished guard has no target. On success, ownership
 moves into the live response and then to any transferred body reader or
 `values()` sequence. The guard is transferred once, never copied and never
 closed twice. The last owner of a response, reader or values sequence cancels
 the body and frees the connection when released before the body ends. Explicit
 `cancelBody()` earlier is still possible and makes later reads fail. Never
 abort merely because the headers arrived. Closing while waiting aborts the
-work. Finishing or explicitly cancelling the body releases its resources. If a
+work. A response without its guard has transferred or canceled its
+body and cannot produce a new reader. A failed transfer restores its
+guard so that a prior chunk reader can finish. Reading bytes or a chunk
+holds one cancellation token until the task finishes. The signal is
+checked before starting the fetch and a response can only be cloned
+before use or cancellation. A listener registered before the fetch can
+clone the unused response during abort delivery, before cancellation
+reaches the original body. A clone whose signal has already fired
+cancels its body immediately with that reason. Adding a listener alone
+would miss that abort. The live client checks the failure of both reads.
+Finishing or explicitly cancelling the body releases its resources.
+The body subscription belongs to the abort signal. Detaching it
+removes a native listener without invoking user code. The shared
+subscription type also accepts fallible cleanup actions, so a drop
+method must catch and report a failure even when its own action
+cannot fail. Test failure
+of the request before a response, completion of a leased iterator,
+and release after the first item. If a
 response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).
+
+Only library adapters can fill a private FetchInput. A read before an
+adapter supplies its handle reports that internal error.
+
+### Files of fetch
+
+- `contract/cases/fetch/basic.out`, `contract/cases/fetch/basic.ts`
+- `contract/cases/fetch/bodies.out`, `contract/cases/fetch/bodies.ts`
+- `contract/cases/fetch/bytes.out`, `contract/cases/fetch/bytes.ts`
+- `contract/cases/fetch/edges.out`, `contract/cases/fetch/edges.ts`
+- `contract/cases/fetch/empty.out`, `contract/cases/fetch/empty.ts`
+- `contract/cases/fetch/entities.out`, `contract/cases/fetch/entities.ts`
+- `contract/cases/fetch/formdata.out`, `contract/cases/fetch/formdata.ts`
+- `contract/cases/fetch/live.out`, `contract/cases/fetch/live.ts`
+- `contract/cases/fetch/media.out`, `contract/cases/fetch/media.ts`
+- `contract/cases/fetch/model.out`, `contract/cases/fetch/model.ts`
+- `contract/cases/fetch/overloads.out`, `contract/cases/fetch/overloads.ts`
+- `contract/cases/fetch/request.out`, `contract/cases/fetch/request.ts`
+- `contract/cases/fetch/sequence.out`, `contract/cases/fetch/sequence.ts`
+- `src/fetch.mjs`, `src/fetch.rules.json`, `src/fetch.ts`
+- `src/fetch/body.mjs`, `src/fetch/body.rules.json`, `src/fetch/body.ts`
+- `src/fetch/entities.mjs`, `src/fetch/entities.rules.json`, `src/fetch/entities.ts`
+- `src/fetch/formdata.mjs`, `src/fetch/formdata.rules.json`, `src/fetch/formdata.ts`
+- `src/fetch/handles.rules.json`, `src/fetch/handles.ts`
+- `src/fetch/model.ts`
+- `src/fetch/platform.mjs`
+- `src/fetch/request.mjs`, `src/fetch/request.rules.json`, `src/fetch/request.ts`
+- `src/fetch/response.mjs`, `src/fetch/response.rules.json`, `src/fetch/response.ts`
+- `src/fetch/validation.ts`
+
+### Files of native-fetch
+
+- `test/fetch/cancellation.mjs`
+
+Cancellation releases the active reader or, when no reader exists, the
+underlying body. A single cancellation consumes any rejection of the host
+operation. The synchronous release remains non-throwing. The native check
+uses a rejecting source to verify both paths, repeated cancellation and the
+message observed by a later read. It also checks a pending iterator,
+return during fulfillment or rejection, repeated EOF, failure before
+headers and locked host readers. The installed client checks invalid
+option fields, clamped slices, status, reused bodies and signal choice.

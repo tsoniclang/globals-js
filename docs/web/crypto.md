@@ -303,7 +303,7 @@ export class SubtleCrypto {
 ```
 
 ```ts
-// src/internal/crypto.ts (internal handles, not exported from globals.ts)
+// src/crypto/handles.ts (internal handles, not exported from globals.ts)
 export declare class NativeSubtleCrypto implements ImplicitlyCopyable {
     private constructor();
 }
@@ -342,9 +342,12 @@ Byte key formats are `raw`, `pkcs8` and `spki`. The `Jwk` overload of
 names are `SHA-1`, `SHA-256`, `SHA-384` and `SHA-512`. Algorithm names are
 `AES-CBC`, `AES-CTR`, `AES-GCM`, `AES-KW`, `HMAC`, `RSA-OAEP`, `RSA-PSS`,
 `ECDSA`, `ECDH`, `HKDF`, `PBKDF2`, `Ed25519` and `X25519`. Named curves are
-`P-256`, `P-384` and `P-521`. Each operation checks the `name`, hash, format,
-curve and usage strings against the literal values for that operation when it
-uses them. A missing or mismatched value fails the returned task with `Error`
+`P-256`, `P-384` and `P-521`. At the operation boundary Tsonic matches algorithm and hash
+names without regard to ASCII case. It preserves the spelling stored in
+the parameter object, sends the canonical name to the provider and rejects
+spaces or non-ASCII substitutes such as long s in `ſha-256`. Node accepts
+`sha-256` and `aEs-GcM`. The format, usage, curve and JWK fields remain
+case-sensitive, as in Node. A missing or mismatched value fails the returned task with `Error`
 prefix `ERR_INVALID_ARG_VALUE`.
 
 AES key generation and import require the matching AES parameter class and
@@ -366,11 +369,12 @@ Tsonic overload cannot differ only by the runtime format text. `encrypt` and `de
 `sign` and `verify` use HMAC, RSA-PSS, ECDSA or Ed25519. `Ed25519` and
 `X25519` are platform Web Crypto operations. `X25519Params` names X25519 for
 key generation and import. `X25519KeyDeriveParams` carries the X25519 name and
-peer public key for `deriveBits` and `deriveKey`. X25519 `deriveBits` requires
-length 256 and other lengths fail with `ERR_INVALID_ARG_VALUE`. No curve
-arithmetic is implemented in Tsonic.
-`deriveBits` takes a length for HKDF and PBKDF2. A null length is accepted only
-for ECDH and means the full shared secret. `deriveKey` derives an AES or HMAC
+peer public key for `deriveBits` and `deriveKey`. ECDH and X25519 accept a null
+length for the full result. The provider handles explicit lengths. For example,
+X25519 on Node returns 32 bytes for null or 256 and 16 for 128, and rejects
+512 with an operation error mapped to `ERR_INVALID_ARG_VALUE`. No curve
+arithmetic is implemented in Tsonic. HKDF and PBKDF2 require a length.
+`deriveKey` derives an AES or HMAC
 key from HKDF, PBKDF2, ECDH or X25519.
 `wrapKey` and `unwrapKey` accept the four AES modes. Algorithm constructors
 copy `Slice<uint8>` parameters synchronously into stored `uint8[]` arrays.
@@ -391,7 +395,8 @@ material and concurrent reads are allowed. No key material is logged or
 included in error text. `CryptoKeyAlgorithm`, `CryptoKeyPair` and `Jwk` are
 owned plain-data value snapshots. `CryptoKey.usages()`, `Jwk.key_ops`,
 `Jwk.x5c` and result arrays are owned copies. Mutating an array inside a
-returned snapshot changes only that snapshot. An import task takes ownership of its Jwk. The platform reads its fields
+returned snapshot changes only that snapshot. The native provider reports use of a key with a different algorithm as
+`InvalidAccessError`, mapped to `ERR_INVALID_ACCESS`. An import task takes ownership of its Jwk. The platform reads its fields
 and arrays during import. No wrapper retains them after completion.
 
 **JavaScript implementation.** `crypto.mjs` calls the platform global `crypto`,
@@ -399,7 +404,11 @@ its `getRandomValues`, `randomUUID` and `subtle` methods. It maps the plain
 algorithm classes to ordinary Web Crypto algorithm objects with the matching
 `name` and fields and calls the standard subtle methods. It maps `Jwk` fields
 to and from the platform JWK object without JSON text, with `x5tS256` mapped to
-platform `x5t#S256`. `exportJwk` calls platform `exportKey("jwk", key)` and
+platform `x5t#S256`. A platform export supplies `kty` as text and
+`ext` as a boolean. Generation and derivation share the same builder for
+symmetric key parameters. The two key-agreement forms take a public key,
+and only HKDF and PBKDF2 take a hash and salt. Rejections from this
+platform carry the error name and message. `exportJwk` calls platform `exportKey("jwk", key)` and
 the `Jwk` overload of `importKey` calls platform `importKey("jwk", ...)`.
 X25519 and Ed25519 use the platform algorithm names and key operations.
 `crypto/model.ts` defines the parameter and JWK classes.
@@ -433,3 +442,42 @@ cryptography or offensive use is designed.
 - keys and wrap cover raw and JWK conversions, wrapping and export restrictions.
 - derive and agreement exercise derivation and ephemeral key agreement.
 - public checks standard host signature and public key operations.
+- options checks parameter fields and copies of byte inputs.
+- pairs checks key pair construction and public fields with ephemeral keys.
+- interchange checks byte and JWK imports of ephemeral keys, including optional metadata.
+- validation checks mixed case, exact formats and usages, full and shorter
+  X25519 output, key access and errors at await. Wrap and derive cover the
+  provider rejecting incompatible usages. Public-key encryption checks the
+  default and explicit label. Tests never log key material.
+
+The public checks reject an oversized random buffer, an unknown digest
+and a nonextractable key before the native operation. Check the same
+three inputs directly against Web Crypto through the bridge. These
+native checks require the coded failure on each call. They supply no
+client coverage. The private key input always comes from a CryptoKey.
+The internal error for a missing handle names that producer.
+
+### Files of crypto
+
+- `contract/cases/crypto/interchange.out`, `contract/cases/crypto/interchange.ts`
+- `contract/cases/crypto/validation.out`, `contract/cases/crypto/validation.ts`
+- `contract/cases/crypto/agreement.out`, `contract/cases/crypto/agreement.ts`
+- `contract/cases/crypto/auth.out`, `contract/cases/crypto/auth.ts`
+- `contract/cases/crypto/bytes.out`, `contract/cases/crypto/bytes.ts`
+- `contract/cases/crypto/derive.out`, `contract/cases/crypto/derive.ts`
+- `contract/cases/crypto/encrypt.out`, `contract/cases/crypto/encrypt.ts`
+- `contract/cases/crypto/format.out`, `contract/cases/crypto/format.ts`
+- `contract/cases/crypto/keys.out`, `contract/cases/crypto/keys.ts`
+- `contract/cases/crypto/options.out`, `contract/cases/crypto/options.ts`
+- `contract/cases/crypto/pairs.out`, `contract/cases/crypto/pairs.ts`
+- `contract/cases/crypto/public.out`, `contract/cases/crypto/public.ts`
+- `contract/cases/crypto/wrap.out`, `contract/cases/crypto/wrap.ts`
+- `src/crypto.mjs`, `src/crypto.rules.json`, `src/crypto.ts`
+- `src/crypto/handles.rules.json`, `src/crypto/handles.ts`
+- `src/crypto/model.ts`
+- `src/crypto/operations.ts`
+- `src/crypto/validation.ts`
+
+### Files of native-crypto
+
+- `test/crypto/errors.mjs`

@@ -1,5 +1,5 @@
 // Owns PluralRules, its options and resolved options over the platform Intl.PluralRules.
-import { emptyLocales, oneLocale } from "./shared";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativePluralRules implements ImplicitlyCopyable {
 }

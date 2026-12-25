@@ -1,5 +1,5 @@
 // Owns the Web Crypto globals and SubtleCrypto over opaque platform handles.
-import { KeyInput, NativeCryptoKey, NativeSubtleCrypto } from "./internal/crypto";
+import { KeyInput, NativeCryptoKey, NativeSubtleCrypto } from "./crypto/handles";
 import { CryptoKeyAlgorithm, Jwk } from "./crypto/model";
 import type {
     AesKeyGenParams, AesCbcParams, AesCtrParams, AesGcmParams, AesKwParams,
@@ -8,7 +8,7 @@ import type {
     ImportKeyAlgorithm
 } from "./crypto/model";
 import {
-    checkDigestName, checkExportFormat, checkName, checkUsages, failInvalid,
+    checkDigestName, checkExportFormat, checkAlgorithm, checkUsages, failInvalid,
     validateImportAlgorithm, validateSignAlgorithm, validateSymmetricKeyGen
 } from "./crypto/validation";
 import type { ImportAlgorithmInfo } from "./crypto/validation";
@@ -149,7 +149,7 @@ function nativeKey(key: CryptoKey): NativeCryptoKey {
     let target = new KeyInput();
     key.supply(target);
     const handle = target.value;
-    if (handle === null) throw new Error("ERR_INVALID_ACCESS: Missing key");
+    if (handle === null) throw new Error("ERR_INVALID_ACCESS: CryptoKey.supply must provide its native key");
     return handle;
 }
 
@@ -198,24 +198,24 @@ function normalizeDeriveAlgorithm(
     switch (algorithm) {
         case is<HkdfParams>: {
             const { name, hash, salt, info } = move(algorithm);
-            checkName(name, "HKDF", "HKDF algorithm");
-            checkDigestName(hash, "HKDF");
-            return { name, hash, salt: move(salt), info: move(info), iterations: null, publicKey: null };
+            checkAlgorithm(name, "HKDF", "HKDF algorithm");
+            return { name: "HKDF", hash: checkDigestName(hash, "HKDF"),
+                salt: move(salt), info: move(info), iterations: null, publicKey: null };
         }
         case is<Pbkdf2Params>: {
             const { name, hash, salt, iterations } = move(algorithm);
-            checkName(name, "PBKDF2", "PBKDF2 algorithm");
-            checkDigestName(hash, "PBKDF2");
-            return { name, hash, salt: move(salt), info: null, iterations, publicKey: null };
+            checkAlgorithm(name, "PBKDF2", "PBKDF2 algorithm");
+            return { name: "PBKDF2", hash: checkDigestName(hash, "PBKDF2"),
+                salt: move(salt), info: null, iterations, publicKey: null };
         }
         case is<EcdhKeyDeriveParams>:
-            checkName(algorithm.name, "ECDH", "ECDH algorithm");
+            checkAlgorithm(algorithm.name, "ECDH", "ECDH algorithm");
             return {
                 name: "ECDH", hash: null, salt: null, info: null,
                 iterations: null, publicKey: nativeKey(algorithm.publicKey)
             };
         case is<X25519KeyDeriveParams>:
-            checkName(algorithm.name, "X25519", "X25519 algorithm");
+            checkAlgorithm(algorithm.name, "X25519", "X25519 algorithm");
             return {
                 name: "X25519", hash: null, salt: null, info: null,
                 iterations: null, publicKey: nativeKey(algorithm.publicKey)
@@ -243,9 +243,9 @@ export class SubtleCrypto {
     }
 
     async digest(algorithm: string, data: owned<uint8[]>): Task<uint8[]> {
-        checkDigestName(algorithm, "digest");
+        const name = checkDigestName(algorithm, "digest");
         const handle = this.handle;
-        return await nativeCryptoDigest(handle, algorithm, move(data));
+        return await nativeCryptoDigest(handle, name, move(data));
     }
 
     async encrypt(
@@ -424,21 +424,10 @@ export class SubtleCrypto {
         const params = normalizeDeriveAlgorithm(move(algorithm));
         const handle = this.handle;
         const baseHandle = nativeKey(baseKey);
-        if (params.name === "HKDF" || params.name === "PBKDF2") {
-            if (length === null) throw new Error("ERR_INVALID_ARG_VALUE: deriveBits requires a length");
-            if (length < 0) throw new Error("ERR_INVALID_ARG_VALUE: length must be non-negative");
-            checkKeyAccess(baseKey, "secret", "deriveBits", params.name);
-        } else if (params.name === "ECDH") {
-            if (length !== null && length < 0) {
-                throw new Error("ERR_INVALID_ARG_VALUE: length must be non-negative");
-            }
-            checkKeyAccess(baseKey, "private", "deriveBits", params.name);
-        } else {
-            if (length === null || length !== 256) {
-                throw new Error("ERR_INVALID_ARG_VALUE: X25519 deriveBits requires length 256");
-            }
-            checkKeyAccess(baseKey, "private", "deriveBits", params.name);
-        }
+        const secret = params.name === "HKDF" || params.name === "PBKDF2";
+        if (secret && length === null) throw new Error("ERR_INVALID_ARG_VALUE: deriveBits requires a length");
+        if (length !== null && length < 0) throw new Error("ERR_INVALID_ARG_VALUE: length must be non-negative");
+        checkKeyAccess(baseKey, secret ? "secret" : "private", "deriveBits", params.name);
         return await nativeCryptoDeriveBits(
             handle, params.name, baseHandle, params.hash, params.salt, params.info,
             params.iterations, params.publicKey, length
