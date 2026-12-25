@@ -43,8 +43,8 @@ listeners added to an aborted signal are not called. `reason()` is `null`
 before abort. `AbortSignal.abort()` returns an already aborted signal.
 `AbortSignal.timeout` aborts after the delay with reason `TimeoutError` and
 follows the timer delay rules in `timers.md`: zero uses the native minimum
-delay, and a delay above 2147483647 fails synchronously with `Error` prefix
-`ERR_OUT_OF_RANGE`. `AbortSignal.any` returns a signal that aborts when the
+delay, and a delay above 2147483647 schedules a one-millisecond timer with
+a `TimeoutOverflowWarning` from Node. `AbortSignal.any` returns a signal that aborts when the
 first input signal aborts, with that signal's reason text. An already aborted
 input makes the result aborted immediately with the first aborted input's
 reason. Empty input returns a signal that never aborts. `throwIfAborted()`
