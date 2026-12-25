@@ -1,7 +1,7 @@
 // Owns the byte-oriented web stream globals and their thin native bridge.
 import { AbortSignal } from "./abort";
 import { EventSubscription } from "./events";
-import type { NativeAbortSignal } from "./internal/abort";
+import type { NativeAbortSignal } from "./abort/handles";
 import {
     NativeReadableStream,
     StreamLifetime,
@@ -10,7 +10,7 @@ import {
     NativeWritableStreamDefaultController,
     NativeWritableStreamDefaultWriter,
     NativeTransformStreamDefaultController
-} from "./internal/streams";
+} from "./streams/handles";
 
 declare class NativeWritableStream implements ImplicitlyCopyable {}
 declare class NativeTransformStream implements ImplicitlyCopyable {}

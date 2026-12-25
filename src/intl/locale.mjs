@@ -3,7 +3,7 @@ import {
     invalidValueFailure,
     localeFailure,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 function optionalString(value) {
     return value === undefined ? null : value;

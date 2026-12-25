@@ -1,10 +1,10 @@
 // Owns Headers, Blob and File over their minimal native operations.
-import type { NativeReadableStream } from "../internal/streams";
-import { FetchInput } from "../internal/fetch";
+import type { NativeReadableStream } from "../streams/handles";
+import { FetchInput } from "./handles";
 import { ReadableStream } from "../streams";
-import type { NativeBlob, NativeHeaders } from "../internal/fetch";
+import type { NativeBlob, NativeHeaders } from "./handles";
 import { HeaderEntry, HeaderPair } from "./model";
-import { decodeUtf8, encodeUtf8, normalizeMediaType, sliceBounds } from "./helpers";
+import { decodeUtf8, encodeUtf8, normalizeMediaType, sliceBounds } from "./validation";
 
 export type HeaderRecord = { name: string, value: string };
 

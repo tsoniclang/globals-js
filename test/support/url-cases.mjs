@@ -1,5 +1,5 @@
 // The portable target uses the same data. Node supplies the expected URL result.
-import { pairs, changes } from "../contract/cases/url/urls.mjs";
+import { pairs, changes } from "./urls.mjs";
 
 function values(rows) {
     const separator = "\\x01";

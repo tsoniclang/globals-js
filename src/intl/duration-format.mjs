@@ -4,7 +4,7 @@ import {
     invalidValueFailure,
     partsToRecords,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 function durationRecord(record) {
     const duration = {};

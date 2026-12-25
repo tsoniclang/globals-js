@@ -1,13 +1,13 @@
 // Owns fetch and passes on the fetch family public declarations.
-import { FetchInput } from "./internal/fetch";
+import { FetchInput } from "./fetch/handles";
 import type { AbortSignal } from "./abort";
 import type { URL } from "./url";
-import type { NativeFetchGuard, NativeRequest, NativeResponse } from "./internal/fetch";
+import type { NativeFetchGuard, NativeRequest, NativeResponse } from "./fetch/handles";
 import type { RequestInit } from "./fetch/model";
 import { Request, createNativeRequest } from "./fetch/request";
 import { Response } from "./fetch/response";
 import { BodyHold, createFetchGuard } from "./fetch/body";
-import { abortMessage } from "./fetch/helpers";
+import { abortMessage } from "./fetch/validation";
 
 export { Headers, Blob, File } from "./fetch/entities";
 export { FormData } from "./fetch/formdata";

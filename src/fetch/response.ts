@@ -3,7 +3,7 @@ import { ReadableStream } from "../streams";
 import type {
     NativeFormData,
     NativeResponse
-} from "../internal/fetch";
+} from "./handles";
 import { ResponseInit } from "./model";
 import { Blob, Headers, recordsOf, headersFromRecords } from "./entities";
 import type { HeaderRecord } from "./entities";
@@ -13,7 +13,7 @@ import {
     createResponseGuard,
     guardedSequence
 } from "./body";
-import { decodeUtf8 } from "./helpers";
+import { decodeUtf8 } from "./validation";
 import { FormData, nativeFormFromPublic, parseFormData } from "./formdata";
 
 type ResponseDetails = {

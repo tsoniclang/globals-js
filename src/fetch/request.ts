@@ -1,12 +1,12 @@
 // Owns Request, its platform handle and its construction helpers.
-import { FetchInput } from "../internal/fetch";
+import { FetchInput } from "./handles";
 import type { AbortSignal } from "../abort";
 import { ReadableStream } from "../streams";
 import type { URL } from "../url";
 import type {
     NativeFormData,
     NativeRequest
-} from "../internal/fetch";
+} from "./handles";
 import type { RequestInit } from "./model";
 import { Blob, Headers, recordsOf, headersFromRecords } from "./entities";
 import type { HeaderRecord } from "./entities";
@@ -25,7 +25,7 @@ import {
     checkReferrerPolicy,
     decodeUtf8,
     linkedSignal
-} from "./helpers";
+} from "./validation";
 import { FormData, nativeFormFromPublic, parseFormData } from "./formdata";
 
 type RequestDetails = {

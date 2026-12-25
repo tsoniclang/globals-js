@@ -4,7 +4,7 @@ import {
     nativeTransformStreamCreate, nativeWriterWrite, nativeReaderRead,
     nativeReadableStreamTee, nativeReadableStreamFromBytes, nativeReadableStreamValues,
     nativeWritableStreamCreate
-} from "../src/streams.mjs";
+} from "../../src/streams.mjs";
 
 const bytes = Uint8Array.of(1, 2, 3);
 const pass = nativeTransformStreamCreate(null, (chunk, controller) => {

@@ -1,11 +1,11 @@
 // Owns Event, EventTarget and the shared EventSubscription in pure Tsonic.
-import { reportError } from "./internal/reporterror";
+import { reportError } from "./subscriptions/report";
 import { performance } from "./performance";
 import type { AbortSignal } from "./abort";
 import {
     closedSubscriptionHandle,
     SubscriptionHandle
-} from "./internal/events";
+} from "./subscriptions/handle";
 
 export class EventInit {
     bubbles: boolean | null;

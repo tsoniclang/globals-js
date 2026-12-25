@@ -1,5 +1,5 @@
 // Owns the Web Crypto globals and SubtleCrypto over opaque platform handles.
-import { KeyInput, NativeCryptoKey, NativeSubtleCrypto } from "./internal/crypto";
+import { KeyInput, NativeCryptoKey, NativeSubtleCrypto } from "./crypto/handles";
 import { CryptoKeyAlgorithm, Jwk } from "./crypto/model";
 import type {
     AesKeyGenParams, AesCbcParams, AesCtrParams, AesGcmParams, AesKwParams,

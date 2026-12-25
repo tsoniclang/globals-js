@@ -1,14 +1,14 @@
 // Owns the cancellation guard holders and guarded body sequence for fetch.
-import type { StreamLifetime } from "../internal/streams";
-import { reportError } from "../internal/reporterror";
+import type { StreamLifetime } from "../streams/handles";
+import { reportError } from "../subscriptions/report";
 import type { AbortSignal } from "../abort";
 import type { EventSubscription } from "../events";
-import { abortMessage } from "./helpers";
+import { abortMessage } from "./validation";
 import type {
     NativeFetchGuard,
     NativeRequest,
     NativeResponse
-} from "../internal/fetch";
+} from "./handles";
 
 declare function nativeFetchGuardCreate(): NativeFetchGuard;
 declare function nativeRequestGuard(request: NativeRequest): NativeFetchGuard;

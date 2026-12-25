@@ -4,7 +4,7 @@ import {
     invalidValueFailure,
     partsToRecords,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateRelativeTimeFormat(locales, options) {
     const tags = checkedLocaleTags(locales);

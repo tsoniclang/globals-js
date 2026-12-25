@@ -3,7 +3,7 @@ import {
     checkedLocaleTags,
     invalidValueFailure,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateDisplayNames(locales, options) {
     const tags = checkedLocaleTags(locales);

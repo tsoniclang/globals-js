@@ -1,7 +1,7 @@
 // Owns DateTimeFormat, its options and resolved options over the platform Intl.DateTimeFormat.
-import { IntlPart, partsFromNative } from "./common";
-import type { NativeIntlPart } from "./common";
-import { emptyLocales, oneLocale } from "./shared";
+import { IntlPart, partsFromNative } from "./parts";
+import type { NativeIntlPart } from "./parts";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeDateTimeFormat implements ImplicitlyCopyable {
 }

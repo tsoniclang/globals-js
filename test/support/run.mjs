@@ -1,5 +1,5 @@
 // Builds each case of contract/ as a package that has this library installed, runs it, and compares the output.
-//   node test/run.mjs [PART…]
+//   node test/support/run.mjs [PART…]
 // TSONIC_JS is the start file of another tsonic-js. Without it the installed command is used.
 import { withFetch } from "./fetch.mjs";
 import { withFrames } from "./websocket.mjs";
@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync,
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), ".."), cases = join(root, "contract/cases"), parts = process.argv.slice(2);
+const root = join(dirname(fileURLToPath(import.meta.url)), "../.."), cases = join(root, "contract/cases"), parts = process.argv.slice(2);
 const { name: library } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const command = process.env.TSONIC_JS === undefined ? ["tsonic-js"] : [process.execPath, resolve(process.env.TSONIC_JS)];
 const inventory = readdirSync(cases, { recursive: true }).filter(name => name.endsWith(".ts")).sort();
@@ -102,7 +102,7 @@ async function check(name, folder, endpoint) {
         return output + errors + "exit " + code;
     }
     const wanted = generated?.expected ?? readFileSync(join(cases, name.replace(/ts$/, "out")), "utf8");
-    if (name === "events/listener-error.ts") {
+    if (name === "subscriptions/listener-error.ts") {
         if (code !== 1 || !errors.includes("Error: listener failure")) {
             return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
         }
@@ -148,6 +148,6 @@ process.exitCode = failed.length === 0 && names.length > 0 ? 0 : 1;
 if (clients && process.exitCode === 0) {
     const reader = resolve(process.env.TSONIC_USES ?? join(root, "../tsonic-js/test/support/uses.mjs"));
     const { collectUses } = await import(pathToFileURL(reader));
-    const { checkUses } = await import("./scope.mjs");
+    const { checkUses } = await import("../contract/scope.mjs");
     checkUses(collectUses(root, clients));
 }

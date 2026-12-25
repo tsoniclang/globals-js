@@ -1,5 +1,5 @@
 // Owns Collator, its options and resolved options over the platform Intl.Collator.
-import { emptyLocales, oneLocale } from "./shared";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeCollator implements ImplicitlyCopyable {
 }

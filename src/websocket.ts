@@ -1,11 +1,11 @@
 // Owns WebSocket and its typed connection snapshots over the platform global.
-import { reportError } from "./internal/reporterror";
+import { reportError } from "./subscriptions/report";
 import { EventSubscription } from "./events";
-import { SubscriptionHandle, closedSubscriptionHandle } from "./internal/events";
+import { SubscriptionHandle, closedSubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeWebSocket,
     NativeWebSocketListener
-} from "./internal/websocket";
+} from "./websocket/handles";
 
 declare function nativeWebSocketCreate(url: string, protocols: string[]): NativeWebSocket;
 declare function nativeWebSocketUrl(socket: NativeWebSocket): string;

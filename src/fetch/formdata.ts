@@ -1,6 +1,6 @@
 // Owns FormData over its native entry handle and form-data parsing.
-import { FetchInput } from "../internal/fetch";
-import type { NativeFormData, NativeBlob } from "../internal/fetch";
+import { FetchInput } from "./handles";
+import type { NativeFormData, NativeBlob } from "./handles";
 import type { Blob, File } from "./entities";
 import { FormDataEntry } from "./model";
 

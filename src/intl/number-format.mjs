@@ -4,7 +4,7 @@ import {
     invalidValueFailure,
     partsToRecords,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateNumberFormat(locales, options) {
     const tags = checkedLocaleTags(locales);

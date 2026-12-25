@@ -1,5 +1,5 @@
 // Owns DisplayNames, its options and resolved options over the platform Intl.DisplayNames.
-import { oneLocale } from "./shared";
+import { oneLocale } from "./options";
 
 declare class NativeDisplayNames implements ImplicitlyCopyable {
 }

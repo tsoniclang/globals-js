@@ -1,5 +1,5 @@
 // Owns the public surface of the js:intl module.
-export { IntlPart, supportedValuesOf, getCanonicalLocales } from "./intl/common";
+export { IntlPart, supportedValuesOf, getCanonicalLocales } from "./intl/parts";
 export {
     CollatorOptions,
     CollatorResolvedOptions,

@@ -1,7 +1,7 @@
 // Owns RelativeTimeFormat, its options and resolved options over the platform Intl.RelativeTimeFormat.
-import { IntlPart, partsFromNative } from "./common";
-import type { NativeIntlPart } from "./common";
-import { emptyLocales, oneLocale } from "./shared";
+import { IntlPart, partsFromNative } from "./parts";
+import type { NativeIntlPart } from "./parts";
+import { emptyLocales, oneLocale } from "./options";
 
 declare class NativeRelativeTimeFormat implements ImplicitlyCopyable {
 }

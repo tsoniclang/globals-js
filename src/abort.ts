@@ -1,12 +1,12 @@
 // Owns AbortController, AbortSignal and their native platform bridge declarations.
-import { reportError } from "./internal/reporterror";
+import { reportError } from "./subscriptions/report";
 import { EventSubscription } from "./events";
-import { closedSubscriptionHandle, SubscriptionHandle } from "./internal/events";
+import { closedSubscriptionHandle, SubscriptionHandle } from "./subscriptions/handle";
 import type {
     NativeAbortController,
     NativeAbortListener,
     NativeAbortSignal
-} from "./internal/abort";
+} from "./abort/handles";
 
 declare function nativeCreateAbortController(): NativeAbortController;
 declare function nativeAbortControllerSignal(controller: NativeAbortController): NativeAbortSignal;

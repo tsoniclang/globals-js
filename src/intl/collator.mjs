@@ -1,5 +1,5 @@
 // Owns the JavaScript natives for Collator over the platform Intl.Collator.
-import { checkedLocaleTags, invalidValueFailure, platformOptions } from "./shared.mjs";
+import { checkedLocaleTags, invalidValueFailure, platformOptions } from "./options.mjs";
 
 export function nativeCreateCollator(locales, options) {
     const tags = checkedLocaleTags(locales);

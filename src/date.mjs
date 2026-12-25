@@ -1,4 +1,4 @@
-import { platformOptions, invalidValueFailure } from "./intl/shared.mjs";
+import { platformOptions, invalidValueFailure } from "./intl/options.mjs";
 // Owns the native clock, local-time conversion and platform Date text helpers.
 
 function platformDate(milliseconds) {

@@ -1,5 +1,5 @@
 // Owns IntlPart, getCanonicalLocales and supportedValuesOf.
-import { oneLocale } from "./shared";
+import { oneLocale } from "./options";
 
 declare function nativeGetCanonicalLocales(locales: Slice<string>): string[];
 declare function nativeSupportedValuesOf(key: string): string[];

@@ -11,7 +11,7 @@ import {
     requestError,
     wrapRequest,
     wrapResponse
-} from "./internal/fetch-native.mjs";
+} from "./fetch/platform.mjs";
 
 // Headers
 

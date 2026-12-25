@@ -1,5 +1,5 @@
 // Owns the timer API and its native declarations.
-import type { NativeTimer } from "./internal/timers";
+import type { NativeTimer } from "./timers/handles";
 
 declare function nativeSetTimeout(callback: owned<() => void>, milliseconds: uint32): NativeTimer;
 declare function nativeSetInterval(callback: owned<() => void>, milliseconds: uint32): NativeTimer;

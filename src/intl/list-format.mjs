@@ -5,7 +5,7 @@ import {
     partsToRecords,
     sliceValues,
     platformOptions
-} from "./shared.mjs";
+} from "./options.mjs";
 
 export function nativeCreateListFormat(locales, options) {
     const tags = checkedLocaleTags(locales);
