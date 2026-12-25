@@ -57,9 +57,6 @@ export class AbortSignal implements ImplicitlyCopyable {
     }
 
     static timeout(milliseconds: uint32): AbortSignal {
-        if (milliseconds > 2147483647) {
-            throw new Error("ERR_OUT_OF_RANGE: The delay must be at most 2147483647 milliseconds");
-        }
         return new AbortSignal(nativeAbortSignalTimeout(milliseconds));
     }
 

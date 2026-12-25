@@ -16,16 +16,14 @@ export function main(): void {
     sub.close();
     const late = combined.onAbort((): void => { console.log("late"); });
     if (!late.isClosed()) throw new Error("late subscription");
-    try {
-        const overflow = AbortSignal.timeout(2147483648);
-        throw new Error("timeout accepted");
-    } catch (error) {
-        if (!error.message.startsWith("ERR_OUT_OF_RANGE:")) throw move(error);
-    }
-    let timeout = AbortSignal.timeout(0);
+    const zero = AbortSignal.timeout(0);
+    if (zero.aborted()) throw new Error("synchronous zero");
+    let timeout = AbortSignal.timeout(2147483648);
+    if (timeout.aborted()) throw new Error("synchronous timeout");
     const keepAlive = setTimeout((): void => { throw new Error("timeout missing"); }, 1000);
     const timed = timeout;
     const fired = timeout.onAbort(move((): void => {
+        if (!zero.aborted()) throw new Error("zero timer");
         keepAlive.cancel();
         if ((timed.reason() ?? "") !== "TimeoutError") throw new Error("timeout reason");
         console.log("timeout");

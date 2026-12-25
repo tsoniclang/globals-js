@@ -266,12 +266,6 @@ export class performance {
         const end = options.end;
         const duration = options.duration;
         const detail = options.detail;
-        if (duration !== null && start !== null && end !== null) {
-            throw new Error("ERR_INVALID_ARG_VALUE: duration cannot be combined with both start and end");
-        }
-        if (duration !== null && (duration < 0.0 || duration !== duration)) {
-            throw new Error("ERR_INVALID_ARG_VALUE: duration must be non-negative");
-        }
         return entryFromNative(nativePerformanceMeasureWithOptions(
             name,
             start !== null,

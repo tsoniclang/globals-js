@@ -21,6 +21,8 @@ export function main(): void {
     if (skip.hasRef() || interval.hasRef() || timer.hasRef()) throw new Error("cleared reference");
     setImmediate((): void => { console.log("immediate"); });
     queueMicrotask((): void => { console.log("microtask"); });
-    try { setTimeout((): void => { console.log("overflow"); }, 2147483648); }
-    catch (error) { if (error.message.startsWith("ERR_OUT_OF_RANGE:")) console.log("range"); }
+    const large = setTimeout((): void => { console.log("early"); }, 2147483648);
+    if (!large.hasRef()) throw new Error("large timer");
+    clearTimeout(large);
+    if (!large.cancelled()) throw new Error("cancel large");
 }
