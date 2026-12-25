@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkRetention } from "./retention.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const text = file => readFileSync(join(root, file), "utf8");
@@ -109,4 +110,5 @@ for (const [file, name] of owners) {
         assert(target === name || modules.get(name).allowed.includes(target), file + " imports " + target);
     }
 }
+checkRetention(join(root, "src"), new Map());
 console.log(modules.size + " modules, " + owners.size + " files checked");

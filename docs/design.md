@@ -141,6 +141,16 @@ The runner generates a separate local calendar case at the two
 JavaScript boundaries. These clients run on JavaScript only,
 and never add declarations to the shared use count.
 
+### Callback ownership
+
+For each external declaration taking an owned function,
+`test/contract/retention.mjs` checks that the implementation passes the input to
+`keep` or to the registration helper that owns it. Check each input separately,
+including nullable functions and aliases. Only a synchronous operation may be
+listed as an exception. Each entry identifies the file, operation and input
+position and gives the reason. A stale entry fails the check. The Node library
+pins the same checker.
+
 ### Shared client coverage
 
 Each public function, overload, constructor, method, field or constant
@@ -240,6 +250,7 @@ operations. Do not split a host-backed class solely to share a declaration.
 
 ### Files of contract
 
+- `test/contract/retention.mjs`
 - `test/contract/scope.mjs`
 - `test/contract/structure.mjs`
 - `test/contract/uncovered.json`
