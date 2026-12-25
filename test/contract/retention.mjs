@@ -34,13 +34,22 @@ function inputs(text, types = false) {
     return parts;
 }
 
-function* ownedCallbacks(source) {
+function* ownedCallbacks(files, path, source) {
     const text = plain(source).replaceAll("=>", "→");
-    const aliases = new Map([...text.matchAll(/\btype\s+(\w+)\s*=\s*([^;]+);/g)].map(m => [m[1], m[2]]));
+    const aliases = new Map([...text.matchAll(/\btype\s+(\w+)(?:\s*<[^;]+?>)?\s*=\s*([^;]+);/g)].map(m => [m[1], m[2]]));
+    const imported = new Set();
+    for (const m of source.matchAll(/^\s*import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+["']([^"']+)["']/gm)) {
+        const target = plain(files.get(join(dirname(path), m[2] + ".ts")) ?? "");
+        for (const item of m[1].split(",")) {
+            const [origin, name = origin] = item.trim().replace(/^type\s+/, "").split(/\s+as\s+/);
+            if (name && !new RegExp("^\\s*export\\s+(?:declare\\s+)?class\\s+" + origin + "\\b", "m").test(target)) imported.add(name);
+        }
+    }
     function callback(type, seen = new Set()) {
         if (type.includes("→")) return true;
         return type.split("|").some(part => {
-            const name = part.trim();
+            const name = part.match(/^[\s(]*(\w+)/)?.[1];
+            assert(!imported.has(name), path + " uses imported " + name + " as an owned input. Declare its type locally.");
             return aliases.has(name) && !seen.has(name) && callback(aliases.get(name), new Set([...seen, name]));
         });
     }
@@ -135,7 +144,7 @@ export function checkRetention(folder, synchronous) {
     }
     for (const [path, source] of files) {
         if (!path.endsWith(".ts")) continue;
-        for (const [name, index] of ownedCallbacks(source)) {
+        for (const [name, index] of ownedCallbacks(files, path, source)) {
             checked++;
             const key = path + ":" + name + ":" + index;
             if (reachesKeep(files, path.slice(0, -3) + ".mjs", name, index)) continue;
