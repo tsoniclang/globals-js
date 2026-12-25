@@ -1,0 +1,21 @@
+export {
+    nativeHeadersEmpty,
+    nativeHeadersFromPairs,
+    nativeHeadersClone,
+    nativeHeadersAppend,
+    nativeHeadersSet,
+    nativeHeadersDelete,
+    nativeHeadersGet,
+    nativeHeadersHas,
+    nativeHeadersGetSetCookie,
+    nativeHeadersEntries,
+    nativeBlobCreateBytes,
+    nativeFileCreate,
+    nativeBlobSize,
+    nativeBlobType,
+    nativeBlobReadBytes,
+    nativeBlobStream,
+    nativeBlobSlice,
+    nativeFileName,
+    nativeFileLastModified
+} from "../fetch.mjs";

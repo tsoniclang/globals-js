@@ -1,0 +1,335 @@
+## js:globals
+
+### Fetch, bodies, headers and requests
+
+```ts
+export class HeaderPair {
+    constructor(name: string, value: string);
+    readonly name: string;
+    readonly value: string;
+}
+
+export class HeaderEntry {
+    constructor(name: string, value: string);
+    readonly name: string;
+    readonly value: string;
+}
+
+export class Headers implements ImplicitlyCopyable {
+    constructor();
+    constructor(pairs: Slice<HeaderPair>);
+    constructor(init: Headers);
+    append(this: mut<Headers>, name: string, value: string): void;
+    set(this: mut<Headers>, name: string, value: string): void;
+    get(name: string): string | null;
+    getSetCookie(): string[];
+    has(name: string): boolean;
+    delete(this: mut<Headers>, name: string): void;
+    entries(): HeaderEntry[];
+    keys(): string[];
+    values(): string[];
+    count(): uint32;
+    forEach(callback: (entry: HeaderEntry) => void): void;
+}
+
+export class Blob implements ImplicitlyCopyable {
+    constructor(handle: NativeBlob);
+    prepare(target: mut<FetchInput<NativeBlob>>): void;
+    constructor(data: Slice<uint8>, mediaType: string);
+    constructor(text: string, mediaType: string);
+    readonly size: int64;
+    readonly type: string;
+    bytes(): Task<uint8[]>;
+    text(): Task<string>;
+    stream(): ReadableStream;
+    slice(start: int64): Blob;
+    slice(start: int64, end: int64): Blob;
+    slice(start: int64, end: int64, mediaType: string): Blob;
+}
+
+export class File implements ImplicitlyCopyable {
+    prepare(target: mut<FetchInput<NativeBlob>>): void;
+    constructor(data: Slice<uint8>, name: string, mediaType: string, lastModified: int64);
+    readonly name: string;
+    readonly lastModified: int64;
+    readonly size: int64;
+    readonly type: string;
+    bytes(): Task<uint8[]>;
+    text(): Task<string>;
+    stream(): ReadableStream;
+    slice(start: int64): Blob;
+    slice(start: int64, end: int64): Blob;
+    slice(start: int64, end: int64, mediaType: string): Blob;
+    blob(): Blob;
+}
+
+export class FormDataEntry {
+    constructor(
+        name: string,
+        text: string | null,
+        bytes: uint8[] | null,
+        fileName: string | null
+    );
+    readonly name: string;
+    readonly text: string | null;
+    readonly bytes: uint8[] | null;
+    readonly fileName: string | null;
+}
+
+export class FormData implements ImplicitlyCopyable {
+    constructor(handle: NativeFormData);
+    prepare(target: mut<FetchInput<NativeFormData>>): void;
+    constructor();
+    append(this: mut<FormData>, name: string, value: string): void;
+    append(this: mut<FormData>, name: string, value: Slice<uint8>, fileName: string): void;
+    append(this: mut<FormData>, name: string, value: Blob): void;
+    append(this: mut<FormData>, name: string, value: Blob, fileName: string): void;
+    append(this: mut<FormData>, name: string, value: File): void;
+    append(this: mut<FormData>, name: string, value: File, fileName: string): void;
+    set(this: mut<FormData>, name: string, value: string): void;
+    set(this: mut<FormData>, name: string, value: Slice<uint8>, fileName: string): void;
+    set(this: mut<FormData>, name: string, value: Blob): void;
+    set(this: mut<FormData>, name: string, value: Blob, fileName: string): void;
+    set(this: mut<FormData>, name: string, value: File): void;
+    set(this: mut<FormData>, name: string, value: File, fileName: string): void;
+    get(name: string): string | null;
+    getBytes(name: string): uint8[] | null;
+    getAll(name: string): (string | uint8[])[];
+    has(name: string): boolean;
+    delete(this: mut<FormData>, name: string): void;
+    entries(): FormDataEntry[];
+    count(): uint32;
+    forEach(callback: (entry: FormDataEntry) => void): void;
+}
+
+export class RequestInit {
+    constructor();
+    method: string | null;
+    headers: Headers | null;
+    body: string | uint8[] | ReadableStream | FormData | Blob | null;
+    redirect: string | null;
+    mode: string | null;
+    credentials: string | null;
+    cache: string | null;
+    integrity: string | null;
+    keepalive: boolean | null;
+    signal: AbortSignal | null;
+    referrer: string | null;
+    referrerPolicy: string | null;
+    duplex: string | null;
+    priority: string | null;
+}
+
+export class Request implements ImplicitlyCopyable {
+    prepare(target: mut<FetchInput<NativeRequest>>): void;
+    constructor(input: string);
+    constructor(input: string, init: RequestInit);
+    constructor(input: URL);
+    constructor(input: URL, init: RequestInit);
+    constructor(input: Request);
+    constructor(input: Request, init: RequestInit);
+    readonly url: string;
+    readonly method: string;
+    readonly headers: Headers;
+    readonly redirect: string;
+    readonly mode: string;
+    readonly credentials: string;
+    readonly cache: string;
+    readonly integrity: string;
+    readonly keepalive: boolean;
+    readonly destination: string;
+    readonly referrer: string;
+    readonly referrerPolicy: string;
+    readonly signal: AbortSignal;
+    bodyUsed(): boolean;
+    body(this: mut<Request>): ReadableStream | null;
+    values(this: mut<Request>): AsyncSequence<uint8[]> | null;
+    bytes(this: mut<Request>): Task<uint8[]>;
+    text(this: mut<Request>): Task<string>;
+    blob(this: mut<Request>): Task<Blob>;
+    formData(this: mut<Request>): Task<FormData>;
+    clone(this: mut<Request>): Request;
+}
+
+export class ResponseInit {
+    constructor();
+    status: int32 | null;
+    statusText: string | null;
+    headers: Headers | null;
+}
+
+export class Response {
+    constructor(handle: NativeResponse, hold: owned<BodyHold>);
+    constructor();
+    constructor(body: Slice<uint8>);
+    constructor(body: Slice<uint8>, init: ResponseInit);
+    constructor(body: string);
+    constructor(body: string, init: ResponseInit);
+    constructor(body: owned<ReadableStream>);
+    constructor(body: owned<ReadableStream>, init: ResponseInit);
+    constructor(body: FormData);
+    constructor(body: FormData, init: ResponseInit);
+    constructor(body: Blob);
+    constructor(body: Blob, init: ResponseInit);
+    constructor(body: null);
+    constructor(body: null, init: ResponseInit);
+    static redirect(url: string, status: int32): Response;
+    static error(): Response;
+    readonly status: int32;
+    readonly statusText: string;
+    readonly ok: boolean;
+    readonly headers: Headers;
+    readonly url: string;
+    readonly redirected: boolean;
+    readonly type: string;
+    bodyUsed(): boolean;
+    body(this: mut<Response>): ReadableStream | null;
+    values(this: mut<Response>): AsyncSequence<uint8[]> | null;
+    bytes(this: mut<Response>): Task<uint8[]>;
+    text(this: mut<Response>): Task<string>;
+    blob(this: mut<Response>): Task<Blob>;
+    formData(this: mut<Response>): Task<FormData>;
+    clone(this: mut<Response>): Response;
+    readChunk(this: mut<Response>): Task<uint8[] | null>;
+    cancelBody(this: mut<Response>): void;
+}
+
+export function fetch(input: string): Task<Response>;
+export function fetch(input: string, init: owned<RequestInit>): Task<Response>;
+export function fetch(input: URL): Task<Response>;
+export function fetch(input: URL, init: owned<RequestInit>): Task<Response>;
+export function fetch(input: Request): Task<Response>;
+export function fetch(input: Request, init: owned<RequestInit>): Task<Response>;
+```
+
+`ReadableStream` is declared in `streams.md` and `AbortSignal` in `abort.md`.
+
+**Behavior.** `fetch` uses the platform JavaScript network operation on every
+target and returns when headers are available. `RequestInit.body` is exactly one
+typed body or null: text, stored bytes, a readable stream, form data or a blob.
+String, byte, form data and blob bodies are copied or serialized during the
+call. A readable stream body is consumed and locked by the request or response
+body, so the original wrapper must not be used afterward. String request
+options use Web platform literal names: `redirect` is `follow`, `error` or
+`manual`; `mode` is `cors`, `navigate`, `no-cors` or `same-origin`;
+`credentials` is `include`, `omit` or `same-origin`; `cache` is `default`,
+`force-cache`, `no-cache`, `no-store`, `only-if-cached` or `reload`; and
+`referrerPolicy` is empty text, `no-referrer`, `no-referrer-when-downgrade`,
+`same-origin`, `origin`, `strict-origin`, `origin-when-cross-origin`,
+`strict-origin-when-cross-origin` or `unsafe-url`. `duplex` accepts `half` and
+`priority` accepts `high`, `low` or `auto`. Invalid literal choices fail with
+`Error` prefix `ERR_INVALID_ARG_VALUE`. Request construction fails
+synchronously. A fetch call never throws synchronously and fails its task
+instead. Every `Request` and `Response` constructor with an options argument
+has a matching no-options form, and the options form takes a real non-null init
+object. Request getters return the resolved platform string or boolean values
+from the same literal sets.
+
+Body operations consume the body once. A second read fails with `Error` prefix
+`ERR_BODY_USED`. `body()` returns the concrete byte `ReadableStream`.
+`values()` exposes the body as `AsyncSequence<uint8[]>` and each item is an
+owned byte chunk. `readChunk()` returns owned bytes or null only at EOF.
+Calling another consumer after `body()`, `values()` or `readChunk()` starts
+fails with `ERR_BODY_USED`. Closing a `values()` sequence early cancels its
+platform reader and releases the body without waiting for another chunk.
+`cancelBody()` cancels the body and makes later reads fail. `Response` status
+defaults to 200 when `status` is null. A status outside 200-599 or a non-empty
+body with a null-body status (204, 205, 304) fails with
+`ERR_INVALID_ARG_VALUE`. No body is allowed for those statuses. `Headers` names
+are case-insensitive in lookup and normalized by the platform. Invalid names
+or forbidden value characters fail with `ERR_INVALID_ARG_VALUE`.
+`getSetCookie` returns set-cookie values in order. `Headers.append`, `set` and
+`delete` mutate through `this: mut<Headers>`.
+
+`Blob.slice` and `File.slice` use standard relative offsets: a negative start
+or end counts from the end, a still-negative offset clamps to zero, an end past
+size clamps to size, and end before start gives an empty Blob. `File.slice`
+returns a `Blob` as the standard does. `File.blob()` returns a Blob copy with
+the same bytes and media type. `FormData` keeps insertion order and file names
+for byte entries. `append` and `set` overloads copy byte slices immediately,
+copy Blob bytes with the supplied file name or the platform default, and copy
+File bytes with the File name unless a name is supplied. `get` returns the text
+entry or null and `getBytes` returns an owned copy of a byte entry or null.
+`getAll` returns one owned array in insertion order whose items are each a
+string for a text entry or an owned `uint8[]` for a byte entry. `Request` and
+`Response` clone as the platform does. Clone after a body is
+consumed fails with `ERR_BODY_USED`. An aborted `RequestInit.signal` fails the
+fetch task with `Error` message beginning `AbortError`.
+
+**Ownership and errors.** A fetch call never throws synchronously. Every
+network, DNS, TLS, abort, redirect, decoding and invalid-input error is a task
+failure. Constructors and synchronous methods throw `Error` with the listed
+code prefix. Byte inputs to synchronous constructors and methods are
+`Slice<uint8>` copied during the call. `RequestInit.body` bytes are a stored
+`uint8[]`, and `fetch` takes `owned<RequestInit>` so no init loan or array
+crosses the await. `Response` and `Request` byte results are owned `uint8[]`.
+`body()` returns a concrete `ReadableStream` handle. A body has one
+cancellation guard, never copied and never closed twice. The guard transfers
+from the request to a live response and then to a body reader or `values()`
+sequence. The last owner of a response, reader or values sequence cancels the
+body and frees the connection when released before the body ends. Explicit
+`cancelBody()` or `ReadableStream.cancel()` still works earlier. `values()`
+owns its reader and early sequence close releases that reader. `Headers`,
+`Blob`, `File` and `FormData` are handles without a close duty. `Blob.bytes`
+and `Blob.text` results are owned copies.
+
+**Library-only inputs.** Programs cannot name the internal handle types,
+`BodyHold` or `FetchInput`. Preparation transfers a reference to an opaque
+platform object within the library. Form serialization uses the same
+entry storage, retaining file names and media types. An active body guard
+owns its abort registration. Completion or release removes that registration.
+
+**JavaScript implementation.** `fetch.mjs` calls global `fetch`, `Headers`,
+`Request`, `Response`, `Blob`, `File`, `FormData` and platform body streams by
+their standard names only inside the wrapper. Native calls return Promise and
+the target converts to Task. `fetch.rules.json` marks fetch and body reads
+asynchronous, failing, program-thread, keeping owned byte inputs only for the
+task lifetime, calling no program callbacks, and releasing the platform body on
+cancel. `Blob.stream`, `File.stream`, `Response.body` and `Request.body` wrap
+the platform byte stream in the `streams.ts` handle without a second stream
+implementation. Body async iterables become `AsyncSequence<uint8[]>` through
+the target conversion. The target converts tasks to and from Promises under
+design section 8.
+
+**Omissions.** `Response.json`, `Request.json` and `Response.arrayBuffer`/
+`Request.arrayBuffer`/`Blob.arrayBuffer` are omitted: JSON is not in the
+language and no `ArrayBuffer` type is exposed. Use `bytes()`, `text()`,
+`values()` and `FormData`. `FormData` from an HTML form is absent. Request
+`mode` accepts the standard literal `navigate`, and platforms enforce
+navigation rules. No browser-only policy behavior is added. `Headers` record
+init from an open map is omitted. Use pairs or another `Headers`. Body
+streaming is concrete through the single `body` union and `body()`. There is no
+`DuplexLike` abstraction. Pass `body.values()` to
+`Readable.from` to read the bytes through `node:stream`. Subclassing fetch
+classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
+are absent.
+
+**Tests.** `contract/cases/fetch/get-text.ts`, `post-bytes.ts`,
+`headers-case-insensitive.ts`, `headers-set-cookie.ts`, `redirect-manual.ts`,
+`body-used-twice.ts`, `abort-before-response.ts`, `abort-mid-body.ts`,
+`invalid-status.ts`, `blob-slice.ts`, `file-metadata.ts`,
+`form-data-entries.ts`, `form-data-append-overloads.ts`,
+`request-option-strings.ts`, `request-body-union.ts`, `response-clone.ts`,
+`request-clone.ts`, `response-body-stream.ts`, `request-body-stream.ts`,
+`response-values.ts`, `request-values.ts`, `response-cancel-body.ts`,
+`response-last-owner.ts`, `form-data-get-all.ts`,
+`request-response-no-init.ts`.
+
+
+The installed examples in `contract/cases/fetch` check data URLs,
+multipart files and media types, empty streams, cloning, chunk reads,
+repeated use, abort and loopback connection lifetime.
+
+### Response lifetime
+
+The single cancellation guard starts with the request. On success, ownership
+moves into the live response and then to any transferred body reader or
+`values()` sequence. The guard is transferred once, never copied and never
+closed twice. The last owner of a response, reader or values sequence cancels
+the body and frees the connection when released before the body ends. Explicit
+`cancelBody()` earlier is still possible and makes later reads fail. Never
+abort merely because the headers arrived. Closing while waiting aborts the
+work. Finishing or explicitly cancelling the body releases its resources. If a
+response is cloned, cancelling one reader leaves the other readable. Test
+delayed bytes after headers, close before headers, a pending read during close
+and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).

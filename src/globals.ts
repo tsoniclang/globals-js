@@ -1,5 +1,18 @@
 // Owns the public surface of the JS globals library.
-export { Math } from "./math";
+export { Math, Number } from "./math";
 export { console } from "./console";
 export { encodeURIComponent, decodeURIComponent } from "./uri";
 export { Date } from "./date";
+export { structuredClone } from "./clone";
+export { encodeURI, decodeURI, escape, unescape, btoa, atob, isFinite, isNaN, parseInt, parseFloat } from "./core";
+export { Timer, setTimeout, setInterval, setImmediate, clearTimeout, clearInterval, clearImmediate, queueMicrotask } from "./timers";
+export { TextEncoder, TextDecoder, TextEncodeIntoResult, TextDecoderOptions, TextDecodeOptions } from "./text";
+export { URL, URLSearchParams, URLSearchParamsEntry } from "./url";
+export { performance, PerformanceEntry, PerformanceMarkOptions, PerformanceMeasureOptions, PerformanceObserver, PerformanceObserverInit, PerformanceObserverEntryList } from "./performance";
+export { EventInit, Event, EventTarget, AddEventListenerOptions, EventSubscription } from "./events";
+export { AbortController, AbortSignal } from "./abort";
+export { WebSocket, WebSocketMessage, WebSocketCloseEvent } from "./websocket";
+export { StreamStrategy, PipeToOptions, ReadableStreamDefaultController, ReadableStreamSource, ReadableStreamReadResult, ReadableStreamDefaultReader, ReadableStream, WritableStreamDefaultController, WritableStreamSink, WritableStreamDefaultWriter, WritableStream, TransformStreamDefaultController, TransformStreamTransformer, TransformStream, CompressionStream, DecompressionStream } from "./streams";
+export { Headers, Blob, File, FormData, Request, Response, HeaderEntry, HeaderPair, FormDataEntry, RequestInit, ResponseInit, fetch } from "./fetch";
+export { crypto, CryptoKeyAlgorithm, CryptoKey, CryptoKeyPair, Jwk, AesKeyGenParams, AesKeyImportParams, AesCbcParams, AesCtrParams, AesGcmParams, AesKwParams, HmacParams, HmacImportParams, HmacKeyGenParams, RsaHashedKeyGenParams, RsaHashedImportParams, RsaPssParams, RsaOaepParams, EcKeyGenParams, EcKeyImportParams, EcdsaParams, EcdhKeyDeriveParams, HkdfParams, Pbkdf2Params, Ed25519Params, X25519Params, X25519KeyDeriveParams, SubtleCrypto } from "./crypto";
+export type { ImportKeyAlgorithm } from "./crypto";

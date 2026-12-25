@@ -1,0 +1,24 @@
+import { atob, btoa, console, decodeURI, encodeURI, escape, isFinite, isNaN, parseFloat, parseInt, unescape } from "js:globals";
+
+export function main(): void {
+    const address = "https://example.org/a b?x=µ#y";
+    if (decodeURI(encodeURI(address)) !== address) throw new Error("URI");
+    if (decodeURI("%2F%3F%23") !== "%2F%3F%23") throw new Error("reserved");
+    if (unescape(escape("a é")) !== "a é") throw new Error("escape");
+    if (btoa("foo") !== "Zm9v" || atob(" Zm9v ") !== "foo") throw new Error("base64");
+    if ((parseInt(" -0x1f rest") ?? 0) !== -31 || (parseInt("11", 2) ?? 0) !== 3) throw new Error("parseInt");
+    if (parseInt("") !== null || parseInt("0", 1) !== null) throw new Error("invalid number");
+    if ((parseInt("7fffffffffffffff", 16) ?? 0) !== 9223372036854775807) throw new Error("maximum");
+    if ((parseInt("-8000000000000000", 16) ?? 0) !== -9223372036854775808) throw new Error("minimum");
+    let overflow = false;
+    try { parseInt("8000000000000000", 16); }
+    catch (error) { overflow = error.message.startsWith("ERR_OUT_OF_RANGE:"); }
+    if (!overflow) throw new Error("overflow");
+    if ((parseFloat(" -1.25e2foo") ?? 0.0) !== -125.0 || parseFloat("") !== null) throw new Error("parseFloat");
+    if (!isFinite(1.0) || isNaN(1.0)) throw new Error("classification");
+    let caught = false;
+    try { atob("*"); }
+    catch (error) { caught = error.message.startsWith("ERR_INVALID_CHARACTER:"); }
+    if (!caught) throw new Error("invalid base64");
+    console.log("conversions ok");
+}

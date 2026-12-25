@@ -1,1 +1,42 @@
-{ "name": "js:", "targets": ["js"] }
+{
+    "name": "js:",
+    "targets": [
+        "js"
+    ],
+    "internal": [
+        "crypto/model",
+        "crypto/operations",
+        "crypto/validation",
+        "date/calendar",
+        "date/iso",
+        "date/local",
+        "fetch/body",
+        "fetch/entities",
+        "fetch/formdata",
+        "fetch/helpers",
+        "fetch/model",
+        "fetch/request",
+        "fetch/response",
+        "internal/abort",
+        "internal/crypto",
+        "internal/events",
+        "internal/fetch",
+        "internal/reporterror",
+        "internal/streams",
+        "internal/timers",
+        "internal/url",
+        "internal/websocket",
+        "intl/collator",
+        "intl/common",
+        "intl/date-time-format",
+        "intl/display-names",
+        "intl/duration-format",
+        "intl/list-format",
+        "intl/locale",
+        "intl/number-format",
+        "intl/plural-rules",
+        "intl/relative-time-format",
+        "intl/segmenter",
+        "intl/shared"
+    ]
+}

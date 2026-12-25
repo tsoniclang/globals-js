@@ -1,0 +1,86 @@
+## js:globals
+
+### Cancellation
+
+```ts
+export class AbortController implements ImplicitlyCopyable {
+    constructor();
+    readonly signal: AbortSignal;
+    abort(this: mut<AbortController>): void;
+    abort(this: mut<AbortController>, reason: string): void;
+}
+
+export class AbortSignal implements ImplicitlyCopyable {
+    constructor(handle: NativeAbortSignal);
+    static abort(): AbortSignal;
+    static abort(reason: string): AbortSignal;
+    static timeout(milliseconds: uint32): AbortSignal;
+    static any(signals: Slice<AbortSignal>): AbortSignal;
+    aborted(): boolean;
+    reason(): string | null;
+    throwIfAborted(): void;
+    onAbort(
+        this: mut<AbortSignal>,
+        listener: owned<() => void>
+    ): EventSubscription;
+}
+```
+
+```ts
+// src/internal/abort.ts (internal handle, not exported from globals.ts)
+export class NativeAbortSignal {
+    private constructor();
+}
+```
+
+`EventSubscription` is the shared type declared in `events.md`. The
+`AbortController` constructor creates its platform controller and wraps the
+controller signal in `AbortSignal` through the typed internal handle.
+
+**Behavior.** `abort()` changes the signal to aborted once, records the reason
+text (empty when omitted), and calls every current listener once. Later
+listeners added to an aborted signal are not called. `reason()` is `null`
+before abort. `AbortSignal.abort()` returns an already aborted signal.
+`AbortSignal.timeout` aborts after the delay with reason `TimeoutError` and
+follows the timer delay rules in `timers.md`: zero uses the native minimum
+delay, and a delay above 2147483647 fails synchronously with `Error` prefix
+`ERR_OUT_OF_RANGE`. `AbortSignal.any` returns a signal that aborts when the
+first input signal aborts, with that signal's reason text. An already aborted
+input makes the result aborted immediately with the first aborted input's
+reason. Empty input returns a signal that never aborts. `throwIfAborted()`
+throws `Error` with message `AbortError` or `AbortError: <reason>` when
+aborted, and does nothing otherwise. `EventSubscription.close()` is idempotent
+and removes the listener.
+
+**Ownership and errors.** `AbortController` and `AbortSignal` are handles with
+no explicit close. Copies name the same controller or signal. `abort` is the
+operation that changes state and never fails. Listeners are owned callbacks
+called on the program thread. They must not capture or move a loan across the
+callback boundary. The subscription closes before the callback runs. Each listener error goes
+to the shared `internal/reporterror` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
+cancelled by closing a subscription. The timer ends when it fires.
+`AbortSignal.any` reads the input slice synchronously. The returned signal owns
+its platform composition handle, input signals keep their existing owners, and
+no extra subscription or listener list is added. The platform releases the
+dependency links when the derived signal aborts or its inputs are no longer
+reachable.
+
+**JavaScript implementation.** `abort.mjs` calls global `AbortController`,
+`AbortSignal`, its `abort`, `timeout` and `any` operations. It returns typed
+native handles for controller and signal objects and one native removal token
+for a listener. The token is passed through the internal
+`src/internal/events.ts` handle so the returned object is the shared pure
+Tsonic `EventSubscription`. Its rules state listener callbacks are owned, called
+later once, on the program thread, with native error handling. Signal queries
+do not fail. `throwIfAborted` may fail with the documented message.
+
+**Omissions.** `onabort` as a writable property is replaced by `onAbort`. A
+custom abort reason type is not exposed because Tsonic signals carry no
+unconstrained value. No second subscription type is defined for composite
+signals, because `AbortSignal.any` uses the platform composition operation and
+does not create a Tsonic listener list.
+
+**Tests.** `contract/cases/abort/abort-before.ts`,
+`listener-close.ts`, `timeout.ts`, `timeout-too-large.ts`,
+`throw-if-aborted.ts`, `reason-recorded.ts`, `any-first-reason.ts`,
+`any-already-aborted.ts`, `any-empty.ts`.
