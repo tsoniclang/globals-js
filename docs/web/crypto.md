@@ -399,7 +399,11 @@ its `getRandomValues`, `randomUUID` and `subtle` methods. It maps the plain
 algorithm classes to ordinary Web Crypto algorithm objects with the matching
 `name` and fields and calls the standard subtle methods. It maps `Jwk` fields
 to and from the platform JWK object without JSON text, with `x5tS256` mapped to
-platform `x5t#S256`. `exportJwk` calls platform `exportKey("jwk", key)` and
+platform `x5t#S256`. A platform export supplies `kty` as text and
+`ext` as a boolean. Generation and derivation share the same builder for
+symmetric key parameters. The two key-agreement forms take a public key,
+and only HKDF and PBKDF2 take a hash and salt. Rejections from this
+platform carry the error name and message. `exportJwk` calls platform `exportKey("jwk", key)` and
 the `Jwk` overload of `importKey` calls platform `importKey("jwk", ...)`.
 X25519 and Ed25519 use the platform algorithm names and key operations.
 `crypto/model.ts` defines the parameter and JWK classes.
@@ -435,9 +439,13 @@ cryptography or offensive use is designed.
 - public checks standard host signature and public key operations.
 - options checks parameter fields and copies of byte inputs.
 - pairs checks key pair construction and public fields with ephemeral keys.
+- interchange checks byte and JWK imports of ephemeral keys, including optional metadata.
+- validation checks parameter names, formats, usage, key access and error classes at await. Tests never log key material.
 
 ### Files of crypto
 
+- `contract/cases/crypto/interchange.out`, `contract/cases/crypto/interchange.ts`
+- `contract/cases/crypto/validation.out`, `contract/cases/crypto/validation.ts`
 - `contract/cases/crypto/agreement.out`, `contract/cases/crypto/agreement.ts`
 - `contract/cases/crypto/auth.out`, `contract/cases/crypto/auth.ts`
 - `contract/cases/crypto/bytes.out`, `contract/cases/crypto/bytes.ts`

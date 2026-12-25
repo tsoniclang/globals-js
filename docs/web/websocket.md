@@ -117,6 +117,7 @@ of the refusal to the error listener. The four error clients throw from
 one listener and check that a second one runs before the process exits
 with that uncaught error. The JavaScript runner repeats `invalid.ts`
 with the WebSocket global disabled and checks `ERR_NOT_SUPPORTED`.
+Removing a later subscription leaves earlier listeners registered.
 Registrations made on a closed socket return closed subscriptions.
 The 123-byte limit for a close reason is checked on multibyte text.
 

@@ -366,7 +366,11 @@ clone the unused response during abort delivery, before cancellation
 reaches the original body. A clone whose signal has already fired
 cancels its body immediately with that reason. Adding a listener alone
 would miss that abort. The live client checks the failure of both reads.
-Finishing or explicitly cancelling the body releases its resources. If a
+Finishing or explicitly cancelling the body releases its resources.
+The body subscription belongs to the abort signal. Detaching it
+removes a native listener without invoking user code. Test failure
+of the request before a response, completion of a leased iterator,
+and release after the first item. If a
 response is cloned, cancelling one reader leaves the other readable. Test
 delayed bytes after headers, close before headers, a pending read during close
 and release after the last reader. See [Fetch cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request).

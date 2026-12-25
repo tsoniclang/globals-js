@@ -277,7 +277,9 @@ native boundary. Cancellation while a branch read is pending must end
 that read and leave the other branch live. The pipe client aborts both
 before and during transfer. Test a fetch body piped through to completion,
 locks, the null desired size of an errored writer and the three supported
-compression formats in both directions.
+compression formats in both directions. A default iterator exit can
+cancel without a reason. The platform combines two tee cancellations
+into an ordered pair, exposed to a Tsonic source as the text of that pair.
 
 ### Files of streams
 
