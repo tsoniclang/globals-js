@@ -65,7 +65,8 @@ diagnostic probes, not portable output. Format-string substitution (`%s`,
 
 **Tests.** `contract/cases/console/lines.ts` covers text and newlines.
 `operations.ts` checks variadic output, groups, counters, assertions and both
-channels. `timing.ts` checks default and named timers and the trace prefix.
+channels. Check both group forms with and without labels. `timing.ts` checks
+default and named timers and the trace prefix with and without a message.
 
 ### Files of console
 

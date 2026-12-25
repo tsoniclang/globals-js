@@ -104,7 +104,11 @@ extensions and headers. No WebSocket server is provided. Servers belong to the
 HTTP and network modules or the test harness. Browser cookie and origin policy
 is not added.
 
-**Installed clients.** `contract/cases/websocket` contains `frames.ts`, `invalid.ts`.
+**Installed clients.** `contract/cases/websocket` contains `frames.ts`, `invalid.ts`
+and `send.ts`. The loopback peer reads and checks the text and binary messages
+and both close frames, replies to each close, and refuses a third handshake.
+The client checks clean close events, removal of a close listener and delivery
+of the refusal to the error listener.
 
 **Required checks.** connect open, ready state constants, send text receive,
 send bytes receive, close event, error on refused, subscription close, invalid
@@ -116,5 +120,6 @@ the library.
 
 - `contract/cases/websocket/frames.out`, `contract/cases/websocket/frames.ts`
 - `contract/cases/websocket/invalid.out`, `contract/cases/websocket/invalid.ts`
+- `contract/cases/websocket/send.out`, `contract/cases/websocket/send.ts`
 - `src/websocket.mjs`, `src/websocket.rules.json`, `src/websocket.ts`
 - `src/websocket/handles.rules.json`, `src/websocket/handles.ts`

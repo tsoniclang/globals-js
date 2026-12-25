@@ -270,7 +270,8 @@ names. The `node:zlib` module remains separate.
 **Tests.** `contract/cases/streams/` covers locks, independent reader and
 pipe branches, transform backpressure, abort, close and compression.
 `test/streams/identity.mjs` checks byte identity. `test/streams/tee.mjs` checks both consumption orders and
-cancellation at the native boundary.
+cancellation and propagation of a source error to both branches at the
+native boundary. The pipe client aborts both before and during transfer.
 
 ### Files of streams
 

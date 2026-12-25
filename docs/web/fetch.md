@@ -328,7 +328,9 @@ response no init, invalid header names.
 
 The installed examples in `contract/cases/fetch` check data URLs,
 multipart files and media types, empty streams, cloning, chunk reads,
-repeated use, abort and loopback connection lifetime.
+repeated use, abort and loopback connection lifetime. `request.ts` checks a
+streaming POST, a blob with a media type, initial headers on both request and
+response, and the error prefix for an invalid URL.
 
 ### Response lifetime
 
