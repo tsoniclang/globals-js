@@ -502,7 +502,10 @@ as `format` does. Both calls always have a result.
 
 `DurationFormat` uses the platform locale and unit display options. Omitted
 parts are absent. At least one part must be present, all nonzero parts have
-the same sign and each must be exactly representable as a safe integer.
+the same sign. On JavaScript the host limits individual fields and the
+combined duration. Test those limits and the unsigned NaN returned by
+JavaScript in `test/javascript/intl.ts`. Mojo passes native numbers to ICU
+and formats every signed 64-bit duration component exactly.
 Reject invalid parts and fractional digit counts outside 0 to 9 before
 formatting. The resolved options snapshot requires every resolved string.
 Constructing `DurationFormatResolvedOptions` with a null required option field

@@ -166,8 +166,8 @@ of failure propagation and the output produced at flush in
 
 A shared client awaiting an event keeps `main` active with a public
 stream read. Its last callback closes the controller or supplies the
-final byte. Error clients wait for the uncaught error. A synchronous
-return ends a Mojo program. The separate clients in `test/javascript`
+final byte. Error clients wait for the uncaught error. Mojo waits for background tasks after `main`.
+A pending timer alone does not keep the loop open. The separate clients in `test/javascript`
 check Node behavior after return, including timer reference flags,
 overflow and delivery order. They also check ECMAScript numeric
 prefixes, rounding, NaN, signed zero, Date limits and UTF-16 counts and sorting.
@@ -280,6 +280,7 @@ operations. Do not split a host-backed class solely to share a declaration.
 
 - `test/javascript/after-main.ts`, `test/javascript/after-main.out`
 - `test/javascript/date.ts`, `test/javascript/date.out`
+- `test/javascript/intl.ts`, `test/javascript/intl.out`
 - `test/javascript/math.ts`, `test/javascript/math.out`
 - `test/javascript/numbers.ts`, `test/javascript/numbers.out`
 - `test/javascript/text.ts`, `test/javascript/text.out`
