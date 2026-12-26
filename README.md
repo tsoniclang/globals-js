@@ -1,7 +1,8 @@
 # globals-js
 
 A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
-This package requires Node.js 26.13.1 or later.
+Use Node.js 26 starting with 26.13.1. The full test suite runs on Linux x64.
+For the same imports on Mojo, use [`globals-mojo`](https://github.com/tsoniclang/globals-mojo).
 
 | Module | Contents |
 | --- | --- |
