@@ -6,7 +6,21 @@ function isNegativeZero(x: float64): boolean {
     return x === 0.0 && 1.0 / x < 0.0;
 }
 
+function checkRoundEdges(): void {
+    const ok =
+        isNegativeZero(Math.round(-0.5)) &&
+        Math.round(2.5) === 3.0 &&
+        Math.round(-2.5) === -2.0 &&
+        Math.round(0.49999999999999994) === 0.0 &&
+        Math.round(4503599627370497.0) === 4503599627370497.0;
+    if (!ok) {
+        console.log("round edge cases failed");
+    }
+}
+
 export function main(): void {
+    checkRoundEdges();
+
     const nan = Math.sqrt(-1.0);
     console.log(`sqrt(-1) is NaN: ${nan !== nan}`);
     console.log(`round(2.25): ${Math.round(2.25)}`);
