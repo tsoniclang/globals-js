@@ -3,7 +3,9 @@
 ### Math constants and complete functions
 
 [Scope](../scope.md) lists the complete class. The constants, rest
-parameters and scalar functions below use the same platform number rules.
+parameters and scalar functions below use the platform number rules.
+`Math.round` takes the nearer integer and breaks a tie towards positive
+infinity on both targets.
 
 ```ts
 export class Math {
