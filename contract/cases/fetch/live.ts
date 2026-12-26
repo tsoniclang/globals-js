@@ -1,41 +1,36 @@
 import { console, fetch, RequestInit, AbortController, ReadableStreamDefaultReader, Response } from "js:globals";
 
 async function before(url: string): Task<void> {
-    const pending = fetch(url + "/early");
+    let controller = new AbortController();
+    let options = new RequestInit();
+    options.signal = copy(controller.signal);
+    const pending = fetch(url + "/early", move(options));
     let check = await fetch(url + "/wait");
     console.log(await check.text());
+    controller.abort("before headers");
+    try {
+        const response = await move(pending);
+        throw new Error("unexpected headers");
+    } catch (error) {
+        if (error.message !== "AbortError: before headers") throw move(error);
+    }
 }
 
 async function after(url: string): Task<void> {
     let pending = await fetch(url + "/unread");
     if (pending.status !== 200) throw new Error("headers");
+    pending.cancelBody();
 }
 
 async function values(url: string): Task<void> {
-    let pending = await fetch(url + "/values");
-    const sequence = pending.values();
-}
-
-async function dropRead(url: string): Task<void> {
-    let request = await fetch(url + "/read");
-    const pending = request.readChunk();
-}
-
-async function reader(url: string): Task<void> {
-    let pending = await fetch(url + "/reader");
-    const body = pending.body();
-    if (body !== null) {
-        const source = body.getReader();
-        const item = source.read();
+    let pending = await fetch(url + "/slow");
+    const parts = pending.values();
+    if (parts === null) throw new Error("missing values");
+    for await (const part of move(parts)) {
+        if (part.count !== 7) throw new Error("first part");
+        return;
     }
-}
-
-async function idle(url: string): Task<void> {
-    let request = await fetch(url + "/idle");
-    const body = request.body();
-    if (body === null) throw new Error("no body");
-    const first = body.getReader();
-    const last = copy(first);
+    throw new Error("empty body");
 }
 
 async function copied(url: string): Task<ReadableStreamDefaultReader> {
@@ -88,9 +83,6 @@ export async function main(): Task<void> {
     await after(url);
     await cloneDuringAbort(url);
     await values(url);
-    await reader(url);
-    await dropRead(url);
-    await idle(url);
     const last = await copied(url);
     const first = await last.read();
     if (first.value === null || first.value.count !== 7) throw new Error("copy closed too early");

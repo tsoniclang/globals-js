@@ -95,41 +95,16 @@ export async function readChunkFrom(wrapper) {
     return { done: false, value: result.value };
 }
 
-export function bodyIterable(wrapper) {
-    return {
-        [Symbol.asyncIterator]() {
-            let stopped = false;
-            let pending = false;
-            return {
-                next() {
-                    if (stopped) return Promise.resolve({ done: true, value: undefined });
-                    if (pending) return Promise.reject(new Error("SequenceBusy"));
-                    pending = true;
-                    return readChunkFrom(wrapper).then(result => {
-                        pending = false;
-                        if (stopped) return { done: true, value: undefined };
-                        if (result.done) {
-                            stopped = true;
-                            return { done: true, value: undefined };
-                        }
-                        return { done: false, value: result.value };
-                    }, error => {
-                        pending = false;
-                        if (stopped) return { done: true, value: undefined };
-                        throw error;
-                    });
-                },
-                return() {
-                    if (!stopped) {
-                        stopped = true;
-                        cancelWrapper(wrapper, "");
-                    }
-                    pending = false;
-                    return Promise.resolve({ done: true, value: undefined });
-                }
-            };
+export async function* bodyIterable(wrapper) {
+    try {
+        for (;;) {
+            const chunk = await readChunkFrom(wrapper);
+            if (chunk.done) return;
+            yield chunk.value;
         }
-    };
+    } finally {
+        if (!wrapper.eof) cancelWrapper(wrapper, "");
+    }
 }
 
 export async function readAllFrom(wrapper) {
