@@ -15,6 +15,8 @@ export async function main(): Task<void> {
     init.body = "text";
     let request = new Request("https://example.invalid", init);
     let clone = request.clone();
-    console.log(await request.text());
+    let alias = copy(request);
+    console.log(await alias.text());
+    if (!request.bodyUsed()) throw new Error("request body slot not shared");
     console.log(await clone.text());
 }

@@ -21,9 +21,20 @@ export async function main(): Task<void> {
     options.signal = copy(control.signal);
     const waiting = new ReadableStream();
     const target = new WritableStream();
-    const transfer = waiting.pipeTo(target, options);
+    options.preventAbort = false;
+    options.preventCancel = false;
+    const saved = copy(options);
+    options.preventClose = false;
+    options.preventAbort = true;
+    options.preventCancel = true;
+    options.signal = null;
+    if (!(saved.preventClose ?? false) || (saved.preventAbort ?? true) || (saved.preventCancel ?? true)) {
+        throw new Error("copied pipe flags changed");
+    }
+    const transfer = waiting.pipeTo(target, saved);
     if (!waiting.locked() || !target.locked()) throw new Error("pipe did not start");
     control.abort("during");
+    if (saved.signal === null || !saved.signal.aborted()) throw new Error("independent copied signal");
     try { await move(transfer); } catch (error) {
         if (error.message === "AbortError: during") console.log("interrupted");
     }

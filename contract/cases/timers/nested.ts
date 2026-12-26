@@ -71,13 +71,25 @@ function rearm(done: ReadableStreamDefaultController, remaining: uint32): void {
 
 function nested(done: ReadableStreamDefaultController): void {
     const next = copy(done);
-    setTimeout(move((): void => {
+    const current = new Shared<Mutex<IntervalState>>(new Mutex<IntervalState>(new IntervalState()));
+    const self = copy(current);
+    const timer = setTimeout(move((): void => {
         const finish = copy(next);
+        const prior = copy(self);
         setTimeout(move((): void => {
+            {
+                using lock = prior.value.lock();
+                const fired = lock.value.timer;
+                if (fired === null) throw new Error("missing timeout");
+                fired.refresh();
+                if (fired.hasRef() || fired.cancelled()) throw new Error("refreshed completed timeout");
+            }
             console.log("inner timeout");
             rearm(finish, 2);
         }), 1);
     }), 1);
+    using lock = current.value.lock();
+    lock.value.timer = move(timer);
 }
 
 export async function main(): Task<void> {

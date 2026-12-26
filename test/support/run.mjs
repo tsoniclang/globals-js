@@ -79,6 +79,11 @@ async function check(name, folder, endpoint) {
             return "Expected uncaught listener failure, exit 1. Received " + code + "\n" + errors;
         }
     } else if (code !== 0) return output + errors + "exit " + code;
+    if (!driver && ["timers/lifetime.ts", "abort/reason.ts", "javascript/after-main.ts"].includes(name)) {
+        const message = "TimeoutOverflowWarning: 2147483648 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.";
+        const warning = errors.replace(/^\(node:\d+\) /, "").split("\n", 2).join("\n");
+        if (warning !== message) return "unexpected timer warning " + errors;
+    }
     if (name === "console/operations.ts") {
         const stderr = readFileSync(join(cases, "console/operations.err"), "utf8");
         if (errors !== stderr) return "stderr " + difference(stderr, errors);

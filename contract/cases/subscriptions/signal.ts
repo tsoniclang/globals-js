@@ -14,7 +14,11 @@ export function main(): void {
     once.once = true;
     target.addEventListener("go", (e: mut<Event>): void => {
         let recursive = new EventTarget();
-        try { recursive.dispatchEvent(e); } catch (error) { console.log("recursive"); }
+        try { recursive.dispatchEvent(e); }
+        catch (error) {
+            if (!error.message.startsWith("ERR_EVENT_RECURSION:")) throw move(error);
+            console.log("recursive");
+        }
         e.stopImmediatePropagation();
     }, once);
     target.addEventListener("go", (e: mut<Event>): void => { console.log("next"); });

@@ -24,6 +24,11 @@ function signalChecks(): void {
 
 export async function main(): Task<void> {
     signalChecks();
+    const inputs: AbortSignal[] = [];
+    const empty = AbortSignal.any(inputs);
+    let detached = AbortSignal.timeout(0);
+    let removed = detached.onAbort((): void => { throw new Error("removed listener"); });
+    removed.close();
     let source = new ReadableStreamSource();
     source.start = move(async (channel: ReadableStreamDefaultController): Task<void> => {
         const done = copy(channel);
@@ -42,4 +47,6 @@ export async function main(): Task<void> {
     const result = await reader.read();
     if (!result.done) throw new Error("unexpected data");
     reader.releaseLock();
+    if (empty.aborted() || empty.reason() !== null) throw new Error("empty group aborted");
+    if ((detached.reason() ?? "") !== "TimeoutError") throw new Error("listener cancelled timeout");
 }
