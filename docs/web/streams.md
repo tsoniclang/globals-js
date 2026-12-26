@@ -7,8 +7,9 @@ signal. A controller stored for later delivery must be copied explicitly.
 The platform may own the shared state or the library may own it.
 Releasing a source owner does not close a pending read. The reader
 holds the stream until the controller closes or fails it, the reader
-is cancelled, or the task is closed. A pending write observes its
-sink's outcome. Ending a task closes its own wait.
+is cancelled, or the lock is released. A pending write observes its
+sink's outcome. Releasing the JavaScript promise for an operation leaves
+it running. Use `reader.cancel(reason)` to cancel a read.
 
 ### Web streams
 
@@ -269,8 +270,8 @@ writes and transforms transfer the owned array without copying.
 **JavaScript implementation.** `streams.mjs` wraps platform `ReadableStream`,
 `WritableStream`, `TransformStream`, `CompressionStream`,
 `DecompressionStream` and their readers, writers and controllers. Native
-callback wrappers return Promise, and the target converts between Tsonic Task
-and Promise under design section 8. No runtime conversion helper is added here.
+callback wrappers return a native Promise for each Tsonic task under
+design section 8. No runtime conversion helper is added here.
 Source `values()` async iterables become `AsyncSequence<uint8[]>` through the
 target conversion. `streams.rules.json` states callbacks are owned and called
 later, repeatedly, on the program thread, serialized per stream, with failures
