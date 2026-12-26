@@ -28,11 +28,11 @@ export function createResponseGuard(response: NativeResponse): NativeFetchGuard 
     return nativeResponseGuard(response);
 }
 
-export function cancelGuard(guard: NativeFetchGuard, message: string): void {
+function cancelGuard(guard: NativeFetchGuard, message: string): void {
     nativeFetchGuardCancel(guard, message);
 }
 
-export function finishGuard(guard: NativeFetchGuard): void {
+function finishGuard(guard: NativeFetchGuard): void {
     nativeFetchGuardFinish(guard);
 }
 
