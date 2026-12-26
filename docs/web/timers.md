@@ -92,11 +92,17 @@ The JavaScript host test checks their order after `main` returns.
 before immediate, unref does not hold process, refresh interval, zero delay,
 overflow schedules a short delay, clear null.
 
+The `nested.ts` client starts a timeout inside a timeout, rearms a
+function and cancels an interval before starting another. It nests
+microtasks. The final timer starts inside a drop hook. The program
+waits for its completion.
+
 ### Files of timers
 
 - `contract/cases/timers/callback-error.out`, `contract/cases/timers/callback-error.ts`
 - `contract/cases/timers/self-cancel.out`, `contract/cases/timers/self-cancel.ts`
 - `contract/cases/timers/release.out`, `contract/cases/timers/release.ts`
 - `contract/cases/timers/lifetime.out`, `contract/cases/timers/lifetime.ts`
+- `contract/cases/timers/nested.out`, `contract/cases/timers/nested.ts`
 - `src/timers.mjs`, `src/timers.rules.json`, `src/timers.ts`
 - `src/timers/handles.mjs`, `src/timers/handles.rules.json`, `src/timers/handles.ts`

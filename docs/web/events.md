@@ -175,6 +175,9 @@ listener. The subscription test checks each transition, including
 detachment before the first call, nested detachment, both forms of
 failure and ordinary and delayed results.
 
+The `register.ts` client installs a second one-shot listener from
+inside the first. Only the next dispatch can reach that listener.
+
 ### Files of native-subscriptions
 
 - `test/subscriptions/kept.mjs`
@@ -194,4 +197,5 @@ failure and ordinary and delayed results.
 - `contract/cases/events/dispatch.out`, `contract/cases/events/dispatch.ts`
 - `contract/cases/events/immediate.out`, `contract/cases/events/immediate.ts`
 - `contract/cases/events/listeners.out`, `contract/cases/events/listeners.ts`
+- `contract/cases/events/register.out`, `contract/cases/events/register.ts`
 - `src/events.ts`
