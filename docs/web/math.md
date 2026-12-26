@@ -35,7 +35,7 @@ export class Math {
 }
 ```
 
-**Behavior.** Constants have the IEEE-754 values of JavaScript: `E`, `LN10`,
+**JavaScript behavior.** Constants have the IEEE-754 values of JavaScript: `E`, `LN10`,
 `LN2`, `LOG10E`, `LOG2E`, `PI`, `SQRT1_2`, `SQRT2`. `clz32` applies the
 JavaScript 32-bit unsigned conversion to its `int32` input and returns the
 leading-zero count 0-32. `imul` applies the 32-bit integer conversion to both
@@ -49,8 +49,8 @@ selection as JavaScript does; empty `min` is `Infinity` and empty `max` is
 `-Infinity`. `hypot` computes the root of the sum of squares without
 unnecessary overflow; empty `hypot` is 0. All functions preserve `NaN`,
 infinities and signed zero as in JavaScript. In particular `pow(1, NaN)`
-and `pow(-1, Infinity)` give `NaN` on every target. Variation in the last
-digits of a finite transcendental result is allowed.
+and `pow(-1, Infinity)` give `NaN` on JavaScript. Native targets use their own math
+functions. See [target differences](../differences.md) for examples.
 
 **Ownership and errors.** All inputs and results are scalar numbers or a
 `Slice<float64>` of immediate scalars for the duration of the call. Nothing is
