@@ -1,12 +1,14 @@
 # @tsonic/globals-js
 
-Use Node 26.13.1 or later in the 26 series on Linux x64 with glibc or macOS 13.5 or later on Apple silicon. Keep optional dependencies enabled so npm can select the native compiler. [Set up the project](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/start/install.md).
+Use Node 26.13.1 or later in the 26 series on Linux x64 with glibc 2.38 or later, or macOS 13.5 or later on Apple silicon. Keep optional dependencies enabled so npm can select the native compiler. [Set up the project](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/start/install.md).
 
 `npm install @tsonic/globals-js`
 
 A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
 
-For the same imports on Mojo, use [`globals-mojo`](https://github.com/tsoniclang/globals-mojo).
+Keep the `js:globals` import when switching targets. Install the
+[matching package for JavaScript, Mojo, C# or Rust](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/modules/packages.md#match-the-import-to-the-package)
+for Tsonic 0.3.0.
 
 | Module | Contents |
 | --- | --- |
