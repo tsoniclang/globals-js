@@ -68,7 +68,8 @@ operation that changes state and never fails. Listeners are owned callbacks
 called on the program thread. They must not capture or move a loan across the
 callback boundary. The subscription closes before the callback runs. Each listener error goes
 to the shared `subscriptions/report` operation after dispatch. `AbortSignal.timeout` returns a signal whose timer is not
-cancelled by closing a subscription. The timer ends when it fires.
+cancelled by closing a subscription. It does not keep the program alive.
+If other work keeps the loop running, the timer fires at its deadline.
 `AbortSignal.any` reads the input slice synchronously. The returned signal owns
 its platform composition handle, input signals keep their existing owners, and
 no extra subscription or listener list is added. The platform releases the
@@ -103,7 +104,7 @@ A shared client tests timeout delivery before `main` returns and
 checks that a long timer is pending. The JavaScript host test checks
 Node's distinct timeout overflow behavior after return.
 
-**Installed clients.** `contract/cases/abort` contains `reason.ts` and `listener-error.ts`. The error client checks that the later listener runs and the program then exits with an uncaught listener failure.
+**Installed clients.** In `contract/cases/abort`, `exit.ts` ends with a pending minute-long signal and `live.ts` observes the timeout while waiting for another timer. `reason.ts` checks the result and `listener-error.ts` checks dispatch. The error client checks that the later listener runs and the program then exits with an uncaught listener failure.
 
 **Required checks.** abort before, listener close, timeout, timeout too large,
 throw if aborted, reason recorded, any first reason, any already aborted, any
