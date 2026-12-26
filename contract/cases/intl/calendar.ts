@@ -27,17 +27,20 @@ function checkDateFormats(when: int64): void {
     console.log(`long date: ${longText}`);
 }
 
-export function main(): void {
-    const when: int64 = 1709618828000;
-    checkDateFormats(when);
-
+function checkDayPeriod(): void {
     let clock = new DateTimeFormatOptions();
     clock.timeZone = "UTC";
     clock.hour = "numeric";
     clock.minute = "2-digit";
     const afternoon = new DateTimeFormat("en-US", clock);
     if (afternoon.format(63000000) !== "5:30 PM") throw new Error("day period separator");
+}
 
+export function main(): void {
+    const when: int64 = 1709618828000;
+    checkDateFormats(when);
+
+    checkDayPeriod();
     let timeOptions = new DateTimeFormatOptions();
     timeOptions.timeZone = "UTC";
     timeOptions.hour = "2-digit";
