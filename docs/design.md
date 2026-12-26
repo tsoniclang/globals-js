@@ -56,6 +56,7 @@ The test column names installed clients, grouped by module.
 | tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/fetch` | — | `docs/web/fetch.md` | `test/fetch` |
 | tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
 | tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
+| tests | cost | Paired measurements | — | `test/cost` | — | `docs/design.md` | `test/cost` |
 
 ### Structure check
 
@@ -133,6 +134,20 @@ seconds at a given instant. Preserve historical offsets through local
 calendar queries. Only `getTimezoneOffset` truncates to whole minutes.
 
 ## 6. Tests
+
+### Paired measurements
+
+Run the [paired measurements](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#paired-measurements)
+on one core. Require identical results before comparing times. Keep
+measurements separate from declaration coverage and ordinary tests.
+
+Use one Tsonic client for both targets. Compare TextEncoder and
+TextDecoder separately on valid multibyte UTF-8. Reuse one en-US
+NumberFormat for an increasing sequence of fractional values. Use
+the host TextEncoder, TextDecoder and Intl.NumberFormat directly.
+Check encoded length and bytes, decoded text and formatted results.
+
+### Contract checks
 
 `contract/cases/<module>/<name>.ts` has `main`, and `<name>.out` its output. `contract/cases/globals` has longer programs that use many parts of the language together, such as a parser, a table and undo and redo. The first line says what each of them covers. `test/support/run.mjs` builds each program with the JavaScript library installed.
 
@@ -311,3 +326,8 @@ operations. Do not split a host-backed class solely to share a declaration.
 - `test/support/vectors.mjs`
 - `test/support/vectors.ts`
 - `test/support/websocket.mjs`
+
+### Files of cost
+
+- `test/cost/web.ts`
+- `test/cost/web.mjs`
