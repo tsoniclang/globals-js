@@ -77,8 +77,8 @@ a subject. Reject the folder names `internal`, `misc`, `common` and
 
 Count at most 600 lines per file and 20 direct units per folder. Group
 files sharing a stem, including native implementations, rules and
-expected outputs. A required Mojo package initializer with only comments
-or whitespace contributes no unit. Three units with the same first word
+expected outputs. Mojo requires `__init__.mojo` in each package, so this
+file does not count as a unit. Three units with the same first word
 belong in a folder of that name. Keep runners in `test/support` and
 other tests in their subject folders.
 
