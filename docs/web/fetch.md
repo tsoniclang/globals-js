@@ -337,7 +337,7 @@ classes is omitted. `navigator.sendBeacon`, `XMLHttpRequest` and `window.fetch`
 are absent.
 
 **Installed clients.** `contract/cases/fetch` contains `basic.ts`, `bodies.ts`, `bytes.ts`, `empty.ts`, `live.ts`, `media.ts`, `sequence.ts`,
-`entities.ts`, `model.ts`, `edges.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
+`entities.ts`, `model.ts`, `edges.ts`, `ownership.ts`, `request.ts`, `formdata.ts` and `overloads.ts`.
 
 **Required checks.** get text, post bytes, headers case insensitive, headers set
 cookie, redirect manual, body used twice, abort before response, abort mid body,
@@ -350,7 +350,9 @@ response no init, invalid header names.
 
 The installed examples in `contract/cases/fetch` check data URLs,
 multipart files and media types, empty streams, cloning, chunk reads,
-repeated use, abort and loopback connection lifetime. `request.ts` checks a
+repeated use, abort and loopback connection lifetime. `ownership.ts` checks
+absent bodies, transfer and clone, referrers, mode validation and Blob
+snapshots. `request.ts` checks a
 streaming POST, a blob with a media type, initial headers on both request and
 response, and the error prefix for an invalid URL.
 
@@ -406,6 +408,7 @@ adapter supplies its handle reports that internal error.
 - `contract/cases/fetch/media.out`, `contract/cases/fetch/media.ts`
 - `contract/cases/fetch/model.out`, `contract/cases/fetch/model.ts`
 - `contract/cases/fetch/overloads.out`, `contract/cases/fetch/overloads.ts`
+- `contract/cases/fetch/ownership.out`, `contract/cases/fetch/ownership.ts`
 - `contract/cases/fetch/request.out`, `contract/cases/fetch/request.ts`
 - `contract/cases/fetch/sequence.out`, `contract/cases/fetch/sequence.ts`
 - `src/fetch.mjs`, `src/fetch.rules.json`, `src/fetch.ts`
