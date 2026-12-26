@@ -10,7 +10,7 @@ function copyOptionalBytes(value) {
     return new Uint8Array(value);
 }
 
-function importAlgorithmParams(name, hash, namedCurve, length) {
+function importAlgorithmParams({ name, hash, namedCurve, length }) {
     const params = { name };
     if (hash !== null) params.hash = { name: hash };
     if (namedCurve !== null) params.namedCurve = namedCurve;
@@ -18,14 +18,14 @@ function importAlgorithmParams(name, hash, namedCurve, length) {
     return params;
 }
 
-function symmetricKeyGenParams(name, length, hash) {
+function symmetricKeyGenParams({ name, length, hash }) {
     const params = { name };
     if (name === "HMAC") params.hash = { name: hash };
     if (length !== null) params.length = length;
     return params;
 }
 
-function asymmetricKeyGenParams(name, modulusLength, publicExponent, namedCurve, hash) {
+function asymmetricKeyGenParams({ name, modulusLength, publicExponent, namedCurve, hash }) {
     if (name === "RSA-OAEP" || name === "RSA-PSS") {
         return {
             name,
@@ -38,7 +38,7 @@ function asymmetricKeyGenParams(name, modulusLength, publicExponent, namedCurve,
     return { name };
 }
 
-function cipherParams(name, iv, counter, counterLength, additionalData, tagLength, label) {
+function cipherParams({ name, iv, counter, counterLength, additionalData, tagLength, label }) {
     if (name === "AES-CBC") return { name, iv: iv };
     if (name === "AES-CTR") {
         return { name, counter: counter, length: counterLength };
@@ -59,13 +59,13 @@ function cipherParams(name, iv, counter, counterLength, additionalData, tagLengt
     return { name };
 }
 
-function signParams(name, hash, saltLength) {
+function signParams({ name, hash, saltLength }) {
     if (name === "RSA-PSS") return { name, saltLength };
     if (name === "ECDSA") return { name, hash: { name: hash } };
     return { name };
 }
 
-function deriveParams(name, hash, salt, info, iterations, publicKey) {
+function deriveParams({ name, hash, salt, info, iterations, publicKey }) {
     if (name === "HKDF") {
         return {
             name,
@@ -80,13 +80,13 @@ function deriveParams(name, hash, salt, info, iterations, publicKey) {
     return { name, public: publicKey };
 }
 
-function buildJwk(
-    kty, use, keyOps, alg, kid, x5u, x5c, x5t, x5tS256, ext,
+function buildJwk({
+    kty, use, key_ops, alg, kid, x5u, x5c, x5t, x5tS256, ext,
     n, e, d, p, q, dp, dq, qi, k, crv, x, y
-) {
+}) {
     const jwk = { kty };
     if (use !== null) jwk.use = use;
-    if (keyOps !== null) jwk.key_ops = keyOps;
+    if (key_ops !== null) jwk.key_ops = key_ops;
     if (alg !== null) jwk.alg = alg;
     if (kid !== null) jwk.kid = kid;
     if (x5u !== null) jwk.x5u = x5u;
@@ -191,69 +191,49 @@ export async function nativeCryptoDigest(subtle, algorithm, data) {
     }
 }
 
-export async function nativeCryptoEncrypt(
-    subtle, name, key, data, iv, counter, counterLength, additionalData, tagLength, label
-) {
+export async function nativeCryptoEncrypt(subtle, algorithm, key, data) {
     try {
-        const params = cipherParams(
-            name, iv, counter, counterLength, additionalData, tagLength, label
-        );
-        return new Uint8Array(await subtle.encrypt(params, key, data));
+        return new Uint8Array(await subtle.encrypt(cipherParams(algorithm), key, data));
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoDecrypt(
-    subtle, name, key, data, iv, counter, counterLength, additionalData, tagLength, label
-) {
+export async function nativeCryptoDecrypt(subtle, algorithm, key, data) {
     try {
-        const params = cipherParams(
-            name, iv, counter, counterLength, additionalData, tagLength, label
-        );
-        return new Uint8Array(await subtle.decrypt(params, key, data));
+        return new Uint8Array(await subtle.decrypt(cipherParams(algorithm), key, data));
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoSign(subtle, name, key, data, hash, saltLength) {
+export async function nativeCryptoSign(subtle, algorithm, key, data) {
     try {
-        const params = signParams(name, hash, saltLength);
-        return new Uint8Array(await subtle.sign(params, key, data));
+        return new Uint8Array(await subtle.sign(signParams(algorithm), key, data));
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoVerify(
-    subtle, name, key, signature, data, hash, saltLength
-) {
+export async function nativeCryptoVerify(subtle, algorithm, key, signature, data) {
     try {
-        const params = signParams(name, hash, saltLength);
-        const result = await subtle.verify(params, key, signature, data);
-        return result === true;
+        return await subtle.verify(signParams(algorithm), key, signature, data) === true;
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoGenerateKey(subtle, name, length, hash, extractable, usages) {
+export async function nativeCryptoGenerateKey(subtle, algorithm, extractable, usages) {
     try {
-        const params = symmetricKeyGenParams(name, length, hash);
-        return await subtle.generateKey(params, extractable, usages);
+        return await subtle.generateKey(symmetricKeyGenParams(algorithm), extractable, usages);
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoGenerateKeyPair(
-    subtle, name, modulusLength, publicExponent, namedCurve, hash, extractable, usages
-) {
+export async function nativeCryptoGenerateKeyPair(subtle, algorithm, extractable, usages) {
     try {
-        const params = asymmetricKeyGenParams(
-            name, modulusLength, publicExponent, namedCurve, hash
-        );
+        const params = asymmetricKeyGenParams(algorithm);
         const pair = await subtle.generateKey(params, extractable, usages);
         return { publicKey: pair.publicKey, privateKey: pair.privateKey };
     } catch (error) {
@@ -261,33 +241,21 @@ export async function nativeCryptoGenerateKeyPair(
     }
 }
 
-export async function nativeCryptoImportKey(
-    subtle, format, data, name, hash, namedCurve, length, extractable, usages
-) {
+export async function nativeCryptoImportKey(subtle, data, options) {
     try {
-        const params = importAlgorithmParams(name, hash, namedCurve, length);
-        return await subtle.importKey(
-            format, data, params, extractable, usages
-        );
+        const { format, algorithm, extractable, usages } = options;
+        return await subtle.importKey(format, data, importAlgorithmParams(algorithm), extractable, usages);
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoImportJwk(
-    subtle, format, kty, use, keyOps, alg, kid, x5u, x5c, x5t, x5tS256, ext,
-    n, e, d, p, q, dp, dq, qi, k, crv, x, y,
-    algorithmName, hash, namedCurve, length, extractable, usages
-) {
+export async function nativeCryptoImportJwk(subtle, data, options) {
     try {
-        const jwk = buildJwk(
-            kty, use, keyOps, alg, kid, x5u, x5c, x5t, x5tS256, ext,
-            n, e, d, p, q, dp, dq, qi, k, crv, x, y
-        );
-        const params = importAlgorithmParams(algorithmName, hash, namedCurve, length);
-        return await subtle.importKey(
-            format, jwk, params, extractable, usages
-        );
+        const { format, algorithm, extractable, usages } = options;
+        const jwk = buildJwk(data);
+        const params = importAlgorithmParams(algorithm);
+        return await subtle.importKey(format, jwk, params, extractable, usages);
     } catch (error) {
         throw failure(error);
     }
@@ -309,59 +277,40 @@ export async function nativeCryptoExportJwk(subtle, key) {
     }
 }
 
-export async function nativeCryptoDeriveBits(
-    subtle, name, baseKey, hash, salt, info, iterations, publicKey, length
-) {
+export async function nativeCryptoDeriveBits(subtle, algorithm, baseKey, length) {
     try {
-        const params = deriveParams(name, hash, salt, info, iterations, publicKey);
-        return new Uint8Array(await subtle.deriveBits(params, baseKey, length));
+        return new Uint8Array(await subtle.deriveBits(deriveParams(algorithm), baseKey, length));
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoDeriveKey(
-    subtle, name, baseKey, hash, salt, info, iterations, publicKey,
-    derivedName, derivedHash, derivedLength, extractable, usages
-) {
+export async function nativeCryptoDeriveKey(subtle, algorithm, baseKey, options) {
     try {
-        const params = deriveParams(name, hash, salt, info, iterations, publicKey);
-        const derived = symmetricKeyGenParams(derivedName, derivedLength, derivedHash);
-        return await subtle.deriveKey(
-            params, baseKey, derived, extractable, usages
-        );
+        const params = deriveParams(algorithm);
+        const derived = symmetricKeyGenParams(options.algorithm);
+        return await subtle.deriveKey(params, baseKey, derived, options.extractable, options.usages);
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoWrapKey(
-    subtle, format, key, wrappingKey, name, iv, counter, counterLength,
-    additionalData, tagLength
-) {
+export async function nativeCryptoWrapKey(subtle, format, key, wrappingKey, algorithm) {
     try {
-        const params = cipherParams(
-            name, iv, counter, counterLength, additionalData, tagLength
-        );
+        const params = cipherParams(algorithm);
         return new Uint8Array(await subtle.wrapKey(format, key, wrappingKey, params));
     } catch (error) {
         throw failure(error);
     }
 }
 
-export async function nativeCryptoUnwrapKey(
-    subtle, format, wrappedKey, unwrappingKey, name, iv, counter, counterLength,
-    additionalData, tagLength, algorithmName, hash, namedCurve, length,
-    extractable, usages
-) {
+export async function nativeCryptoUnwrapKey(subtle, wrappedKey, unwrappingKey, algorithm, options) {
     try {
-        const params = cipherParams(
-            name, iv, counter, counterLength, additionalData, tagLength
-        );
-        const keyParams = importAlgorithmParams(algorithmName, hash, namedCurve, length);
+        const params = cipherParams(algorithm);
+        const keyParams = importAlgorithmParams(options.algorithm);
         return await subtle.unwrapKey(
-            format, wrappedKey, unwrappingKey, params, keyParams,
-            extractable, usages
+            options.format, wrappedKey, unwrappingKey, params, keyParams,
+            options.extractable, options.usages
         );
     } catch (error) {
         throw failure(error);

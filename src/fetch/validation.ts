@@ -87,6 +87,6 @@ export function abortMessage(signal: AbortSignal): string {
 
 export function linkedSignal(source: AbortSignal | null): AbortSignal {
     let list: AbortSignal[] = [];
-    if (source !== null) list.add(source);
+    if (source !== null) list.add(copy(source));
     return AbortSignal.any(list);
 }

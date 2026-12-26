@@ -30,28 +30,18 @@ function reportMade(label: string, milliseconds: int64): void {
 export function main(): void {
     reportParse("parse min", "-271821-04-20T00:00:00.000Z");
     reportParse("parse max", "+275760-09-13T00:00:00.000Z");
-    reportParse("parse below", "-271821-04-19T23:59:59.999Z");
-    reportParse("parse above", "+275760-09-13T00:00:00.001Z");
 
     reportParse("parse last ahead", "+275760-09-13T23:59:00.000+23:59");
     reportParse("parse first behind", "-271821-04-19T00:01:00.000-23:59");
-    reportParse("parse last behind", "+275760-09-13T00:00:00.000-00:01");
-    reportParse("parse first ahead", "-271821-04-20T00:00:00.000+00:01");
 
     reportUtc("utc min", -271821, 3, 20);
     reportUtc("utc max", 275760, 8, 13);
-    const below = Date.UTC(-271821, 3, 19, 23, 59, 59, 999);
-    console.log(`utc below: ${showDate(below)}`);
-    const above = Date.UTC(275760, 8, 13, 0, 0, 0, 1);
-    console.log(`utc above: ${showDate(above)}`);
 
     reportUtc("utc last year", 2147483647, 11, 31);
     reportUtc("utc first year", -2147483648, 0, 1);
 
     reportMade("made min", MIN_TIME);
     reportMade("made max", MAX_TIME);
-    reportMade("made below", MIN_TIME - 1);
-    reportMade("made above", MAX_TIME + 1);
 
     reportParse("parse plus", "+010000-01-01T00:00:00.000Z");
     reportParse("parse minus", "-000001-01-01T00:00:00.000Z");

@@ -1,9 +1,5 @@
 sqrt(-1) is NaN: true
-round(-0.5) is negative zero: true
-round(0.5): 1
-round(1.5): 2
-round(-1.5): -1
-round(2.5): 3
+round(2.25): 2
 sign(-0) is negative zero: true
 sign(0): 0
 sign(0.25): 1

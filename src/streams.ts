@@ -12,6 +12,16 @@ import {
     NativeTransformStreamDefaultController
 } from "./streams/handles";
 
+import {
+    StreamStrategy, PipeToOptions, ReadableStreamSource, ReadableStreamReadResult,
+    WritableStreamSink, TransformStreamTransformer
+} from "./streams/model";
+
+export {
+    StreamStrategy, PipeToOptions, ReadableStreamSource, ReadableStreamReadResult,
+    WritableStreamSink, TransformStreamTransformer
+} from "./streams/model";
+
 declare class NativeWritableStream implements ImplicitlyCopyable {}
 declare class NativeTransformStream implements ImplicitlyCopyable {}
 declare class NativePipeAbort implements ImplicitlyCopyable {}
@@ -92,59 +102,22 @@ declare function nativeCompressionStreamCreate(format: string): NativeTransformS
 declare function nativeDecompressionStreamCreate(format: string): NativeTransformStream;
 declare function nativeCreatePipeAbort(): NativePipeAbort;
 declare function nativePipeAbortAbort(handle: NativePipeAbort, reason: string): void;
+type PipeFlags = {
+    preventClose: boolean, preventAbort: boolean, preventCancel: boolean
+};
+
 declare function nativePipeTo(
     source: NativeReadableStream, destination: NativeWritableStream,
-    preventClose: boolean, preventAbort: boolean, preventCancel: boolean, abortHandle: NativePipeAbort
+    flags: PipeFlags, abortHandle: NativePipeAbort
 ): Task<void>;
 
-export class StreamStrategy implements ImplicitlyCopyable {
-    readonly highWaterMark: int64;
-    constructor(highWaterMark: int64) {
-        if (highWaterMark < 0) throw new Error("ERR_INVALID_ARG_VALUE: highWaterMark must be non-negative");
-        this.highWaterMark = highWaterMark;
-    }
-}
-
-export class PipeToOptions implements ImplicitlyCopyable {
-    preventClose: boolean | null;
-    preventAbort: boolean | null;
-    preventCancel: boolean | null;
-    signal: AbortSignal | null;
-    constructor() {
-        this.preventClose = null;
-        this.preventAbort = null;
-        this.preventCancel = null;
-        this.signal = null;
-    }
-}
-
-export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+export class ReadableStreamDefaultController implements Copyable {
     private readonly handle: NativeReadableStreamDefaultController;
     constructor(handle: NativeReadableStreamDefaultController) { this.handle = handle; }
     enqueue(chunk: owned<uint8[]>): void { nativeReadableControllerEnqueue(this.handle, move(chunk)); }
     close(): void { nativeReadableControllerClose(this.handle); }
     error(message: string): void { nativeReadableControllerError(this.handle, message); }
     desiredSize(): int64 | null { return nativeReadableControllerDesiredSize(this.handle); }
-}
-
-export class ReadableStreamSource {
-    start: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
-    pull: ((controller: ReadableStreamDefaultController) => Task<void>) | null;
-    cancel: ((reason: string) => Task<void>) | null;
-    constructor() {
-        this.start = null;
-        this.pull = null;
-        this.cancel = null;
-    }
-}
-
-export class ReadableStreamReadResult {
-    readonly done: boolean;
-    readonly value: uint8[] | null;
-    constructor(done: boolean, value: owned<uint8[] | null>) {
-        this.done = done;
-        this.value = move(value);
-    }
 }
 
 async function readFromReader(handle: NativeReadableStreamDefaultReader, lease: owned<Shared<StreamLifetime> | null>): Task<ReadableStreamReadResult> {
@@ -207,7 +180,7 @@ function forwardAbort(signal: AbortSignal, controller: NativePipeAbort): boolean
 
 async function pipeToTask(
     source: NativeReadableStream, destination: NativeWritableStream,
-    preventClose: boolean, preventAbort: boolean, preventCancel: boolean, signal: AbortSignal | null
+    flags: PipeFlags, signal: AbortSignal | null
 ): Task<void> {
     let subscription: EventSubscription | null = null;
     const controller = nativeCreatePipeAbort();
@@ -221,7 +194,7 @@ async function pipeToTask(
     }
     let completed = false;
     try {
-        await nativePipeTo(source, destination, preventClose, preventAbort, preventCancel, controller);
+        await nativePipeTo(source, destination, flags, controller);
         completed = true;
     } finally {
         if (subscription !== null) subscription.close();
@@ -297,25 +270,14 @@ export class ReadableStream implements Copyable {
     }
 }
 
-export class WritableStreamDefaultController implements ImplicitlyCopyable {
+export class WritableStreamDefaultController implements Copyable {
     private readonly handle: NativeWritableStreamDefaultController;
     constructor(handle: NativeWritableStreamDefaultController) { this.handle = handle; }
     error(message: string): void { nativeWritableControllerError(this.handle, message); }
     signal(): AbortSignal { return new AbortSignal(nativeWritableControllerSignal(this.handle)); }
 }
 
-export class WritableStreamSink {
-    write: ((chunk: owned<uint8[]>, controller: WritableStreamDefaultController) => Task<void>) | null;
-    close: (() => Task<void>) | null;
-    abort: ((reason: string) => Task<void>) | null;
-    constructor() {
-        this.write = null;
-        this.close = null;
-        this.abort = null;
-    }
-}
-
-export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+export class WritableStreamDefaultWriter implements Copyable {
     private readonly handle: NativeWritableStreamDefaultWriter;
     constructor(handle: NativeWritableStreamDefaultWriter) { this.handle = handle; }
     write(chunk: owned<uint8[]>): Task<void> { return nativeWriterWrite(this.handle, move(chunk)); }
@@ -363,13 +325,16 @@ function createWritableStream(
     return nativeWritableStreamCreate(move(nativeWrite), move(nativeClose), move(nativeAbort));
 }
 
-export class WritableStream implements ImplicitlyCopyable {
+export class WritableStream implements Copyable {
     private readonly handle: NativeWritableStream;
     constructor() { this.handle = nativeWritableStreamEmpty(); }
     constructor(handle: NativeWritableStream) { this.handle = handle; }
     pipeFrom(source: NativeReadableStream, options: PipeToOptions): Task<void> {
-        return pipeToTask(source, this.handle, options.preventClose ?? false, options.preventAbort ?? false,
-            options.preventCancel ?? false, options.signal);
+        return pipeToTask(source, this.handle, {
+            preventClose: options.preventClose ?? false,
+            preventAbort: options.preventAbort ?? false,
+            preventCancel: options.preventCancel ?? false
+        }, options.signal);
     }
     constructor(sink: owned<WritableStreamSink>) {
         this.handle = createWritableStream(move(sink), false, 0);
@@ -386,24 +351,13 @@ export class WritableStream implements ImplicitlyCopyable {
     close(): Task<void> { return nativeWritableStreamClose(this.handle); }
 }
 
-export class TransformStreamDefaultController implements ImplicitlyCopyable {
+export class TransformStreamDefaultController implements Copyable {
     private readonly handle: NativeTransformStreamDefaultController;
     constructor(handle: NativeTransformStreamDefaultController) { this.handle = handle; }
     enqueue(chunk: owned<uint8[]>): void { nativeTransformControllerEnqueue(this.handle, move(chunk)); }
     terminate(): void { nativeTransformControllerTerminate(this.handle); }
     error(message: string): void { nativeTransformControllerError(this.handle, message); }
     desiredSize(): int64 | null { return nativeTransformControllerDesiredSize(this.handle); }
-}
-
-export class TransformStreamTransformer {
-    start: ((controller: TransformStreamDefaultController) => Task<void>) | null;
-    transform: ((chunk: owned<uint8[]>, controller: TransformStreamDefaultController) => Task<void>) | null;
-    flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
-    constructor() {
-        this.start = null;
-        this.transform = null;
-        this.flush = null;
-    }
 }
 
 function wrapTransformStart(callback: owned<TransformPublicStart>): TransformStart {
@@ -450,7 +404,7 @@ function createTransformStream(
     return nativeTransformStreamCreate(move(nativeStart), move(nativeTransform), move(nativeFlush));
 }
 
-export class TransformStream implements ImplicitlyCopyable {
+export class TransformStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor() {
         this.handle = nativeTransformStreamCreate(null, null, null);
@@ -480,7 +434,7 @@ function checkCompressionFormat(format: string): void {
     }
 }
 
-export class CompressionStream implements ImplicitlyCopyable {
+export class CompressionStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor(format: string) {
         checkCompressionFormat(format);
@@ -490,7 +444,7 @@ export class CompressionStream implements ImplicitlyCopyable {
     writable(): WritableStream { return new WritableStream(nativeTransformWritable(this.handle)); }
 }
 
-export class DecompressionStream implements ImplicitlyCopyable {
+export class DecompressionStream implements Copyable {
     private readonly handle: NativeTransformStream;
     constructor(format: string) {
         checkCompressionFormat(format);

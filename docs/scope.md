@@ -4,6 +4,8 @@
 
 The declarations below and the [stream and fetch declarations](scope/web.md) make up `js:globals`.
 
+Outside ASCII, programs cannot rely on identical `TextEncoder.encodeInto().read` counts or `URLSearchParams.sort()` key order across targets. See [platform differences](differences.md).
+
 ## math.ts
 
     export class Math {
@@ -412,14 +414,14 @@ None. They belong to the language ([design](design.md), section 4).
 
 ## abort.ts
 
-    export class AbortController implements ImplicitlyCopyable {
+    export class AbortController implements Copyable {
         constructor();
         readonly signal: AbortSignal;
         abort(this: mut<AbortController>): void;
         abort(this: mut<AbortController>, reason: string): void;
     }
 
-    export class AbortSignal implements ImplicitlyCopyable {
+    export class AbortSignal implements Copyable {
         constructor(handle: NativeAbortSignal);
         static abort(): AbortSignal;
         static abort(reason: string): AbortSignal;

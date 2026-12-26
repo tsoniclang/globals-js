@@ -1,6 +1,22 @@
 ## js:globals
 
+Streams, controllers, readers, writers and `PipeToOptions` implement
+`Copyable`. Copies of handles share the stream and its lock. Pipe
+options copy the individual fields, including the handle to the same
+signal. A controller stored for later delivery must be copied explicitly.
+The platform may own the shared state or the library may own it.
+Releasing a source owner does not close a pending read. The reader
+holds the stream until the controller closes or fails it, the reader
+is cancelled, or the lock is released. A pending write observes its
+sink's outcome. Releasing the JavaScript promise for an operation leaves
+it running. Use `reader.cancel(reason)` to cancel a read.
+
 ### Web streams
+
+`src/streams/model.ts` owns stream strategies, pipe options, callback
+records and read results on both targets. Controller names in this
+file are type imports. Each target defines the operations of its own
+controllers and stream endpoints.
 
 Concrete byte-oriented web stream globals. Chunks are `uint8[]`. There are no
 generic or untyped chunk streams and no `DuplexLike` wrapper. `node:stream`
@@ -13,7 +29,7 @@ export class StreamStrategy implements ImplicitlyCopyable {
     readonly highWaterMark: int64;
 }
 
-export class PipeToOptions implements ImplicitlyCopyable {
+export class PipeToOptions implements Copyable {
     constructor();
     preventClose: boolean | null;
     preventAbort: boolean | null;
@@ -21,7 +37,7 @@ export class PipeToOptions implements ImplicitlyCopyable {
     signal: AbortSignal | null;
 }
 
-export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+export class ReadableStreamDefaultController implements Copyable {
     constructor(handle: NativeReadableStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     close(): void;
@@ -69,7 +85,7 @@ export class ReadableStream implements Copyable {
     tee(): ReadableStream[];
 }
 
-export class WritableStreamDefaultController implements ImplicitlyCopyable {
+export class WritableStreamDefaultController implements Copyable {
     constructor(handle: NativeWritableStreamDefaultController);
     error(message: string): void;
     signal(): AbortSignal;
@@ -82,7 +98,7 @@ export class WritableStreamSink {
     abort: ((reason: string) => Task<void>) | null;
 }
 
-export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+export class WritableStreamDefaultWriter implements Copyable {
     constructor(handle: NativeWritableStreamDefaultWriter);
     write(chunk: owned<uint8[]>): Task<void>;
     close(): Task<void>;
@@ -93,7 +109,7 @@ export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
     desiredSize(): int64 | null;
 }
 
-export class WritableStream implements ImplicitlyCopyable {
+export class WritableStream implements Copyable {
     constructor(handle: NativeWritableStream);
     constructor();
     constructor(sink: owned<WritableStreamSink>);
@@ -105,7 +121,7 @@ export class WritableStream implements ImplicitlyCopyable {
     close(): Task<void>;
 }
 
-export class TransformStreamDefaultController implements ImplicitlyCopyable {
+export class TransformStreamDefaultController implements Copyable {
     constructor(handle: NativeTransformStreamDefaultController);
     enqueue(chunk: owned<uint8[]>): void;
     terminate(): void;
@@ -120,7 +136,7 @@ export class TransformStreamTransformer {
     flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
 }
 
-export class TransformStream implements ImplicitlyCopyable {
+export class TransformStream implements Copyable {
     constructor();
     constructor(transformer: owned<TransformStreamTransformer>);
     constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
@@ -129,13 +145,13 @@ export class TransformStream implements ImplicitlyCopyable {
     writable(): WritableStream;
 }
 
-export class CompressionStream implements ImplicitlyCopyable {
+export class CompressionStream implements Copyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;
 }
 
-export class DecompressionStream implements ImplicitlyCopyable {
+export class DecompressionStream implements Copyable {
     constructor(format: string);
     readable(): ReadableStream;
     writable(): WritableStream;
@@ -254,8 +270,8 @@ writes and transforms transfer the owned array without copying.
 **JavaScript implementation.** `streams.mjs` wraps platform `ReadableStream`,
 `WritableStream`, `TransformStream`, `CompressionStream`,
 `DecompressionStream` and their readers, writers and controllers. Native
-callback wrappers return Promise, and the target converts between Tsonic Task
-and Promise under design section 8. No runtime conversion helper is added here.
+callback wrappers return a native Promise for each Tsonic task under
+design section 8. No runtime conversion helper is added here.
 Source `values()` async iterables become `AsyncSequence<uint8[]>` through the
 target conversion. `streams.rules.json` states callbacks are owned and called
 later, repeatedly, on the program thread, serialized per stream, with failures
@@ -287,6 +303,7 @@ reason, including empty text. Forward that reason unchanged to the pipe.
 
 ### Files of streams
 
+- `contract/cases/streams/release.out`, `contract/cases/streams/release.ts`
 - `contract/cases/streams/backpressure.out`, `contract/cases/streams/backpressure.ts`
 - `contract/cases/streams/branches.out`, `contract/cases/streams/branches.ts`
 - `contract/cases/streams/codec.out`, `contract/cases/streams/codec.ts`
@@ -296,8 +313,28 @@ reason, including empty text. Forward that reason unchanged to the pipe.
 - `contract/cases/streams/tee.out`, `contract/cases/streams/tee.ts`
 - `src/streams.mjs`, `src/streams.rules.json`, `src/streams.ts`
 - `src/streams/handles.rules.json`, `src/streams/handles.ts`
+- `src/streams/model.ts`
+
+### Native callback lifetime
+
+The controller identifies its stream's retained functions. The subscription
+helper takes ownership before the host constructor runs. End all retained
+functions if construction fails. Start is a single call. Pull, write and
+transform may run again. A controller close, error or termination, a
+failed operation, cancellation, abort, sink close or final flush ends
+the group, even if the application supplied no callback for that event.
+A reader or writer releasing its lock leaves the stream usable. Never end
+the group just for that operation.
+
+The serial queue waits for each callback's promise. A callback that ends
+its own stream retains its captures through completion or rejection.
+Release all functions even if one release fails. Propagate a release
+failure through the operation that ended it. Controller entries use weak
+keys, since the index itself owns no stream. Check these transitions in
+`test/streams/lifetime.mjs` and the installed release client.
 
 ### Files of native-streams
 
 - `test/streams/identity.mjs`
+- `test/streams/lifetime.mjs`
 - `test/streams/tee.mjs`

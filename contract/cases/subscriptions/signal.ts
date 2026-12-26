@@ -4,7 +4,7 @@ export function main(): void {
     let target = new EventTarget();
     let controller = new AbortController();
     let options = new AddEventListenerOptions();
-    options.signal = controller.signal;
+    options.signal = copy(controller.signal);
     const sub = target.addEventListener("go", (e: mut<Event>): void => { console.log("unexpected"); }, options);
     controller.abort();
     if (!sub.isClosed()) throw new Error("signal link");
@@ -14,7 +14,11 @@ export function main(): void {
     once.once = true;
     target.addEventListener("go", (e: mut<Event>): void => {
         let recursive = new EventTarget();
-        try { recursive.dispatchEvent(e); } catch (error) { console.log("recursive"); }
+        try { recursive.dispatchEvent(e); }
+        catch (error) {
+            if (!error.message.startsWith("ERR_EVENT_RECURSION:")) throw move(error);
+            console.log("recursive");
+        }
         e.stopImmediatePropagation();
     }, once);
     target.addEventListener("go", (e: mut<Event>): void => { console.log("next"); });

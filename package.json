@@ -1,6 +1,6 @@
 {
   "name": "@tsonic/globals-js",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "The library js:globals for programs in Tsonic: Math, Date, console and the functions for URIs.",
   "license": "MIT",
   "type": "module",
@@ -19,6 +19,6 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node test/contract/structure.mjs && node test/contract/scope.mjs && node test/fetch/cancellation.mjs && node test/streams/identity.mjs && node test/streams/tee.mjs && node test/support/run.mjs"
+    "test": "node test/contract/structure.mjs && node test/contract/scope.mjs && node test/subscriptions/kept.mjs && node test/fetch/cancellation.mjs && node test/streams/lifetime.mjs && node test/streams/identity.mjs && node test/streams/tee.mjs && node test/support/run.mjs"
   }
 }

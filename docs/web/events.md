@@ -122,7 +122,9 @@ The event owns dispatch flags and exposes no mutable state.
 An earlier listener may abort a signal linked to a later listener.
 Delivery skips closed subscriptions even if they were open when the
 snapshot was taken. Registration installs the signal link before storing
-the entry. No callback runs between checking the signal and insertion.
+the entry. Each entry holds one copyable dispatch item containing its
+callback owner, one-shot flag and subscription. The snapshot copies just
+that item. No callback runs between checking the signal and insertion.
 The subscription keeps a weak reference to the target so a later close
 also succeeds after the target has been released. Each listener
 failure goes to `subscriptions/report`, which throws on Node's next tick.
@@ -155,11 +157,38 @@ message. `MessageEvent`, `MessageChannel` and `MessagePort` belong to
 dispatch and cancellation, once, signal cleanup, redispatch, immediate stop,
 empty event types, and exact output and exit status on listener error.
 
+### Retained functions
+
+The native file transfers the function to `keep(callback, report)` in
+`src/subscriptions/kept.mjs`. The returned function forwards its receiver,
+arguments and result. Call `end()` after the last invocation, including
+failure, or at detachment. Calling it again does nothing. The flag `ended`
+is visible immediately. The wrapper ignores later deliveries.
+
+Count active invocations, including reentrant calls. An asynchronous
+invocation stays active through settlement of its promise. As soon as the
+function is ended and the count reaches zero, forget the owned function
+before calling its optional `release()`. This also covers a release that
+closes its own registration. Route a release error through the supplied
+reporter. The default is the same next-tick uncaught error as a failed
+listener. The subscription test checks each transition, including
+detachment before the first call, nested detachment, both forms of
+failure and ordinary and delayed results.
+
+The `register.ts` client installs a second one-shot listener from
+inside the first. Only the next dispatch can reach that listener.
+
+### Files of native-subscriptions
+
+- `test/subscriptions/kept.mjs`
+
 ### Files of subscriptions
 
+- `contract/cases/subscriptions/release.out`, `contract/cases/subscriptions/release.ts`
 - `contract/cases/subscriptions/listener-error.out`, `contract/cases/subscriptions/listener-error.ts`
 - `contract/cases/subscriptions/signal.out`, `contract/cases/subscriptions/signal.ts`
 - `src/subscriptions/handle.ts`
+- `src/subscriptions/kept.mjs`
 - `src/subscriptions/report.mjs`, `src/subscriptions/report.rules.json`, `src/subscriptions/report.ts`
 
 ### Files of events
@@ -168,4 +197,5 @@ empty event types, and exact output and exit status on listener error.
 - `contract/cases/events/dispatch.out`, `contract/cases/events/dispatch.ts`
 - `contract/cases/events/immediate.out`, `contract/cases/events/immediate.ts`
 - `contract/cases/events/listeners.out`, `contract/cases/events/listeners.ts`
+- `contract/cases/events/register.out`, `contract/cases/events/register.ts`
 - `src/events.ts`

@@ -455,6 +455,34 @@ and a nonextractable key before the native operation. The private key
 input always comes from a CryptoKey. The internal error for a missing
 handle names that producer.
 
+
+## Published examples
+
+The installed client `crypto/vectors.ts` checks a shared table. Each row
+names its source and example. Full runs include all 87 rows. A selected
+run skips only the 16,777,216-iteration example in RFC 6070.
+
+- All seven [HKDF examples](https://www.rfc-editor.org/rfc/rfc5869#appendix-A)
+  and all six [PBKDF2 examples](https://www.rfc-editor.org/rfc/rfc6070#section-2)
+  check the requested bytes.
+- The seven [HMAC cases](https://www.rfc-editor.org/rfc/rfc4231#section-4)
+  use each supported SHA-2 hash. Case 5 checks the published prefix.
+- NIST [CBC](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_CBC.pdf)
+  and [CTR](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_CTR.pdf)
+  use all three key sizes. CBC checks four published blocks and the
+  additional padding block required by Web Crypto through decryption.
+  All 18 [GCM examples](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_GCM.pdf)
+  check the tag and ciphertext.
+- The [ECDSA signatures](https://www.rfc-editor.org/rfc/rfc6979#appendix-A.2.5)
+  for P-256, P-384 and P-521 cover both messages and every supported
+  hash. Verification uses the published public points and signatures.
+- [NIST CAVS 11.4](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/dss/186-3rsatestvectors.zip)
+  supplies the first 2048-bit PSS case for each supported SHA-2 hash.
+  The [RSA Laboratories examples](https://github.com/pyca/cryptography/blob/main/vectors/cryptography_vectors/asymmetric/RSA/pkcs-1v2-1d2-vec/oaep-vect.txt)
+  10.1 and 10.2 check OAEP decryption with the published test key.
+
+SHA-224 and RSASSA-PKCS1-v1_5 are outside the public contract.
+
 ### Files of crypto
 
 - `contract/cases/crypto/interchange.out`, `contract/cases/crypto/interchange.ts`

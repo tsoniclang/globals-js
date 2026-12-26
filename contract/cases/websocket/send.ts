@@ -1,7 +1,10 @@
-import { WebSocket, WebSocketCloseEvent, console } from "js:globals";
+import { WebSocket, WebSocketCloseEvent, console, ReadableStream, ReadableStreamSource, ReadableStreamDefaultController } from "js:globals";
 
-function send(endpoint: string, coded: boolean): void {
-    const socket = new Shared<WebSocket>(new WebSocket(endpoint));
+function send(endpoint: string, coded: boolean, channel: ReadableStreamDefaultController): void {
+    const finished = copy(channel);
+    const url = coded ? endpoint.replaceAll("ws:", "http:") : endpoint;
+    const socket = new Shared<WebSocket>(new WebSocket(url));
+    if (socket.value.url !== endpoint) throw new Error("WebSocket URL");
     const active = copy(socket);
     const opened = socket.value.onOpen(move((): void => {
         if (active.value.readyState() !== WebSocket.OPEN) throw new Error("not open");
@@ -28,18 +31,36 @@ function send(endpoint: string, coded: boolean): void {
             throw new Error("close handshake");
         }
         console.log("checked");
+        finished.enqueue([1]);
     }));
     if (opened.isClosed() || closed.isClosed() || !removed.isClosed()) throw new Error("subscription");
 }
 
-export function main(): void {
+function connect(channel: ReadableStreamDefaultController): void {
+    const done = copy(channel);
     const url = "ws://127.0.0.1:0";
-    send(url + "/plain", false);
-    send(url + "/coded", true);
+    send(url + "/plain", false, channel);
+    send(url + "/coded", true, channel);
     const failed = new WebSocket(url + "/refused");
-    const errors = failed.onError((error: Error): void => {
+    const errors = failed.onError(move((error: Error): void => {
         if (error.message === "") throw new Error("missing handshake error");
         console.log("checked");
-    });
+        done.enqueue([1]);
+    }));
     if (errors.isClosed()) throw new Error("missing error subscription");
+}
+
+export async function main(): Task<void> {
+    let source = new ReadableStreamSource();
+    source.start = async (controller: ReadableStreamDefaultController): Task<void> => {
+        connect(controller);
+    };
+    const stream = new ReadableStream(move(source));
+    const reader = stream.getReader();
+    for (let index: uint32 = 0; index < 3; index += 1) {
+        const result = await reader.read();
+        if (result.done) throw new Error("missing callback");
+    }
+    await reader.cancel("done");
+    reader.releaseLock();
 }

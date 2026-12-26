@@ -5,9 +5,7 @@ import {
     RelativeTimeFormat, RelativeTimeFormatOptions
 } from "js:intl";
 
-export function main(): void {
-    const when: int64 = 1709618828000;
-
+function checkDateFormats(when: int64): void {
     let dateOptions = new DateTimeFormatOptions();
     dateOptions.timeZone = "UTC";
     dateOptions.year = "numeric";
@@ -27,6 +25,11 @@ export function main(): void {
     const longText = longDate.format(when);
     if (longText !== "March 5, 2024") throw new Error("long date");
     console.log(`long date: ${longText}`);
+}
+
+export function main(): void {
+    const when: int64 = 1709618828000;
+    checkDateFormats(when);
 
     let timeOptions = new DateTimeFormatOptions();
     timeOptions.timeZone = "UTC";

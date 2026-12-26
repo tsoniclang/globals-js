@@ -1,5 +1,13 @@
 ## js:globals
 
+`Headers`, `FormData` and `Request` implement `Copyable`. A second
+owner made with `copy` observes updates to the same state. The explicit
+`Request.clone()` operation creates a separate request. The immutable
+bytes of `Blob` and `File` can be shared implicitly. An outstanding
+body read holds its guard while waiting for the response. It completes
+on input, cancellation or failure even if the original request owner
+has gone out of scope.
+
 ### Fetch, bodies, headers and requests
 
 ```ts
@@ -15,7 +23,7 @@ export class HeaderEntry {
     readonly value: string;
 }
 
-export class Headers implements ImplicitlyCopyable {
+export class Headers implements Copyable {
     constructor();
     constructor(pairs: Slice<HeaderPair>);
     constructor(init: Headers);
@@ -76,7 +84,7 @@ export class FormDataEntry {
     readonly fileName: string | null;
 }
 
-export class FormData implements ImplicitlyCopyable {
+export class FormData implements Copyable {
     constructor(handle: NativeFormData);
     prepare(target: mut<FetchInput<NativeFormData>>): void;
     constructor();
@@ -120,7 +128,7 @@ export class RequestInit {
     priority: string | null;
 }
 
-export class Request implements ImplicitlyCopyable {
+export class Request implements Copyable {
     prepare(target: mut<FetchInput<NativeRequest>>): void;
     constructor(input: string);
     constructor(input: string, init: RequestInit);
@@ -229,8 +237,10 @@ Body operations consume the body once. A second read fails with `Error` prefix
 `values()` exposes the body as `AsyncSequence<uint8[]>` and each item is an
 owned byte chunk. `readChunk()` returns owned bytes or null only at EOF.
 Calling another consumer after `body()`, `values()` or `readChunk()` starts
-fails with `ERR_BODY_USED`. Closing a `values()` sequence early cancels its
-platform reader and releases the body without waiting for another chunk.
+fails with `ERR_BODY_USED`. Returning from a started `values()` iterator early cancels its
+platform reader in the native async generator's finally block. A
+pending next operation settles before a queued return. An iterator
+returned before its first next operation has acquired no reader.
 `cancelBody()` cancels the body and makes later reads fail. `Response` status
 defaults to 200 when `status` is null. A status outside 200-599 or a non-empty
 body with a null-body status (204, 205, 304) fails with
@@ -269,7 +279,8 @@ crosses the await. `Response` and `Request` byte results are owned `uint8[]`.
 cancellation guard, never copied and never closed twice. The guard transfers
 from the request to a live response and then to a body reader or `values()`
 sequence. The last owner of a response, reader or values sequence cancels the
-body and frees the connection when released before the body ends. Explicit
+body through its own cancellation guard. JavaScript callers await a pending
+operation or abort it explicitly. Releasing a promise does not stop it. Explicit
 `cancelBody()` or `ReadableStream.cancel()` still works earlier. `values()`
 owns its reader and early sequence close releases that reader. `Headers`,
 `Blob`, `File` and `FormData` are handles without a close duty. `Blob.bytes`
@@ -353,7 +364,8 @@ first cancellation wins. A canceled or finished guard has no target. On success,
 moves into the live response and then to any transferred body reader or
 `values()` sequence. The guard is transferred once, never copied and never
 closed twice. The last owner of a response, reader or values sequence cancels
-the body and frees the connection when released before the body ends. Explicit
+the body through its own cancellation guard. JavaScript callers await a pending
+operation or abort it explicitly. Releasing a promise does not stop it. Explicit
 `cancelBody()` earlier is still possible and makes later reads fail. Never
 abort merely because the headers arrived. Closing while waiting aborts the
 work. A response without its guard has transferred or canceled its
@@ -415,7 +427,7 @@ Cancellation releases the active reader or, when no reader exists, the
 underlying body. A single cancellation consumes any rejection of the host
 operation. The synchronous release remains non-throwing. The native check
 uses a rejecting source to verify both paths, repeated cancellation and the
-message observed by a later read. It also checks a pending iterator,
-return during fulfillment or rejection, repeated EOF, failure before
+message observed by a later read. It also checks queued next and return
+operations, early return before the first read, repeated EOF, failure before
 headers and locked host readers. The installed client checks invalid
 option fields, clamped slices, status, reused bodies and signal choice.

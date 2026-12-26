@@ -21,7 +21,7 @@ declare function nativeAbortSignalOnAbort(
 ): NativeAbortListener;
 declare function nativeAbortListenerRemove(listener: NativeAbortListener): void;
 
-export class AbortController implements ImplicitlyCopyable {
+export class AbortController implements Copyable {
     private readonly handle: NativeAbortController;
     readonly signal: AbortSignal;
 
@@ -41,7 +41,7 @@ export class AbortController implements ImplicitlyCopyable {
     }
 }
 
-export class AbortSignal implements ImplicitlyCopyable {
+export class AbortSignal implements Copyable {
     private readonly handle: NativeAbortSignal;
 
     constructor(handle: NativeAbortSignal) {

@@ -36,7 +36,7 @@ export async function parseFormData(bytes: owned<uint8[]>, contentType: string):
     return new FormData(parsed);
 }
 
-export class FormData implements ImplicitlyCopyable {
+export class FormData implements Copyable {
     private readonly handle: NativeFormData;
 
     constructor() { this.handle = nativeFormDataEmpty(); }

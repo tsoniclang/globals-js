@@ -7,7 +7,7 @@
         readonly highWaterMark: int64;
     }
 
-    export class PipeToOptions implements ImplicitlyCopyable {
+    export class PipeToOptions implements Copyable {
         constructor();
         preventClose: boolean | null;
         preventAbort: boolean | null;
@@ -15,7 +15,7 @@
         signal: AbortSignal | null;
     }
 
-    export class ReadableStreamDefaultController implements ImplicitlyCopyable {
+    export class ReadableStreamDefaultController implements Copyable {
         constructor(handle: NativeReadableStreamDefaultController);
         enqueue(chunk: owned<uint8[]>): void;
         close(): void;
@@ -63,7 +63,7 @@
         tee(): ReadableStream[];
     }
 
-    export class WritableStreamDefaultController implements ImplicitlyCopyable {
+    export class WritableStreamDefaultController implements Copyable {
         constructor(handle: NativeWritableStreamDefaultController);
         error(message: string): void;
         signal(): AbortSignal;
@@ -76,7 +76,7 @@
         abort: ((reason: string) => Task<void>) | null;
     }
 
-    export class WritableStreamDefaultWriter implements ImplicitlyCopyable {
+    export class WritableStreamDefaultWriter implements Copyable {
         constructor(handle: NativeWritableStreamDefaultWriter);
         write(chunk: owned<uint8[]>): Task<void>;
         close(): Task<void>;
@@ -87,7 +87,7 @@
         desiredSize(): int64 | null;
     }
 
-    export class WritableStream implements ImplicitlyCopyable {
+    export class WritableStream implements Copyable {
         constructor(handle: NativeWritableStream);
         constructor();
         constructor(sink: owned<WritableStreamSink>);
@@ -99,7 +99,7 @@
         close(): Task<void>;
     }
 
-    export class TransformStreamDefaultController implements ImplicitlyCopyable {
+    export class TransformStreamDefaultController implements Copyable {
         constructor(handle: NativeTransformStreamDefaultController);
         enqueue(chunk: owned<uint8[]>): void;
         terminate(): void;
@@ -114,7 +114,7 @@
         flush: ((controller: TransformStreamDefaultController) => Task<void>) | null;
     }
 
-    export class TransformStream implements ImplicitlyCopyable {
+    export class TransformStream implements Copyable {
         constructor();
         constructor(transformer: owned<TransformStreamTransformer>);
         constructor(transformer: owned<TransformStreamTransformer>, writableStrategy: StreamStrategy, readableStrategy: StreamStrategy);
@@ -123,13 +123,13 @@
         writable(): WritableStream;
     }
 
-    export class CompressionStream implements ImplicitlyCopyable {
+    export class CompressionStream implements Copyable {
         constructor(format: string);
         readable(): ReadableStream;
         writable(): WritableStream;
     }
 
-    export class DecompressionStream implements ImplicitlyCopyable {
+    export class DecompressionStream implements Copyable {
         constructor(format: string);
         readable(): ReadableStream;
         writable(): WritableStream;
@@ -149,7 +149,7 @@
         readonly value: string;
     }
 
-    export class Headers implements ImplicitlyCopyable {
+    export class Headers implements Copyable {
         constructor();
         constructor(pairs: Slice<HeaderPair>);
         constructor(init: Headers);
@@ -205,7 +205,7 @@
         readonly fileName: string | null;
     }
 
-    export class FormData implements ImplicitlyCopyable {
+    export class FormData implements Copyable {
         constructor(handle: NativeFormData);
         prepare(target: mut<FetchInput<NativeFormData>>): void;
         constructor();
@@ -249,7 +249,7 @@
         priority: string | null;
     }
 
-    export class Request implements ImplicitlyCopyable {
+    export class Request implements Copyable {
         prepare(target: mut<FetchInput<NativeRequest>>): void;
         constructor(input: string);
         constructor(input: string, init: RequestInit);

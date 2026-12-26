@@ -45,6 +45,8 @@ export class WebSocket {
 `EventSubscription` is the shared type from `events.md`.
 
 **Behavior.** The constructor connects to an absolute `ws:` or `wss:` URL.
+It also accepts `http:` or `https:` and returns the corresponding `ws:` or
+`wss:` address in `url`. A fragment makes the URL invalid.
 `protocols` is copied synchronously before connecting. An invalid URL, invalid
 protocol text or duplicate protocol fails synchronously with `Error` prefix
 `ERR_INVALID_ARG_VALUE`. Connection progress and network failures arrive later
@@ -62,7 +64,8 @@ discards the data. A send queued by an application can race peer closure.
 `close(code, reason)` validates a permitted close code (1000 or 3000-4999) and
 UTF-8 reason length, failing with `ERR_INVALID_ARG_VALUE`, and is idempotent
 after closing. The `close` event reports the final code, reason and clean flag.
-`wasClean` is true only for a completed clean close handshake.
+After a valid peer close, keep its code and reason and set `wasClean`
+even if the connection closes before the reply can be written.
 `WebSocketMessage` carries one value in its readonly `data` field: UTF-8 text
 as a string or bytes as an owned `uint8[]`. Its public constructor copies a
 byte slice during the call. There are no nullable text and bytes fields.
@@ -83,6 +86,12 @@ without a native global `WebSocket`, the constructor fails with `Error` prefix
 `ERR_NOT_SUPPORTED`. No npm package or `node:net` handshake implementation is
 added. WebSocket operations do not take a `mut` receiver because the socket is
 an external resource.
+
+A removal token keeps the listener separately from conversion of the
+event arguments. Open and close listeners detach before their only call
+and end on return or failure. Other registrations end at removal or
+through the close cleanup, including listeners never called. A listener
+detaching itself retains its captures until it returns.
 
 **JavaScript implementation.** `websocket.mjs` calls the standard global
 `WebSocket` only inside the wrapper. It sets binary message handling so binary
@@ -130,6 +139,7 @@ the library.
 
 ### Files of websocket
 
+- `contract/cases/websocket/release.out`, `contract/cases/websocket/release.ts`
 - `contract/cases/websocket/open-error.out`, `contract/cases/websocket/open-error.ts`
 - `contract/cases/websocket/message-error.out`, `contract/cases/websocket/message-error.ts`
 - `contract/cases/websocket/connection-error.out`, `contract/cases/websocket/connection-error.ts`

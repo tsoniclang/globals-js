@@ -1,6 +1,6 @@
 # js:uri
 
-`src/uri.ts` owns `encodeURIComponent` and `decodeURIComponent`. See [scope](../scope.md) for their declarations.
+The shared source file `src/uri/component.ts` owns `encodeURIComponent` and `decodeURIComponent`. See [scope](../scope.md) for their declarations.
 
 ```ts
 export function encodeURI(text: string): string;
@@ -39,4 +39,5 @@ invalid escapes, paired and isolated surrogates, and component round trips.
 - `contract/cases/uri/address.out`, `contract/cases/uri/address.ts`
 - `contract/cases/uri/decode.out`, `contract/cases/uri/decode.ts`
 - `contract/cases/uri/encode.out`, `contract/cases/uri/encode.ts`
+- `src/uri/component.ts`
 - `src/uri.mjs`, `src/uri.rules.json`, `src/uri.ts`

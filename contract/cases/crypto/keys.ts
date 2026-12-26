@@ -8,6 +8,23 @@ import {
     TextDecoder
 } from "js:globals";
 
+async function checkNonExtractableExportRejected(): Task<void> {
+    const subtle = crypto.subtle();
+    let fixedParams = new AesKeyGenParams("AES-GCM", 256);
+    let fixedUsages: string[] = [];
+    fixedUsages.add("encrypt");
+    const fixedKey = await subtle.generateKey(move(fixedParams), false, move(fixedUsages));
+    try {
+        await subtle.exportKey("raw", fixedKey);
+        throw new Error("non-extractable exported");
+    } catch (error) {
+        if (!error.message.startsWith("ERR_INVALID_ACCESS:")) {
+            throw new Error("unexpected export error: " + error.message);
+        }
+        console.log("non-extractable export rejected");
+    }
+}
+
 export async function main(): Task<void> {
     const subtle = crypto.subtle();
     let keyParams = new AesKeyGenParams("AES-GCM", 256);
@@ -61,17 +78,5 @@ export async function main(): Task<void> {
     if (cleartext !== message) throw new Error("re-import round trip text");
     console.log("raw re-import round trip ok");
 
-    let fixedParams = new AesKeyGenParams("AES-GCM", 256);
-    let fixedUsages: string[] = [];
-    fixedUsages.add("encrypt");
-    const fixedKey = await subtle.generateKey(move(fixedParams), false, move(fixedUsages));
-    try {
-        await subtle.exportKey("raw", fixedKey);
-        throw new Error("non-extractable exported");
-    } catch (error) {
-        if (!error.message.startsWith("ERR_INVALID_ACCESS:")) {
-            throw new Error("unexpected export error: " + error.message);
-        }
-        console.log("non-extractable export rejected");
-    }
+    await checkNonExtractableExportRejected();
 }

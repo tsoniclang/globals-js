@@ -5,9 +5,10 @@ comes from `src/globals.ts`. Internationalization has a separate public module
 `js:intl` with its own standard class names. The compiler has no cases for these names.
 The [checked scope](scope.md) defines the form for all targets.
 The [module designs](web/overview.md) define behavior and boundaries.
-A target that cannot provide an operation lists the omission and its
-reason in its scope. Importing it gives the ordinary missing-export
-finding. Difficulty of implementation does not justify an omission.
+Each provider implements every declaration in that scope. The exclusions
+below apply to all providers. Importing an absent name gives the ordinary
+missing-export finding. Difficulty of implementation does not justify
+an omission.
 
 ## Responsibilities
 
@@ -25,11 +26,17 @@ browser navigation, JavaScript evaluation and arbitrary prototype manipulation
 cannot be expressed as portable globals. No module changes the process, starts
 work or installs listeners when loaded.
 
+The same installed clients check each target against the full contract.
+For each client the runner checks the build, the exit status and the
+observable results on that target. Resolved uses of declarations come
+only from clients that pass all these checks. A missing declaration
+or one without a checked use fails the provider's tests.
+
 The [common design](design.md) governs the native boundary, portable
 source files and testing. The public form includes ownership, thread
-requirements, failure timing and cleanup. Each deliberate difference
-from JavaScript has a reason on the relevant module page and applies on
-every target.
+requirements, failure timing and cleanup. The [target differences](differences.md)
+identify the operations that use different host behavior. The module
+pages give the reasons.
 
 ## Layers and dependencies
 
@@ -45,7 +52,10 @@ preceding layers. A bare platform import goes to the host.
 
 Subscription lifetime belongs to the delivery layer below both event
 dispatch and abort signals. Both reuse the same handle and class.
-The events entry re-exports the class.
+The events entry re-exports the class. A native source owns a callback
+until its final call or detachment. A release waits for any active call
+to finish, including failure. A listener still attached when a JavaScript
+process exits has no guarantee of a final release.
 
 
 The test layer runs installed programs and checks the package contract.

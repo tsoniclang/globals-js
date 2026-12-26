@@ -1,7 +1,12 @@
-# globals-js
+# @tsonic/globals-js
+
+Use Node 26.13.1 or later in the 26 series on Linux x64 with glibc or macOS 13.5 or later on Apple silicon. Keep optional dependencies enabled so npm can select the native compiler. [Set up the project](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/start/install.md).
+
+`npm install @tsonic/globals-js`
 
 A Tsonic program on JavaScript imports `js:globals` or `js:intl` from this package.
-This package requires Node.js 26.13.1 or later.
+
+For the same imports on Mojo, use [`globals-mojo`](https://github.com/tsoniclang/globals-mojo).
 
 | Module | Contents |
 | --- | --- |
@@ -10,11 +15,12 @@ This package requires Node.js 26.13.1 or later.
 | `js:globals` | Timers, performance, observers and Web Crypto |
 | `js:intl` | Locale operations, formatters, collation, plural rules, display names and segmentation |
 
-[Scope](docs/scope.md) lists every function. [Regular expressions](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/basics/regular-expressions.md) belong to the language and are not part of this library.
+[Scope](https://github.com/tsoniclang/globals-js/blob/main/docs/scope.md) lists every function. [Regular expressions](https://github.com/tsoniclang/tsonic/blob/main/docs/handbook/basics/regular-expressions.md) belong to the language and are not part of this library.
 
 ## Use
 
 ```sh
+npm install --save-dev tsonic @tsonic/javascript
 npm install @tsonic/globals-js
 ```
 
@@ -34,13 +40,3 @@ With `ambient` in `tsonic.json`, the names need no import:
 ```
 
 A name that the program declares or imports itself comes first.
-
-## Tests
-
-`contract/cases` has programs and their output. `npm test` builds each one with the command `tsonic-js`, runs it and compares the output. It needs an installed `tsonic-js`, or `TSONIC_JS` with the path of its start file, such as `../tsonic-js/dist/start.mjs`. A library for another platform with the same names has to give the same output.
-
-[Design](docs/design.md) has the files, the rules and the limits.
-
-## License
-
-See [LICENSE](LICENSE).
