@@ -35,6 +35,11 @@ function checkNumberParts(number: NumberFormat): void {
     const currencyParts = currency.formatToParts(12.5);
     const currencyJoined = joinParts(currencyParts);
     if (currencyJoined !== currency.format(12.5) || currencyJoined !== "$12.50") throw new Error("currency parts");
+    const localized = new NumberFormat("ar-EG", currencyOptions);
+    const signed = localized.formatToParts(-0.0);
+    if (joinParts(signed) !== localized.format(-0.0)) throw new Error("signed zero");
+    const pair = localized.formatRangeToParts(-5.5, 1200.25);
+    if (joinParts(pair) !== localized.formatRange(-5.5, 1200.25)) throw new Error("localized currency range");
     console.log(`currency parts: ${currencyJoined}`);
 
     const rangeParts = number.formatRangeToParts(3.0, 5.0);
