@@ -66,10 +66,11 @@ eight-column map and the file lists in the indicated parts. Check all
 local imports against the allowed modules and reject cycles and upwards
 edges. A native companion belongs to the module of its declaration.
 Read relative Mojo imports as links to a native file or the initializer
-of a native package. For each Mojo `OwnedDLHandle` call, the shared
-checker requires `RTLD.NOW | RTLD.NODELETE`. The loader resolves the
-symbols immediately and keeps the library mapped when the last handle
-closes. Test programs may import modules by their path from the package root.
+of a native package. Only `src/system/loader.mojo` opens libraries. Require
+`RTLD.NOW | RTLD.NODELETE` for immediate resolution and process lifetime.
+Require deep binding on Linux outside sanitizer tests to keep the
+library's own symbols ahead of LLVM's embedded codecs.
+Test programs may import modules by their path from the package root.
 
 Compare each folder and file inventory in both directions. Every
 file has one owner. Public entries are exactly the modules outside

@@ -41,16 +41,26 @@ function target(file, name, files) {
     return files.has(init) ? init : module;
 }
 
-function checkLibraries(file, clean) {
+function checkLibraries(file, clean, source) {
+    const loader = file === "src/system/loader.mojo";
+    const flags = [];
     const names = new Set(["OwnedDLHandle"]);
     for (const alias of clean.matchAll(/\bOwnedDLHandle\s+as\s+(\w+)/g)) names.add(alias[1]);
     for (const call of clean.matchAll(/\b(\w+)\s*(?=\()/g)) {
         if (!names.has(call[1])) continue;
         const { inputs } = parameters(clean.slice(call.index).split("\n"), 0);
-        const flags = inputs.at(-1)?.replaceAll(/\s/g, "");
         const line = clean.slice(0, call.index).split("\n").length;
-        assert.equal(flags, "RTLD.NOW|RTLD.NODELETE", file + ":" + line + " requires RTLD.NOW | RTLD.NODELETE");
+        assert(loader, file + ":" + line + " must use system.loader.open_library");
+        flags.push(inputs.at(-1)?.replaceAll(/\s/g, ""));
     }
+    if (!loader) return;
+    const lines = clean.split("\n").map(line => line.replaceAll(/\s/g, ""));
+    assert(lines.includes("comptimeflags=RTLD.NOW|RTLD.NODELETE"), "Resolve immediately and keep libraries mapped");
+    const guard = lines.indexOf("comptimeifCompilationTarget.is_linux()andnotis_defined[]():");
+    assert(guard >= 0 && source.split("\n")[guard].includes('"TSONIC_SANITIZER_TEST"'),
+        "Use RTLD_DEEPBIND on Linux outside sanitizer tests");
+    assert(lines.includes("comptimedeepbind=0x8"), "Require the glibc RTLD_DEEPBIND flag");
+    assert.deepEqual(flags, ["flags|deepbind", "flags"], "Check both loader branches");
 }
 
 export function mojo(file, source, files, check) {
@@ -59,7 +69,7 @@ export function mojo(file, source, files, check) {
     const links = new Set();
     const clean = source.replace(/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*$/gm,
         part => part.replace(/[^\n]/g, " "));
-    checkLibraries(file, clean);
+    checkLibraries(file, clean, source);
     const lines = clean.split("\n"), raw = source.split("\n"), types = [];
     for (let first = 0; first < lines.length; first++) {
         const line = lines[first], body = line.trimStart();
