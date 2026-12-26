@@ -112,6 +112,8 @@ empty.
 
 ### Files of abort
 
+- `contract/cases/abort/exit.out`, `contract/cases/abort/exit.ts`
+- `contract/cases/abort/live.out`, `contract/cases/abort/live.ts`
 - `contract/cases/abort/release.out`, `contract/cases/abort/release.ts`
 - `contract/cases/abort/listener-error.out`, `contract/cases/abort/listener-error.ts`
 - `contract/cases/abort/reason.out`, `contract/cases/abort/reason.ts`
