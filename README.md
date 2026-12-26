@@ -16,6 +16,7 @@ For the same imports on Mojo, use [`globals-mojo`](https://github.com/tsoniclang
 ## Use
 
 ```sh
+npm install --save-dev tsonic @tsonic/javascript
 npm install @tsonic/globals-js
 ```
 
@@ -38,7 +39,9 @@ A name that the program declares or imports itself comes first.
 
 ## Tests
 
-`contract/cases` has programs and their output. `npm test` builds each one with the command `tsonic-js`, runs it and compares the output. It needs an installed `tsonic-js`, or `TSONIC_JS` with the path of its start file, such as `../tsonic-js/dist/start.mjs`. A library for another platform with the same names has to give the same output.
+Run `npm install --no-save tsonic @tsonic/javascript` in this package. `npm test` builds each program in `contract/cases` with `tsonic build js`, runs it and compares the output. To use a local JavaScript build instead, set `TSONIC_JS` to the absolute path of its `dist/start.mjs` file.
+
+For the full use check, put built `tsonic` and `tsonic-js` checkouts beside this repository, or set `TSONIC_ROOT` to the compiler checkout and `TSONIC_USES` to the JavaScript checkout’s `test/support/uses.mjs`.
 
 [Design](docs/design.md) has the files, the rules and the limits.
 
