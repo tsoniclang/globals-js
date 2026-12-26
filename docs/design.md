@@ -145,6 +145,12 @@ For `crypto/vectors.ts`, the runner combines the published cases in
 `test/support/vectors.json` with the Tsonic operations in
 `test/support/vectors.ts`. Both installed targets use the same client.
 [Crypto](web/crypto.md) identifies the sources and the full-run case.
+Shared clients check an empty abort group, timeout delivery without a
+listener, the active event error code, copied pipe flags and signal,
+shared request consumption, the three portable non-UTF-8 encodings and
+refresh after a timeout fires. For the JavaScript delay of 2147483648 ms,
+match the two lines of Node's overflow warning for timers and abort
+signals. The process id and the trace suggestion are host diagnostics.
 The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. Each installed client must build
 and pass on both targets. The host cases run on JavaScript alone.
