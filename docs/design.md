@@ -65,8 +65,10 @@ eight-column map and the file lists in the indicated parts. Check all
 local imports against the allowed modules and reject cycles and upwards
 edges. A native companion belongs to the module of its declaration.
 Read relative Mojo imports as links to a native file or the initializer
-of a native package. Test programs may import modules by their path
-from the package root.
+of a native package. For each Mojo `OwnedDLHandle` call, the shared
+checker requires `RTLD.NOW | RTLD.NODELETE`. The loader resolves the
+symbols immediately and keeps the library mapped when the last handle
+closes. Test programs may import modules by their path from the package root.
 
 Compare each folder and file inventory in both directions. Every
 file has one owner. Public entries are exactly the modules outside
@@ -150,8 +152,8 @@ and pass on both targets. The host cases run on JavaScript alone.
 `test/contract/scope.mjs` checks the provider against the same declaration pages and
 the `js:globals` and `js:intl` exports in both directions under LINK08. Compare each overload,
 constructors, field order, ownership, origins, access and abilities. Verify
-the native thread, retention, failure and cleanup rules. A documented
-platform omission requires its own reason.
+the native thread, retention, failure and cleanup rules. The implemented
+providers must supply every declaration on the shared pages.
 
 Compare module files with the public map and the provider's declared
 private files. The globals entry must re-export precisely the provided
@@ -247,7 +249,7 @@ operation. Apply these rules to every matching signature and callback.
 
 | Signature | JavaScript implementation and verification |
 | --- | --- |
-| `Task<R>` | Return a Promise. The target performs conversion in both directions and observes late rejections. Validate inside the task. A task close ends its wait. To cancel work use an owned guard whose drop aborts it. Hand off that guard with a live result. Test closing before and after settlement, including a late handle and a late error. |
+| `Task<R>` | Return a native Promise. Validate inside the task. The caller awaits it, hands it on or starts background work with a statement. Releasing a promise does not stop the operation. Cancel through its own signal, reader or controller. Check cancellation before settlement and late delivery or failure. |
 | Byte arrays and slices | The target passes Uint8Array, including Buffer. Read a lent slice only until return. Retain only owned input. Transfer the result permanently. Never give away storage that a pool will overwrite. |
 | Other values | A nonbyte slice has data, start and count. A 64-bit integer is a bigint. Map absence to null. |
 | `AsyncSequence<T>` | A native async iterable yields one item per request. Early close calls return once. An outstanding read can defer completion. Use a drop guard to destroy a stream when immediate cancellation is promised. |
