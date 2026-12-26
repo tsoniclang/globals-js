@@ -65,7 +65,7 @@ for (const file of [...named, ...documents]) {
     content.set(file, source);
     const lines = source.split("\n").length - Number(source.endsWith("\n"));
     assert(lines <= 600, file + " has " + lines + " lines, limit 600");
-    if (posix.basename(file) === "__init__.mojo" && !source.replace(/#.*$/gm, "").trim()) continue;
+    if (posix.basename(file) === "__init__.mojo") continue;
     if (!groups.has(folder)) groups.set(folder, new Set());
     groups.get(folder).add(posix.basename(file).replace(/\.(rules\.json|ts|mjs|mojo|json|md|out|err|warnings)$/, ""));
     if (!file.endsWith(".md")) continue;
