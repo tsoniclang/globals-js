@@ -504,7 +504,7 @@ as `format` does. Both calls always have a result.
 parts are absent. At least one part must be present, all nonzero parts have
 the same sign. On JavaScript the host limits individual fields and the
 combined duration. Test those limits and the unsigned NaN returned by
-JavaScript in `test/javascript/intl.ts`. Mojo passes native numbers to ICU
+JavaScript in `test/platform/javascript/intl.ts`. Mojo passes native numbers to ICU
 and formats every signed 64-bit duration component exactly.
 Reject invalid parts and fractional digit counts outside 0 to 9 before
 formatting. The resolved options snapshot requires every resolved string.

@@ -287,7 +287,7 @@ names. The `node:zlib` module remains separate.
 
 **Tests.** `contract/cases/streams/` covers locks, independent reader and
 pipe branches, transform backpressure, abort, close and compression.
-`test/streams/identity.mjs` checks byte identity. `test/streams/tee.mjs` checks both consumption orders and
+`test/native/streams/identity.mjs` checks byte identity. `test/native/streams/tee.mjs` checks both consumption orders and
 cancellation and propagation of a source error to both branches at the
 native boundary. Cancellation while a branch read is pending must end
 that read and leave the other branch live. The pipe client aborts both
@@ -331,10 +331,10 @@ its own stream retains its captures through completion or rejection.
 Release all functions even if one release fails. Propagate a release
 failure through the operation that ended it. Controller entries use weak
 keys, since the index itself owns no stream. Check these transitions in
-`test/streams/lifetime.mjs` and the installed release client.
+`test/native/streams/lifetime.mjs` and the installed release client.
 
 ### Files of native-streams
 
-- `test/streams/identity.mjs`
-- `test/streams/lifetime.mjs`
-- `test/streams/tee.mjs`
+- `test/native/streams/identity.mjs`
+- `test/native/streams/lifetime.mjs`
+- `test/native/streams/tee.mjs`
