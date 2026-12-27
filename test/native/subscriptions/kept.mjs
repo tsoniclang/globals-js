@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { keep } from "../../src/subscriptions/kept.mjs";
+import { keep } from "../../../src/subscriptions/kept.mjs";
 
 const log = [];
 function owned(run) {
