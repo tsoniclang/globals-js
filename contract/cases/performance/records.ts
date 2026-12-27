@@ -1,15 +1,6 @@
 import { performance, PerformanceEntry, PerformanceMarkOptions, PerformanceMeasureOptions, console } from "js:globals";
 
-export function main(): void {
-    const markName = "client-perf-mark";
-    const measureName = "client-perf-measure";
-    const defaultMeasureName = "client-perf-default-measure";
-    const sampleName = "client-perf-entry";
-    const sampleType = "client-perf-entry-type";
-    performance.clearMarks(markName);
-    performance.clearMeasures(measureName);
-    performance.clearMeasures(defaultMeasureName);
-
+function checkEntryAndMark(markName: string, sampleName: string, sampleType: string): PerformanceMarkOptions {
     const sample = new PerformanceEntry(sampleName, sampleType, 3.5, 2.25);
     if (sample.name !== sampleName || sample.entryType !== sampleType || sample.startTime !== 3.5 || sample.duration !== 2.25) throw new Error("unexpected PerformanceEntry");
 
@@ -20,6 +11,10 @@ export function main(): void {
     const mark = performance.mark(markName, markOptions);
     if (mark.name !== markName || mark.entryType !== "mark" || mark.startTime !== 12.5 || mark.duration !== 0.0) throw new Error("unexpected mark");
 
+    return move(markOptions);
+}
+
+function checkMeasureAndEntries(markName: string, measureName: string): void {
     let measureOptions = new PerformanceMeasureOptions();
     measureOptions.start = 12.5;
     measureOptions.duration = 4.25;
@@ -62,6 +57,20 @@ export function main(): void {
         }
     }
     if (typeMeasureCount !== 1) throw new Error("unexpected getEntriesByType measure count");
+}
+
+export function main(): void {
+    const markName = "client-perf-mark";
+    const measureName = "client-perf-measure";
+    const defaultMeasureName = "client-perf-default-measure";
+    const sampleName = "client-perf-entry";
+    const sampleType = "client-perf-entry-type";
+    performance.clearMarks(markName);
+    performance.clearMeasures(measureName);
+    performance.clearMeasures(defaultMeasureName);
+
+    let markOptions = checkEntryAndMark(markName, sampleName, sampleType);
+    checkMeasureAndEntries(markName, measureName);
 
     const defaultMeasure = performance.measure(defaultMeasureName);
     if (defaultMeasure.name !== defaultMeasureName || defaultMeasure.entryType !== "measure" || defaultMeasure.startTime < 0.0 || defaultMeasure.duration < 0.0) throw new Error("unexpected default measure");

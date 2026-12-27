@@ -37,5 +37,14 @@ export function main(): void {
     expect(d0.decode(bom) === "A", "decode strips BOM by default");
     expect(d1.decode(bom) === "\uFEFFA", "decode keeps BOM when ignoreBOM");
 
+    let le = new TextDecoder("utf-16le");
+    let be = new TextDecoder("utf-16be");
+    let legacy = new TextDecoder("windows-1252");
+    const little: uint8[] = [0xac, 0x20];
+    const big: uint8[] = [0x20, 0xac];
+    const single: uint8[] = [0x80];
+    expect(le.decode(little) === "€", "little endian");
+    expect(be.decode(big) === "€", "big endian");
+    expect(legacy.decode(single) === "€", "windows-1252");
     console.log("text decoder-properties ok");
 }

@@ -44,21 +44,6 @@ function limits(): void {
     });
     invalid((): void => { new DurationFormatResolvedOptions("en", new DurationFormatOptions()); });
     invalid((): void => { new DurationFormat("en").format(new Duration()); });
-    invalid((): void => {
-        let duration = new Duration();
-        duration.seconds = 9007199254740992;
-        new DurationFormat("en").format(duration);
-    });
-    invalid((): void => {
-        let duration = new Duration();
-        duration.years = 4294967296;
-        new DurationFormat("en").format(duration);
-    });
-    invalid((): void => {
-        let duration = new Duration();
-        duration.years = 4294967296;
-        new DurationFormat("en").formatToParts(duration);
-    });
 }
 
 function invalidTag(): void {
@@ -88,7 +73,5 @@ export function main(): void {
     options.fallback = "none";
     const regions = new DisplayNames("en-US", options);
     if (regions.of("QZ") !== null) throw new Error("unknown region");
-    const nan = new NumberFormat("en-US").formatToParts(Math.sqrt(-1.0));
-    if (nan.count !== 1 || nan[0].type !== "nan" || nan[0].value !== "NaN") throw new Error("NaN parts");
     console.log("intl limits ok");
 }

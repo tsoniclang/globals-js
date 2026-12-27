@@ -24,16 +24,11 @@ declare function nativePerformanceMeasureByMarks(
     start: string,
     end: string
 ): NativePerformanceEntry;
+type NativeMeasureOptions = {
+    start: float64 | null, end: float64 | null, duration: float64 | null, detail: string | null
+};
 declare function nativePerformanceMeasureWithOptions(
-    name: string,
-    hasStart: boolean,
-    start: float64,
-    hasEnd: boolean,
-    end: float64,
-    hasDuration: boolean,
-    duration: float64,
-    hasDetail: boolean,
-    detail: string
+    name: string, options: NativeMeasureOptions
 ): NativePerformanceEntry;
 declare function nativePerformanceClearMarks(name: string | null): void;
 declare function nativePerformanceClearMeasures(name: string | null): void;
@@ -56,6 +51,7 @@ declare function nativePerformanceObserverObserveType(
     buffered: boolean
 ): void;
 declare function nativePerformanceObserverDisconnect(observer: NativePerformanceObserver): void;
+declare function nativePerformanceObserverEnd(observer: NativePerformanceObserver): void;
 declare function nativePerformanceObserverTakeRecords(
     observer: NativePerformanceObserver
 ): NativePerformanceEntry[];
@@ -183,8 +179,21 @@ export class PerformanceObserverEntryList {
     }
 }
 
+class ObserverHold {
+    readonly handle: NativePerformanceObserver;
+
+    constructor(handle: NativePerformanceObserver) {
+        this.handle = handle;
+    }
+
+    @drop
+    release(this: mut<ObserverHold>): void {
+        nativePerformanceObserverEnd(this.handle);
+    }
+}
+
 export class PerformanceObserver {
-    private readonly handle: NativePerformanceObserver;
+    private readonly owner: ObserverHold;
 
     constructor(callback: owned<(list: PerformanceObserverEntryList) => void>) {
         const handler = move((records: NativePerformanceEntry[]): void => {
@@ -193,7 +202,7 @@ export class PerformanceObserver {
             callback(list);
         });
         const observer = nativePerformanceObserverCreate(move(handler));
-        this.handle = move(observer);
+        this.owner = new ObserverHold(observer);
     }
 
     static supportedEntryTypes(): string[] {
@@ -208,21 +217,21 @@ export class PerformanceObserver {
             if (entryTypes !== null) {
                 throw new Error("ERR_INVALID_ARG_VALUE: options cannot contain both type and entryTypes");
             }
-            nativePerformanceObserverObserveType(this.handle, type, buffered);
+            nativePerformanceObserverObserveType(this.owner.handle, type, buffered);
             return;
         }
         if (entryTypes === null) {
             throw new Error("ERR_INVALID_ARG_VALUE: options must contain either type or entryTypes");
         }
-        nativePerformanceObserverObserveEntryTypes(this.handle, entryTypes);
+        nativePerformanceObserverObserveEntryTypes(this.owner.handle, entryTypes);
     }
 
     disconnect(this: mut<PerformanceObserver>): void {
-        nativePerformanceObserverDisconnect(this.handle);
+        nativePerformanceObserverDisconnect(this.owner.handle);
     }
 
     takeRecords(this: mut<PerformanceObserver>): PerformanceEntry[] {
-        return entriesFromNative(nativePerformanceObserverTakeRecords(this.handle));
+        return entriesFromNative(nativePerformanceObserverTakeRecords(this.owner.handle));
     }
 }
 
@@ -262,21 +271,9 @@ export class performance {
     }
 
     static measure(name: string, options: PerformanceMeasureOptions): PerformanceEntry {
-        const start = options.start;
-        const end = options.end;
-        const duration = options.duration;
-        const detail = options.detail;
-        return entryFromNative(nativePerformanceMeasureWithOptions(
-            name,
-            start !== null,
-            start ?? 0.0,
-            end !== null,
-            end ?? 0.0,
-            duration !== null,
-            duration ?? 0.0,
-            detail !== null,
-            detail ?? ""
-        ));
+        return entryFromNative(nativePerformanceMeasureWithOptions(name, {
+            start: options.start, end: options.end, duration: options.duration, detail: options.detail
+        }));
     }
 
     static clearMarks(): void {

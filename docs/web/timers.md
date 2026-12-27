@@ -32,7 +32,11 @@ export declare class NativeTimer implements ImplicitlyCopyable {
 }
 ```
 
-**Behavior.** Timers follow the platform event loop. `setTimeout` runs once,
+**Behavior.** Timers follow the platform event loop. A program that
+needs a callback before returning must wait for it. On Mojo a timer
+never extends the lifetime of the program. Its delay is the requested
+number of milliseconds, including zero and the full unsigned range.
+The scheduling details below describe the JavaScript host. `setTimeout` runs once,
 `setInterval` repeats until cancelled, and `setImmediate` runs in the check
 phase, with no guaranteed order relative to an independent timeout. `queueMicrotask` runs before the next macrotask and cannot be
 cancelled. Delays are `uint32` milliseconds. Zero uses the native minimum
@@ -55,6 +59,14 @@ uncaught platform errors and do not reach the scheduler. Valid calls never
 fail. Invalid callback handles are rejected by the compiler. Timer operations
 do not take a `mut` receiver because each timer is an external resource.
 
+One-shot callbacks belong to the timer until delivery or cancellation.
+Clear the timer's platform handle before invoking a one-shot callback.
+On return or failure end the callback through the shared subscription
+helper. Cancelling an interval detaches it before ending the callback.
+An interval cancelled during its own call keeps the callback until the
+call returns. A microtask ends on return or failure. A release error is
+an uncaught callback error.
+
 **JavaScript implementation.** `timers.mjs` calls global `setTimeout`,
 `setInterval`, `setImmediate`, `clearTimeout`, `clearInterval`,
 `clearImmediate` and `queueMicrotask`. It wraps the returned platform timer in
@@ -71,14 +83,26 @@ callback takes no parameters and captures supply arguments. Node-specific
 extra fields on the returned timer object are not exposed. `queueMicrotask` has
 no cancellation, as in the standard global.
 
-**Installed clients.** `contract/cases/timers` contains `lifetime.ts`.
+**Installed clients.** A shared client waits for both the microtask
+and the immediate without comparing the order between platforms.
+The JavaScript host test checks their order after `main` returns.
+ `contract/cases/timers` contains `lifetime.ts`.
 
 **Required checks.** timeout order, interval cancel, immediate cancel, microtask
 before immediate, unref does not hold process, refresh interval, zero delay,
 overflow schedules a short delay, clear null.
 
+The `nested.ts` client starts a timeout inside a timeout, rearms a
+function and cancels an interval before starting another. It nests
+microtasks. The final timer starts inside a drop hook. The program
+waits for its completion.
+
 ### Files of timers
 
+- `contract/cases/timers/callback-error.out`, `contract/cases/timers/callback-error.ts`
+- `contract/cases/timers/self-cancel.out`, `contract/cases/timers/self-cancel.ts`
+- `contract/cases/timers/release.out`, `contract/cases/timers/release.ts`
 - `contract/cases/timers/lifetime.out`, `contract/cases/timers/lifetime.ts`
+- `contract/cases/timers/nested.out`, `contract/cases/timers/nested.ts`
 - `src/timers.mjs`, `src/timers.rules.json`, `src/timers.ts`
 - `src/timers/handles.mjs`, `src/timers/handles.rules.json`, `src/timers/handles.ts`

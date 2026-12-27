@@ -34,18 +34,33 @@ for (const takeReader of [false, true]) {
     assert.equal((await it.next()).done, true);
 }
 
-for (const result of ["return", "ready", "error"]) {
+{
+    const wrapper = wrapResponse(new Response("unused"));
+    const unused = bodyIterable(wrapper);
+    assert.equal((await unused.return()).done, true);
+    assert.equal(wrapper.reader, null);
+    assert.equal(wrapper.canceled, false);
+}
+
+for (const result of ["ready", "error"]) {
     let source;
     const wrapper = wrapResponse(new Response(new ReadableStream({ start(c) { source = c; } })));
     beginBody(wrapper, "stream");
-    const iterator = bodyIterable(wrapper)[Symbol.asyncIterator]();
+    const iterator = bodyIterable(wrapper);
     const pending = iterator.next();
-    await assert.rejects(iterator.next(), /^Error: SequenceBusy$/);
-    if (result === "ready") source.enqueue(Uint8Array.of(1));
-    if (result === "error") source.error(new Error("late failure"));
-    if (result !== "return") await Promise.resolve();
-    assert.equal((await iterator.return()).done, true);
-    assert.equal((await pending).done, true);
+    const second = iterator.next();
+    const ending = iterator.return();
+    source.enqueue(Uint8Array.of(1));
+    assert.deepEqual(await pending, { done: false, value: Uint8Array.of(1) });
+    if (result === "ready") {
+        source.enqueue(Uint8Array.of(2));
+        assert.deepEqual(await second, { done: false, value: Uint8Array.of(2) });
+    } else {
+        source.error(new Error("late failure"));
+        await assert.rejects(second, /late failure/);
+    }
+    assert.equal((await ending).done, true);
+    assert.equal(wrapper.canceled, true);
     assert.equal((await iterator.next()).done, true);
     assert.throws(() => beginBody(wrapper, "bytes"), /ERR_BODY_USED/);
 }

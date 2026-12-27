@@ -9,6 +9,6 @@ export function main(): void {
     const next = new Date(2023, 12, 2, 1, 2, 3, 4);
     if (next.getFullYear() !== 2024 || next.getMonth() !== 0 || next.getDate() !== 2) throw new Error("day");
     if (next.getHours() !== 1 || next.getMinutes() !== 2 || next.getSeconds() !== 3 || next.getMilliseconds() !== 4) throw new Error("time");
-    try { new Date(1000000, 0); }
+    try { new Date(2147483647, 0); }
     catch (error) { if (error.message.startsWith("ERR_OUT_OF_RANGE:")) console.log("out of range"); }
 }

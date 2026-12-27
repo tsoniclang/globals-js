@@ -68,7 +68,7 @@ function checkTarget(): void {
 
     let signalController = new AbortController();
     let signalOptions = new AddEventListenerOptions();
-    signalOptions.signal = signalController.signal;
+    signalOptions.signal = copy(signalController.signal);
     let abortedSub = target.addEventListener("signal", (event: mut<Event>): void => {
         throw new Error("aborted listener should not run");
     }, signalOptions);
@@ -81,7 +81,7 @@ function checkTarget(): void {
 
 function checkAbort(): void {
     let controller = new AbortController();
-    let liveSignal = controller.signal;
+    let liveSignal = copy(controller.signal);
     assert(!liveSignal.aborted(), "controller live");
     liveSignal.throwIfAborted();
     const called = new Shared<Atomic<boolean>>(new Atomic<boolean>(false));

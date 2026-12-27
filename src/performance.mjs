@@ -1,3 +1,4 @@
+import { keep } from "./subscriptions/kept.mjs";
 // Owns the JavaScript natives for the performance timeline and observers.
 
 function invalidValue(error) {
@@ -52,22 +53,12 @@ export function nativePerformanceMeasureByMarks(name, start, end) {
     }
 }
 
-export function nativePerformanceMeasureWithOptions(
-    name,
-    hasStart,
-    start,
-    hasEnd,
-    end,
-    hasDuration,
-    duration,
-    hasDetail,
-    detail
-) {
+export function nativePerformanceMeasureWithOptions(name, normalized) {
     const options = {};
-    if (hasStart) options.start = start;
-    if (hasEnd) options.end = end;
-    if (hasDuration) options.duration = duration;
-    if (hasDetail) options.detail = detail;
+    if (normalized.start !== null) options.start = normalized.start;
+    if (normalized.end !== null) options.end = normalized.end;
+    if (normalized.duration !== null) options.duration = normalized.duration;
+    if (normalized.detail !== null) options.detail = normalized.detail;
     try {
         return recordOf(performance.measure(name, options));
     } catch (error) {
@@ -107,10 +98,17 @@ export function nativePerformanceGetEntriesByName(name, type) {
 }
 
 export function nativePerformanceObserverCreate(callback) {
-    return new PerformanceObserver(list => callback(recordsOf(list.getEntries())));
+    const call = keep(callback);
+    const observer = new PerformanceObserver(list => call(recordsOf(list.getEntries())));
+    return { observer, call };
 }
 
-export function nativePerformanceObserverObserveEntryTypes(observer, entryTypes) {
+export function nativePerformanceObserverEnd({ observer, call }) {
+    try { observer.disconnect(); }
+    finally { call.end(); }
+}
+
+export function nativePerformanceObserverObserveEntryTypes({ observer }, entryTypes) {
     try {
         observer.observe({ entryTypes });
     } catch (error) {
@@ -118,7 +116,7 @@ export function nativePerformanceObserverObserveEntryTypes(observer, entryTypes)
     }
 }
 
-export function nativePerformanceObserverObserveType(observer, type, buffered) {
+export function nativePerformanceObserverObserveType({ observer }, type, buffered) {
     try {
         observer.observe({ type, buffered });
     } catch (error) {
@@ -126,11 +124,11 @@ export function nativePerformanceObserverObserveType(observer, type, buffered) {
     }
 }
 
-export function nativePerformanceObserverDisconnect(observer) {
+export function nativePerformanceObserverDisconnect({ observer }) {
     observer.disconnect();
 }
 
-export function nativePerformanceObserverTakeRecords(observer) {
+export function nativePerformanceObserverTakeRecords({ observer }) {
     return recordsOf(observer.takeRecords());
 }
 

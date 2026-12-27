@@ -25,7 +25,7 @@ function rejected(tag: string): string {
     }
     throw new Error(`accepted bad locale ${tag}`);
 }
-export function main(): void {
+function checkCanonicalLocales(): void {
     const one = getCanonicalLocales("EN-us");
     if (one.count !== 1 || one[0] !== "en-US") throw new Error("canonical one");
     console.log(`one: ${one[0]}`);
@@ -37,6 +37,8 @@ export function main(): void {
     console.log(rejected("en_US"));
     console.log(rejected("en--US"));
     console.log(rejected("123"));
+}
+function checkLocaleOptions(): void {
     let badOptions = new LocaleOptions();
     badOptions.hourCycle = "h25";
     try { new Locale("en-US", badOptions); throw new Error("accepted bad locale option"); }
@@ -62,7 +64,8 @@ export function main(): void {
     const optionLine = `${text(configured.calendar())} ${text(configured.collation())} ${text(configured.hourCycle())} ${text(configured.caseFirst())} ${text(configured.numberingSystem())}`;
     if (optionLine !== "gregory phonebk h23 upper latn" || (configured.numeric() ?? false) !== true) throw new Error("locale options");
     console.log(`locale options: ${optionLine} true`);
-
+}
+function checkSupportedValues(): void {
     const calendars = supportedValuesOf("calendar");
     const currencies = supportedValuesOf("currency");
     const units = supportedValuesOf("unit");
@@ -70,7 +73,8 @@ export function main(): void {
         || !contains(currencies, "USD") || !contains(currencies, "EUR")
         || !contains(units, "meter") || !contains(units, "gram")) throw new Error("supported values");
     console.log("supported: calendar currency unit");
-
+}
+function checkDisplayNames(): void {
     let regionOptions = new DisplayNamesOptions("region");
     const regions = new DisplayNames("en-US", regionOptions);
     if ((regions.of("US") ?? "") !== "United States") throw new Error("region display");
@@ -81,7 +85,8 @@ export function main(): void {
     if (displayResolved.locale !== "en-US" || displayResolved.type !== "language"
         || displayResolved.style !== "long" || displayResolved.fallback !== "code") throw new Error("display resolved");
     console.log(`display: ${regions.of("US") ?? ""} ${languages.of("fr") ?? ""} ${displayResolved.locale} ${displayResolved.type} ${displayResolved.style} ${displayResolved.fallback}`);
-
+}
+function checkListFormat(): void {
     let listOptions = new ListFormatOptions();
     listOptions.type = "conjunction"; listOptions.style = "long";
     const list = new ListFormat("en-US", listOptions);
@@ -92,4 +97,11 @@ export function main(): void {
     if (listText !== "red, green, and blue" || listResolved.locale !== "en-US"
         || listResolved.type !== "conjunction" || listResolved.style !== "long") throw new Error("list");
     console.log(`list: ${listText} ${listResolved.locale} ${listResolved.type} ${listResolved.style}`);
+}
+export function main(): void {
+    checkCanonicalLocales();
+    checkLocaleOptions();
+    checkSupportedValues();
+    checkDisplayNames();
+    checkListFormat();
 }

@@ -17,20 +17,20 @@ export { HeaderEntry, HeaderPair, FormDataEntry, RequestInit, ResponseInit } fro
 
 declare function nativeFetch(request: NativeRequest, guard: NativeFetchGuard): Task<NativeResponse>;
 
-class PreparedFetch implements ImplicitlyCopyable {
+class PreparedFetch implements Copyable {
     readonly request: NativeRequest;
     readonly signal: AbortSignal | null;
 
     constructor(request: NativeRequest, signal: AbortSignal | null) {
         this.request = request;
-        this.signal = signal;
+        this.signal = copy(signal);
     }
 }
 
 function prepareString(input: string, init: RequestInit | null): PreparedFetch {
     const request = createNativeRequest(null, input, init);
-    const signal = init === null ? null : init.signal;
-    return new PreparedFetch(request, signal);
+    if (init === null) return new PreparedFetch(request, null);
+    return new PreparedFetch(request, init.signal);
 }
 
 function prepareRequest(base: Request, init: RequestInit | null): PreparedFetch {
@@ -39,8 +39,8 @@ function prepareRequest(base: Request, init: RequestInit | null): PreparedFetch 
     const baseHandle = target.get();
     if (init === null) return new PreparedFetch(baseHandle, base.signal);
     const handle = createNativeRequest(baseHandle, "", init);
-    const signal = init.signal !== null ? init.signal : base.signal;
-    return new PreparedFetch(handle, signal);
+    if (init.signal !== null) return new PreparedFetch(handle, init.signal);
+    return new PreparedFetch(handle, base.signal);
 }
 
 async function fetchPrepared(request: NativeRequest, signal: AbortSignal | null): Task<Response> {

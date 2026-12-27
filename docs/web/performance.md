@@ -99,7 +99,10 @@ matching all types.
 **Ownership and errors.** `PerformanceEntry` values returned by every method
 are owned copies of the platform entry and are not constructible from platform
 handles. The public plain-data constructor copies its scalar fields.
-`PerformanceObserver` is a handle with explicit `disconnect()`. Its callback
+Keep the observer alive for as long as delivery is needed. Its private
+holder owns the native observer. Its release disconnects and ends the
+callback exactly once through the shared subscription helper. An
+explicit `disconnect()` alone permits observation to resume. Its callback
 is an `owned` function that must not retain a loan of the entry list. It may
 copy `PerformanceEntry` values before returning. All returned arrays are owned
 `PerformanceEntry[]`. `observe` validates options synchronously and copies the
@@ -141,6 +144,7 @@ signed intervals, duration with one endpoint, duration alone.
 
 ### Files of performance
 
+- `contract/cases/performance/release.out`, `contract/cases/performance/release.ts`
 - `contract/cases/performance/validation.out`, `contract/cases/performance/validation.ts`
 - `contract/cases/performance/observer-list.out`, `contract/cases/performance/observer-list.ts`
 - `contract/cases/performance/records.out`, `contract/cases/performance/records.ts`

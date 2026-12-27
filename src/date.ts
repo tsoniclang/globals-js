@@ -1,6 +1,7 @@
 import { dateTimeFormatOptionsOf, DateTimeFormatOptions, NativeDateTimeFormatOptions } from "./intl/date-time-format";
 // Owns the Date API: range checks, construction, accessors, and ISO conversion.
-import { daysFrom, inRange, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
+import { inRange } from "./date/range";
+import { daysFrom, Moment, momentOf, millisecondsOf, weekday } from "./date/calendar";
 import { localMoment, wallMilliseconds } from "./date/local";
 import { parse, write } from "./date/iso";
 
@@ -92,7 +93,7 @@ export class Date {
         milliseconds: int32
     ): int64 | null {
         if (month < 0 || month > 11) return null;
-        return millisecondsOf(new Moment(year, month + 1, day, hours, minutes, seconds, milliseconds));
+        return millisecondsOf({ year, month: month + 1, day, hours, minutes, seconds, milliseconds });
     }
 
     getTime(): int64 {

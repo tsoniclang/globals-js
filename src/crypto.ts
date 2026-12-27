@@ -11,7 +11,8 @@ import {
     checkDigestName, checkExportFormat, checkAlgorithm, checkUsages, failInvalid,
     validateImportAlgorithm, validateSignAlgorithm, validateSymmetricKeyGen
 } from "./crypto/validation";
-import type { ImportAlgorithmInfo } from "./crypto/validation";
+import type { CipherParams, AsymmetricKeyGenInfo } from "./crypto/operations";
+import type { ImportAlgorithmInfo, SignAlgorithmInfo, SymmetricKeyGenInfo } from "./crypto/validation";
 import {
     normalizeCipher, normalizeAsymmetricKeyGen
 } from "./crypto/operations";
@@ -32,6 +33,12 @@ type NativeJwkData = {
     dq: string | null, qi: string | null, k: string | null, crv: string | null,
     x: string | null, y: string | null
 };
+type ImportOptions = {
+    format: string, algorithm: ImportAlgorithmInfo, extractable: boolean, usages: string[]
+};
+type DerivedKeyOptions = {
+    algorithm: SymmetricKeyGenInfo, extractable: boolean, usages: string[]
+};
 type NativeKeyPair = { publicKey: NativeCryptoKey, privateKey: NativeCryptoKey };
 
 declare function nativeCryptoSubtle(): NativeSubtleCrypto;
@@ -47,46 +54,34 @@ declare function nativeCryptoDigest(
     subtle: NativeSubtleCrypto, algorithm: string, data: owned<uint8[]>
 ): Task<uint8[]>;
 declare function nativeCryptoEncrypt(
-    subtle: NativeSubtleCrypto, name: string, key: NativeCryptoKey, data: owned<uint8[]>,
-    iv: uint8[] | null, counter: uint8[] | null, counterLength: int32 | null,
-    additionalData: uint8[] | null, tagLength: int32 | null, label: uint8[] | null
+    subtle: NativeSubtleCrypto, algorithm: CipherParams, key: NativeCryptoKey,
+    data: owned<uint8[]>
 ): Task<uint8[]>;
 declare function nativeCryptoDecrypt(
-    subtle: NativeSubtleCrypto, name: string, key: NativeCryptoKey, data: owned<uint8[]>,
-    iv: uint8[] | null, counter: uint8[] | null, counterLength: int32 | null,
-    additionalData: uint8[] | null, tagLength: int32 | null, label: uint8[] | null
+    subtle: NativeSubtleCrypto, algorithm: CipherParams, key: NativeCryptoKey,
+    data: owned<uint8[]>
 ): Task<uint8[]>;
 declare function nativeCryptoSign(
-    subtle: NativeSubtleCrypto, name: string, key: NativeCryptoKey, data: owned<uint8[]>,
-    hash: string | null, saltLength: int32 | null
+    subtle: NativeSubtleCrypto, algorithm: SignAlgorithmInfo, key: NativeCryptoKey,
+    data: owned<uint8[]>
 ): Task<uint8[]>;
 declare function nativeCryptoVerify(
-    subtle: NativeSubtleCrypto, name: string, key: NativeCryptoKey,
-    signature: owned<uint8[]>, data: owned<uint8[]>, hash: string | null, saltLength: int32 | null
+    subtle: NativeSubtleCrypto, algorithm: SignAlgorithmInfo, key: NativeCryptoKey,
+    signature: owned<uint8[]>, data: owned<uint8[]>
 ): Task<boolean>;
 declare function nativeCryptoGenerateKey(
-    subtle: NativeSubtleCrypto, name: string, length: int32 | null, hash: string | null,
-    extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, algorithm: SymmetricKeyGenInfo, extractable: boolean,
+    usages: owned<string[]>
 ): Task<NativeCryptoKey>;
 declare function nativeCryptoGenerateKeyPair(
-    subtle: NativeSubtleCrypto, name: string, modulusLength: int32 | null,
-    publicExponent: uint8[] | null, namedCurve: string | null, hash: string | null,
-    extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, algorithm: AsymmetricKeyGenInfo, extractable: boolean,
+    usages: owned<string[]>
 ): Task<NativeKeyPair>;
 declare function nativeCryptoImportKey(
-    subtle: NativeSubtleCrypto, format: string, data: owned<uint8[]>, name: string,
-    hash: string | null, namedCurve: string | null, length: int32 | null,
-    extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, data: owned<uint8[]>, options: owned<ImportOptions>
 ): Task<NativeCryptoKey>;
 declare function nativeCryptoImportJwk(
-    subtle: NativeSubtleCrypto, format: string, kty: string, use: string | null,
-    keyOps: string[] | null, alg: string | null, kid: string | null, x5u: string | null,
-    x5c: string[] | null, x5t: string | null, x5tS256: string | null, ext: boolean | null,
-    n: string | null, e: string | null, d: string | null, p: string | null,
-    q: string | null, dp: string | null, dq: string | null, qi: string | null,
-    k: string | null, crv: string | null, x: string | null, y: string | null,
-    algorithmName: string, hash: string | null, namedCurve: string | null,
-    length: int32 | null, extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, data: NativeJwkData, options: owned<ImportOptions>
 ): Task<NativeCryptoKey>;
 declare function nativeCryptoExportKey(
     subtle: NativeSubtleCrypto, format: string, key: NativeCryptoKey
@@ -95,27 +90,20 @@ declare function nativeCryptoExportJwk(
     subtle: NativeSubtleCrypto, key: NativeCryptoKey
 ): Task<NativeJwkData>;
 declare function nativeCryptoDeriveBits(
-    subtle: NativeSubtleCrypto, name: string, baseKey: NativeCryptoKey, hash: string | null,
-    salt: uint8[] | null, info: uint8[] | null, iterations: int32 | null,
-    publicKey: NativeCryptoKey | null, length: int32 | null
+    subtle: NativeSubtleCrypto, algorithm: DeriveAlgorithmInfo, baseKey: NativeCryptoKey,
+    length: int32 | null
 ): Task<uint8[]>;
 declare function nativeCryptoDeriveKey(
-    subtle: NativeSubtleCrypto, name: string, baseKey: NativeCryptoKey, hash: string | null,
-    salt: uint8[] | null, info: uint8[] | null, iterations: int32 | null,
-    publicKey: NativeCryptoKey | null, derivedName: string, derivedHash: string | null,
-    derivedLength: int32 | null, extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, algorithm: DeriveAlgorithmInfo, baseKey: NativeCryptoKey,
+    options: owned<DerivedKeyOptions>
 ): Task<NativeCryptoKey>;
 declare function nativeCryptoWrapKey(
-    subtle: NativeSubtleCrypto, format: string, key: NativeCryptoKey, wrappingKey: NativeCryptoKey,
-    name: string, iv: uint8[] | null, counter: uint8[] | null, counterLength: int32 | null,
-    additionalData: uint8[] | null, tagLength: int32 | null
+    subtle: NativeSubtleCrypto, format: string, key: NativeCryptoKey,
+    wrappingKey: NativeCryptoKey, algorithm: CipherParams
 ): Task<uint8[]>;
 declare function nativeCryptoUnwrapKey(
-    subtle: NativeSubtleCrypto, format: string, wrappedKey: owned<uint8[]>,
-    unwrappingKey: NativeCryptoKey, name: string, iv: uint8[] | null, counter: uint8[] | null,
-    counterLength: int32 | null, additionalData: uint8[] | null, tagLength: int32 | null,
-    algorithmName: string, hash: string | null, namedCurve: string | null,
-    length: int32 | null, extractable: boolean, usages: owned<string[]>
+    subtle: NativeSubtleCrypto, wrappedKey: owned<uint8[]>, unwrappingKey: NativeCryptoKey,
+    algorithm: CipherParams, options: owned<ImportOptions>
 ): Task<NativeCryptoKey>;
 
 export class CryptoKey {
@@ -258,10 +246,7 @@ export class SubtleCrypto {
         const keyHandle = nativeKey(key);
         const keyType = params.name === "RSA-OAEP" ? "public" : "secret";
         checkKeyAccess(key, keyType, "encrypt", params.name + " encryption");
-        return await nativeCryptoEncrypt(
-            handle, params.name, keyHandle, move(data), params.iv, params.counter,
-            params.counterLength, params.additionalData, params.tagLength, params.label
-        );
+        return await nativeCryptoEncrypt(handle, params, keyHandle, move(data));
     }
 
     async decrypt(
@@ -274,10 +259,7 @@ export class SubtleCrypto {
         const keyHandle = nativeKey(key);
         const keyType = params.name === "RSA-OAEP" ? "private" : "secret";
         checkKeyAccess(key, keyType, "decrypt", params.name + " decryption");
-        return await nativeCryptoDecrypt(
-            handle, params.name, keyHandle, move(data), params.iv, params.counter,
-            params.counterLength, params.additionalData, params.tagLength, params.label
-        );
+        return await nativeCryptoDecrypt(handle, params, keyHandle, move(data));
     }
 
     async sign(
@@ -290,7 +272,7 @@ export class SubtleCrypto {
         const keyHandle = nativeKey(key);
         const keyType = info.name === "HMAC" ? "secret" : "private";
         checkKeyAccess(key, keyType, "sign", info.name + " signing");
-        return await nativeCryptoSign(handle, info.name, keyHandle, move(data), info.hash, info.saltLength);
+        return await nativeCryptoSign(handle, info, keyHandle, move(data));
     }
 
     async verify(
@@ -305,7 +287,7 @@ export class SubtleCrypto {
         const keyType = info.name === "HMAC" ? "secret" : "public";
         checkKeyAccess(key, keyType, "verify", info.name + " verification");
         return await nativeCryptoVerify(
-            handle, info.name, keyHandle, move(signature), move(data), info.hash, info.saltLength
+            handle, info, keyHandle, move(signature), move(data)
         );
     }
 
@@ -317,9 +299,7 @@ export class SubtleCrypto {
         const info = validateSymmetricKeyGen(algorithm);
         checkUsages(usages);
         const handle = this.handle;
-        const key = await nativeCryptoGenerateKey(
-            handle, info.name, info.length, info.hash, extractable, move(usages)
-        );
+        const key = await nativeCryptoGenerateKey(handle, info, extractable, move(usages));
         return new CryptoKey(key);
     }
 
@@ -331,10 +311,7 @@ export class SubtleCrypto {
         const params = normalizeAsymmetricKeyGen(move(algorithm));
         checkUsages(usages);
         const handle = this.handle;
-        const pair = await nativeCryptoGenerateKeyPair(
-            handle, params.name, params.modulusLength, params.publicExponent,
-            params.namedCurve, params.hash, extractable, move(usages)
-        );
+        const pair = await nativeCryptoGenerateKeyPair(handle, params, extractable, move(usages));
         return new CryptoKeyPair(new CryptoKey(pair.publicKey), new CryptoKey(pair.privateKey));
     }
 
@@ -349,8 +326,7 @@ export class SubtleCrypto {
         checkUsages(usages);
         const handle = this.handle;
         const key = await nativeCryptoImportKey(
-            handle, format, move(keyData), info.name, info.hash, info.namedCurve,
-            info.length, extractable, move(usages)
+            handle, move(keyData), { format, algorithm: info, extractable, usages: move(usages) }
         );
         return new CryptoKey(key);
     }
@@ -366,11 +342,16 @@ export class SubtleCrypto {
         const info: ImportAlgorithmInfo = validateImportAlgorithm(algorithm, format, jwk);
         checkUsages(usages);
         const handle = this.handle;
+        const {
+            kty, use, key_ops, alg, kid, x5u, x5c, x5t, x5tS256, ext,
+            n, e, d, p, q, dp, dq, qi, k, crv, x, y
+        } = move(jwk);
+        const data: NativeJwkData = {
+            kty, use, key_ops: move(key_ops), alg, kid, x5u, x5c: move(x5c), x5t, x5tS256, ext,
+            n, e, d, p, q, dp, dq, qi, k, crv, x, y
+        };
         const key = await nativeCryptoImportJwk(
-            handle, format, jwk.kty, jwk.use, jwk.key_ops, jwk.alg, jwk.kid,
-            jwk.x5u, jwk.x5c, jwk.x5t, jwk.x5tS256, jwk.ext, jwk.n, jwk.e, jwk.d,
-            jwk.p, jwk.q, jwk.dp, jwk.dq, jwk.qi, jwk.k, jwk.crv, jwk.x, jwk.y,
-            info.name, info.hash, info.namedCurve, info.length, extractable, move(usages)
+            handle, data, { format, algorithm: info, extractable, usages: move(usages) }
         );
         return new CryptoKey(key);
     }
@@ -428,10 +409,7 @@ export class SubtleCrypto {
         if (secret && length === null) throw new Error("ERR_INVALID_ARG_VALUE: deriveBits requires a length");
         if (length !== null && length < 0) throw new Error("ERR_INVALID_ARG_VALUE: length must be non-negative");
         checkKeyAccess(baseKey, secret ? "secret" : "private", "deriveBits", params.name);
-        return await nativeCryptoDeriveBits(
-            handle, params.name, baseHandle, params.hash, params.salt, params.info,
-            params.iterations, params.publicKey, length
-        );
+        return await nativeCryptoDeriveBits(handle, params, baseHandle, length);
     }
 
     async deriveKey(
@@ -449,9 +427,7 @@ export class SubtleCrypto {
         const keyType = params.name === "HKDF" || params.name === "PBKDF2" ? "secret" : "private";
         checkKeyAccess(baseKey, keyType, "deriveKey", params.name);
         const key = await nativeCryptoDeriveKey(
-            handle, params.name, baseHandle, params.hash, params.salt, params.info,
-            params.iterations, params.publicKey, derived.name, derived.hash, derived.length,
-            extractable, move(usages)
+            handle, params, baseHandle, { algorithm: derived, extractable, usages: move(usages) }
         );
         return new CryptoKey(key);
     }
@@ -469,10 +445,7 @@ export class SubtleCrypto {
         const handle = this.handle;
         const keyHandle = nativeKey(key);
         const wrapHandle = nativeKey(wrappingKey);
-        return await nativeCryptoWrapKey(
-            handle, format, keyHandle, wrapHandle, params.name, params.iv, params.counter,
-            params.counterLength, params.additionalData, params.tagLength
-        );
+        return await nativeCryptoWrapKey(handle, format, keyHandle, wrapHandle, params);
     }
 
     async unwrapKey(
@@ -491,9 +464,8 @@ export class SubtleCrypto {
         const handle = this.handle;
         const unwrapHandle = nativeKey(unwrappingKey);
         const key = await nativeCryptoUnwrapKey(
-            handle, format, move(wrappedKey), unwrapHandle, params.name, params.iv,
-            params.counter, params.counterLength, params.additionalData, params.tagLength,
-            info.name, info.hash, info.namedCurve, info.length, extractable, move(usages)
+            handle, move(wrappedKey), unwrapHandle, params,
+            { format, algorithm: info, extractable, usages: move(usages) }
         );
         return new CryptoKey(key);
     }

@@ -37,8 +37,7 @@ clock and entries, Web Crypto and random source, Intl formatters, platform
 local-time conversion and Math. Event dispatch and cleanup are Tsonic.
 Event, abort and WebSocket listener failures go through
 `subscriptions/report.mjs`, which uses `nextTick` from Node's `node:process`
-to throw after dispatch. No work starts at import. Async calls return Promises,
-which the target converts to Tsonic tasks. Native byte values are Uint8Array,
+to throw after dispatch. No work starts at import. A Tsonic task on JavaScript is a native Promise. Native byte values are Uint8Array,
 and native 64-bit integers are bigint.
 
 `js:globals` forwards whole URI and component operations from `js:uri`,
@@ -89,10 +88,10 @@ together. Direct imports exercise each subject separately.
 - Object identity is not promised for wrapper handles.
 - Strings are Tsonic `string`; no JavaScript value coercion or open
   dictionaries are exposed.
-- The target converts a native Promise to a task and stops waiting when
-  the task closes. A wrapper that promises cancellation owns a guard.
-  Dropping the guard aborts outstanding work. A successful transfer moves
-  the guard to the live result. See [fetch](fetch.md) for body ownership.
+- Releasing a Promise leaves its operation running. Use the operation's
+  cancellation method or abort signal. A fetch body keeps a cancellation
+  guard until it transfers ownership or the last owner releases the guard.
+  See [fetch](fetch.md) for body ownership.
 - See [the native table](../design.md#8-javascript-implementation-boundary) for Promises, byte views, iterables and closing.
 
 ## Native globals and DOM-only names
@@ -136,9 +135,10 @@ and reason travel in the `Error` message prefix.
 ## Test requirements
 
 `test/support/run.mjs` discovers grouped clients under `contract/cases` and generates
-`url/platform.ts` and `date/zone.ts`. Module pages identify installed clients and list required
+`url/platform.ts`, `date/zone.ts` and `crypto/vectors.ts`. The JavaScript runner
+also generates `javascript/date-zone.ts`. Module pages identify installed clients and list required
 scenarios. An item in a test plan alone does not establish coverage. Section 6
-of [the design](../design.md) covers the phase A comparison across targets.
+of [the design](../design.md) describes the checks on both targets.
 
 ## Language prerequisites
 
@@ -148,7 +148,7 @@ of [the design](../design.md) covers the phase A comparison across targets.
 2. The rest forms of min, max and hypot accept zero or more arguments.
 3. Timer callbacks are owned `() => void` functions with no value parameters.
    `structuredClone<T extends Copyable>` uses the language copy operation.
-4. Async bridge operations return Promise and the target converts to Task.
+4. Async bridge operations return a native Promise.
    `AsyncSequence<T>` is a native async iterable.
 
 ## Global forms not included

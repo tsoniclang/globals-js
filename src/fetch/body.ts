@@ -28,11 +28,11 @@ export function createResponseGuard(response: NativeResponse): NativeFetchGuard 
     return nativeResponseGuard(response);
 }
 
-export function cancelGuard(guard: NativeFetchGuard, message: string): void {
+function cancelGuard(guard: NativeFetchGuard, message: string): void {
     nativeFetchGuardCancel(guard, message);
 }
 
-export function finishGuard(guard: NativeFetchGuard): void {
+function finishGuard(guard: NativeFetchGuard): void {
     nativeFetchGuardFinish(guard);
 }
 
@@ -50,7 +50,7 @@ export class BodyHold implements StreamLifetime {
 
     constructor(handle: NativeFetchGuard, signal: AbortSignal | null) {
         this.handle = handle;
-        this.signal = signal;
+        this.signal = copy(signal);
         this.subscription = null;
         if (signal !== null) {
             if (signal.aborted()) {

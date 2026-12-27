@@ -9,28 +9,7 @@ function checkBytes(bytes: uint8[] | null): void {
     if (bytes[3] !== 255) throw new Error("bytes 3");
 }
 
-export function main(): void {
-    let raw: uint8[] = [0, 127, 128, 255];
-    const fileEntry = new FormDataEntry("bin", null, move(raw), "bin.dat");
-    if (fileEntry.name !== "bin") throw new Error("file name");
-    if (fileEntry.text !== null) throw new Error("file text");
-    if ((fileEntry.fileName ?? "") !== "bin.dat") throw new Error("file filename");
-    checkBytes(fileEntry.bytes);
-
-    const textEntry = new FormDataEntry("text", "abc", null, null);
-    if (textEntry.name !== "text") throw new Error("text name");
-    if ((textEntry.text ?? "") !== "abc") throw new Error("text text");
-    if (textEntry.bytes !== null) throw new Error("text bytes");
-    if (textEntry.fileName !== null) throw new Error("text filename");
-
-    const headerEntry = new HeaderEntry("X-Test", "abc");
-    if (headerEntry.name !== "X-Test") throw new Error("header entry name");
-    if (headerEntry.value !== "abc") throw new Error("header entry value");
-
-    const headerPair = new HeaderPair("X-Test", "abc");
-    if (headerPair.name !== "X-Test") throw new Error("header pair name");
-    if (headerPair.value !== "abc") throw new Error("header pair value");
-
+function checkRequestInit(): void {
     let requestInit = new RequestInit();
     if (requestInit.cache !== null) throw new Error("cache default");
     if (requestInit.credentials !== null) throw new Error("credentials default");
@@ -67,6 +46,31 @@ export function main(): void {
     if (requestInit.redirect !== "follow") throw new Error("redirect set");
     if (requestInit.referrer !== "https://example.invalid/") throw new Error("referrer set");
     if (requestInit.referrerPolicy !== "no-referrer") throw new Error("referrerPolicy set");
+}
+
+export function main(): void {
+    let raw: uint8[] = [0, 127, 128, 255];
+    const fileEntry = new FormDataEntry("bin", null, move(raw), "bin.dat");
+    if (fileEntry.name !== "bin") throw new Error("file name");
+    if (fileEntry.text !== null) throw new Error("file text");
+    if ((fileEntry.fileName ?? "") !== "bin.dat") throw new Error("file filename");
+    checkBytes(fileEntry.bytes);
+
+    const textEntry = new FormDataEntry("text", "abc", null, null);
+    if (textEntry.name !== "text") throw new Error("text name");
+    if ((textEntry.text ?? "") !== "abc") throw new Error("text text");
+    if (textEntry.bytes !== null) throw new Error("text bytes");
+    if (textEntry.fileName !== null) throw new Error("text filename");
+
+    const headerEntry = new HeaderEntry("X-Test", "abc");
+    if (headerEntry.name !== "X-Test") throw new Error("header entry name");
+    if (headerEntry.value !== "abc") throw new Error("header entry value");
+
+    const headerPair = new HeaderPair("X-Test", "abc");
+    if (headerPair.name !== "X-Test") throw new Error("header pair name");
+    if (headerPair.value !== "abc") throw new Error("header pair value");
+
+    checkRequestInit();
 
     let responseInit = new ResponseInit();
     if (responseInit.status !== null) throw new Error("status default");

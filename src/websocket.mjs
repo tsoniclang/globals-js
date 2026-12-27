@@ -1,3 +1,4 @@
+import { keep } from "./subscriptions/kept.mjs";
 // Owns the JavaScript natives for the standard WebSocket global.
 
 function webSocketClass() {
@@ -55,47 +56,51 @@ export function nativeWebSocketCloseWithCode(socket, code, reason) {
     socket.close(code, reason);
 }
 
-function addListener(socket, eventName, listener) {
-    const token = { socket, eventName, handler: null };
+function detach(token) {
+    token.socket.removeEventListener(token.eventName, token.handler);
+    token.handler = null;
+    token.socket = null;
+}
+
+function addListener(socket, eventName, listener, deliver) {
+    const token = { socket, eventName, handler: null, call: keep(listener) };
     token.handler = event => {
-        if (eventName === "close") nativeWebSocketRemove(token);
-        listener(event);
+        const once = eventName === "open" || eventName === "close";
+        if (once) detach(token);
+        try {
+            deliver(token.call, event);
+        } finally {
+            if (once) token.call.end();
+        }
     };
     socket.addEventListener(eventName, token.handler);
     return token;
 }
 
 export function nativeWebSocketOnOpen(socket, listener) {
-    return addListener(socket, "open", () => {
-        listener();
-    });
+    return addListener(socket, "open", listener, call => call());
 }
 
 export function nativeWebSocketOnMessage(socket, listener) {
-    return addListener(socket, "message", event => {
-        const data = event.data;
-        if (typeof data === "string") {
-            listener(true, data, new Uint8Array(0));
-            return;
-        }
-        listener(false, "", new Uint8Array(data));
+    return addListener(socket, "message", listener, (call, { data }) => {
+        if (typeof data === "string") call(true, data, new Uint8Array(0));
+        else call(false, "", new Uint8Array(data));
     });
 }
 
 export function nativeWebSocketOnError(socket, listener) {
-    return addListener(socket, "error", event => {
-        listener(event.error?.message || event.message || "WebSocket error");
+    return addListener(socket, "error", listener, (call, event) => {
+        call(event.error?.message || event.message || "WebSocket error");
     });
 }
 
 export function nativeWebSocketOnClose(socket, listener) {
-    return addListener(socket, "close", event => {
-        listener(event.code, event.reason, event.wasClean);
+    return addListener(socket, "close", listener, (call, event) => {
+        call(event.code, event.reason, event.wasClean);
     });
 }
 
 export function nativeWebSocketRemove(token) {
-    token.socket.removeEventListener(token.eventName, token.handler);
-    token.handler = null;
-    token.socket = null;
+    if (token.socket !== null) detach(token);
+    token.call.end();
 }

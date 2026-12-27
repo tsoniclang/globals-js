@@ -6,7 +6,30 @@ function expect(condition: boolean, message: string): void {
     }
 }
 
+function brokenPair(): void {
+    const prefix: uint8[] = [0xEF, 0xBB];
+    const suffix: uint8[] = [0x41];
+    const marked: uint8[] = [0xEF, 0xBB, 0xBF, 0x41];
+    let stream = new TextDecodeOptions();
+    stream.stream = true;
+    let decoder = new TextDecoder();
+    expect(decoder.decode(prefix, stream) === "", "partial BOM");
+    expect(decoder.decode(suffix, stream) === "�A", "bad continuation");
+    expect(decoder.decode(marked) === "\uFEFFA", "later mark");
+    expect(decoder.decode(marked) === "A", "new text");
+    let options = new TextDecoderOptions();
+    options.fatal = true;
+    let fatal = new TextDecoder("utf8", options);
+    expect(fatal.decode(prefix, stream) === "", "fatal partial");
+    let rejected = false;
+    try { fatal.decode(suffix, stream); }
+    catch (error) { rejected = error.message.startsWith("ERR_ENCODING_INVALID:"); }
+    expect(rejected, "fatal continuation");
+    expect(fatal.decode(marked) === "A", "fatal restart");
+}
+
 export function main(): void {
+    brokenPair();
     let opts = new TextDecoderOptions();
     opts.fatal = true;
     opts.ignoreBOM = false;

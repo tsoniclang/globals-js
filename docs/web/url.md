@@ -2,6 +2,8 @@
 
 ### URLs and query parameters
 
+In `js:`, `URL` and `URLSearchParams` have one owner and `searchParams()` lends the live parameters, while the corresponding `node:url` handles are `Copyable`.
+
 ```ts
 export class URL {
     constructor(input: string);

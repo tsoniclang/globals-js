@@ -90,6 +90,11 @@ The native locale methods use the same option error conversion as
 
 ## Local construction and host operations
 
+`src/date/range.ts` owns the host millisecond interval, the safe
+wall-day bounds before multiplication, and the maximum signed year
+width. A wall time may be one day outside the instant range when
+the zone offset brings it back.
+
 `src/date/local.ts` takes a fixed `int32[7]` from every local constructor. Use int64 for the
 arithmetic and the floor division of `calendar.ts`. Carry months into
 years before checking that the year fits int32. Apply `daysFrom` once
@@ -140,7 +145,7 @@ constructor year literal, local getters, timezone offset, date copy, utc string,
 local string, locale format, out of range, parse zone less time.
 
 
-`test/support/date.mjs` generates one installed client and computes its control
+`test/support/date.mjs` generates a common installed client and one for the JavaScript limits and computes its control
 with Node. Run it with `TZ=Europe/Paris` and `TZ=Europe/Dublin` on
 29 March and 25 October 2026, with `TZ=Pacific/Apia` on 30 December
 2011, in New York at the UTC epoch, and in UTC. Include the historical seconds, large positive and
@@ -160,3 +165,4 @@ negative carries, literal early years and both range boundaries.
 - `src/date/calendar.ts`
 - `src/date/iso.ts`
 - `src/date/local.ts`
+- `src/date/range.ts`

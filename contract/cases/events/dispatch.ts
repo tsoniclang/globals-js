@@ -9,9 +9,9 @@ function closeDuringDispatch(): void {
     let target = new EventTarget();
     let controller = new AbortController();
     let options = new AddEventListenerOptions();
-    options.signal = controller.signal;
+    options.signal = copy(controller.signal);
     const first = target.addEventListener("change", move((event: mut<Event>): void => {
-        let owner = controller;
+        let owner = copy(controller);
         owner.abort();
     }));
     const other = target.addEventListener("other", (event: mut<Event>): void => { console.log("wrong type"); });

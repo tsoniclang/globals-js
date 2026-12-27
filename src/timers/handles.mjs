@@ -1,10 +1,13 @@
+import { keep } from "../subscriptions/kept.mjs";
+
 // Retain the platform handle only while it is pending. In particular,
 // Node's refresh() could otherwise restart an already fired timeout.
 export class NativeTimer {
     timer = null;
     cancelled = false;
 
-    constructor(clear) {
+    constructor(clear, callback) {
+        this.call = keep(callback);
         this.clear = clear;
     }
 
@@ -12,12 +15,17 @@ export class NativeTimer {
         if (this.timer !== null) this.clear(this.timer);
         this.timer = null;
         this.cancelled = true;
+        this.call.end();
     }
 
-    once(callback) {
+    once() {
         return () => {
             this.timer = null;
-            callback();
+            try {
+                this.call();
+            } finally {
+                this.call.end();
+            }
         };
     }
 }

@@ -9,12 +9,12 @@ export function isNaN(value: float64): boolean;
 export function isFinite(value: float64): boolean;
 ```
 
-`parseFloat` reads the longest decimal or infinity prefix after leading
+On JavaScript, `parseFloat` reads the longest decimal or infinity prefix after leading
 whitespace. An overflow gives infinity. A NaN result gives null. The
 native call uses the host parser on the program thread. It cannot throw
 for a typed string, call the program or retain an input.
 
-`parseInt` reads a signed integer in radix 2 through 36. Radix zero
+On JavaScript, `parseInt` reads a signed integer in radix 2 through 36. Radix zero
 or an omitted radix recognizes a hexadecimal prefix, otherwise decimal.
 Radix 16 permits the hexadecimal prefix too. An invalid radix or an
 empty digit prefix gives null. A magnitude beyond the signed 64-bit

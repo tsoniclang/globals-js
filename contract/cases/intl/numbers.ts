@@ -2,7 +2,7 @@
 import { console, Math } from "js:globals";
 import { NumberFormat, NumberFormatOptions, PluralRules, PluralRulesOptions } from "js:intl";
 
-export function main(): void {
+function checkNumberFormats(): NumberFormat {
     const decimal = new NumberFormat("en-US");
     const decimalText = decimal.format(1234567.89);
     if (decimalText !== "1,234,567.89") throw new Error("decimal format");
@@ -58,6 +58,10 @@ export function main(): void {
     console.log(`resolved: ${dr.locale} ${dr.style} ${dr.numberingSystem} ${dr.notation}`);
     console.log(`resolved: ${cr.style} ${cr.currency ?? "none"} ${ur.style} ${ur.unit ?? "none"}`);
 
+    return move(decimal);
+}
+
+function checkPluralRules(): void {
     const cardinal = new PluralRules("en-US");
     const c1 = cardinal.select(1.0); const c2 = cardinal.select(2.0); const c3 = cardinal.select(1.5);
     if (c1 !== "one" || c2 !== "other" || c3 !== "other") throw new Error("cardinal select");
@@ -72,7 +76,9 @@ export function main(): void {
     const pr = cardinal.resolvedOptions();
     if ((pr.locale !== "en" && pr.locale !== "en-US") || pr.type !== "cardinal") throw new Error("plural resolved");
     console.log(`plural resolved: ${pr.type}`);
+}
 
+function checkNumberErrors(decimal: NumberFormat): void {
     let badStyle = new NumberFormatOptions();
     badStyle.style = "bogus";
     try { new NumberFormat("en-US", badStyle); throw new Error("accepted bad style"); }
@@ -87,4 +93,10 @@ export function main(): void {
     badPlural.type = "bogus";
     try { new PluralRules("en-US", badPlural); throw new Error("accepted bad plural"); }
     catch (error) { if (!error.message.startsWith("ERR_INVALID_ARG_VALUE:")) throw new Error("plural error"); console.log("bad plural: rejected"); }
+}
+
+export function main(): void {
+    const decimal = checkNumberFormats();
+    checkPluralRules();
+    checkNumberErrors(decimal);
 }

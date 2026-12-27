@@ -162,33 +162,7 @@ function checkNumericField(value: string | null, field: string): void {
     }
 }
 
-export function dateTimeFormatOptionsOf(
-    options: DateTimeFormatOptions | null
-): NativeDateTimeFormatOptions {
-    if (options === null) {
-        return {
-            localeMatcher: null,
-            timeZone: null,
-            hour12: null,
-            hourCycle: null,
-            calendar: null,
-            numberingSystem: null,
-            dateStyle: null,
-            timeStyle: null,
-            weekday: null,
-            era: null,
-            year: null,
-            month: null,
-            day: null,
-            hour: null,
-            minute: null,
-            second: null,
-            fractionalSecondDigits: null,
-            dayPeriod: null,
-            timeZoneName: null,
-            formatMatcher: null
-        };
-    }
+function validateDateTimeFormatOptions(options: DateTimeFormatOptions): void {
     const localeMatcher = options.localeMatcher;
     if (localeMatcher !== null && localeMatcher !== "lookup" && localeMatcher !== "best fit") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid date time format localeMatcher");
@@ -232,11 +206,41 @@ export function dateTimeFormatOptionsOf(
     if (formatMatcher !== null && formatMatcher !== "best fit" && formatMatcher !== "basic") {
         throw new Error("ERR_INVALID_ARG_VALUE: Invalid formatMatcher option");
     }
+}
+
+export function dateTimeFormatOptionsOf(
+    options: DateTimeFormatOptions | null
+): NativeDateTimeFormatOptions {
+    if (options === null) {
+        return {
+            localeMatcher: null,
+            timeZone: null,
+            hour12: null,
+            hourCycle: null,
+            calendar: null,
+            numberingSystem: null,
+            dateStyle: null,
+            timeStyle: null,
+            weekday: null,
+            era: null,
+            year: null,
+            month: null,
+            day: null,
+            hour: null,
+            minute: null,
+            second: null,
+            fractionalSecondDigits: null,
+            dayPeriod: null,
+            timeZoneName: null,
+            formatMatcher: null
+        };
+    }
+    validateDateTimeFormatOptions(options);
     return {
-        localeMatcher: localeMatcher,
+        localeMatcher: options.localeMatcher,
         timeZone: options.timeZone,
         hour12: options.hour12,
-        hourCycle: hourCycle,
+        hourCycle: options.hourCycle,
         calendar: options.calendar,
         numberingSystem: options.numberingSystem,
         dateStyle: options.dateStyle,
@@ -244,15 +248,15 @@ export function dateTimeFormatOptionsOf(
         weekday: options.weekday,
         era: options.era,
         year: options.year,
-        month: month,
+        month: options.month,
         day: options.day,
         hour: options.hour,
         minute: options.minute,
         second: options.second,
-        fractionalSecondDigits: fractionalSecondDigits,
-        dayPeriod: dayPeriod,
-        timeZoneName: timeZoneName,
-        formatMatcher: formatMatcher
+        fractionalSecondDigits: options.fractionalSecondDigits,
+        dayPeriod: options.dayPeriod,
+        timeZoneName: options.timeZoneName,
+        formatMatcher: options.formatMatcher
     };
 }
 

@@ -43,7 +43,7 @@ export function headersFromRecords(records: HeaderRecord[]): Headers {
     return new Headers(pairs);
 }
 
-export class Headers implements ImplicitlyCopyable {
+export class Headers implements Copyable {
     private readonly handle: NativeHeaders;
 
     constructor() {

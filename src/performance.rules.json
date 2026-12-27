@@ -45,7 +45,7 @@
     "reenters": false,
     "thread": "program",
     "requires": "nothing",
-    "inputs": [{}, {}, {}, {}, {}, {}, {}, {}, {}]
+    "inputs": [{}, {}]
   },
   "nativePerformanceClearMarks": {
     "fails": false,
@@ -104,6 +104,13 @@
     "thread": "program",
     "requires": "nothing",
     "inputs": [{}, {}, {}]
+  },
+  "nativePerformanceObserverEnd": {
+    "fails": false,
+    "reenters": false,
+    "thread": "program",
+    "requires": "nothing",
+    "inputs": [{}]
   },
   "nativePerformanceObserverDisconnect": {
     "fails": false,

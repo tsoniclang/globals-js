@@ -1,5 +1,7 @@
 // Gregorian calendar days and moments for Date.
 
+import { inRange, safeDay } from "./range";
+
 function isLeapYear(year: int32): boolean {
     return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
@@ -43,33 +45,15 @@ export function weekday(days: int64): int32 {
     return int32(floorMod64(days + 4, 7));
 }
 
-export class Moment {
-    readonly year: int32;
-    readonly month: int32;
-    readonly day: int32;
-    readonly hours: int32;
-    readonly minutes: int32;
-    readonly seconds: int32;
-    readonly milliseconds: int32;
-
-    constructor(
-        year: int32,
-        month: int32,
-        day: int32,
-        hours: int32,
-        minutes: int32,
-        seconds: int32,
-        milliseconds: int32
-    ) {
-        this.year = year;
-        this.month = month;
-        this.day = day;
-        this.hours = hours;
-        this.minutes = minutes;
-        this.seconds = seconds;
-        this.milliseconds = milliseconds;
-    }
-}
+export type Moment = {
+    year: int32,
+    month: int32,
+    day: int32,
+    hours: int32,
+    minutes: int32,
+    seconds: int32,
+    milliseconds: int32
+};
 
 export function momentOf(milliseconds: int64): Moment {
     const days = floorDiv(milliseconds, 86_400_000);
@@ -92,24 +76,18 @@ export function momentOf(milliseconds: int64): Moment {
     if (mp >= 10) monthValue = mp - 9;
     let yearValue = y0;
     if (monthValue <= 2) yearValue += 1;
-    return new Moment(
-        int32(yearValue),
-        int32(monthValue),
-        int32(dayValue),
-        int32(hourValue),
-        int32(minuteValue),
-        int32(secondValue),
-        int32(milliValue)
-    );
+    return {
+        year: int32(yearValue),
+        month: int32(monthValue),
+        day: int32(dayValue),
+        hours: int32(hourValue),
+        minutes: int32(minuteValue),
+        seconds: int32(secondValue),
+        milliseconds: int32(milliValue)
+    };
 }
 
-// Whether a Date can have this moment.
-export function inRange(milliseconds: int64): boolean {
-    return milliseconds >= -8_640_000_000_000_000 && milliseconds <= 8_640_000_000_000_000;
-}
-
-// The milliseconds from 1970 to a moment, or null for one that does not exist. The year has at most six digits, so nothing
-// overflows. The result can be outside of the range of Date: the zone of a text can bring it back inside.
+// Validate the wall day before multiplication, then apply any zone offset.
 export function localMilliseconds(moment: Moment): int64 | null {
     if (moment.month < 1 || moment.month > 12) return null;
     if (moment.day < 1 || moment.day > daysInMonth(moment.year, moment.month)) return null;
@@ -118,6 +96,7 @@ export function localMilliseconds(moment: Moment): int64 | null {
     if (moment.seconds < 0 || moment.seconds > 59) return null;
     if (moment.milliseconds < 0 || moment.milliseconds > 999) return null;
     const days = daysFrom(moment.year, moment.month, moment.day);
+    if (!safeDay(days)) return null;
     const hoursMs = int64(moment.hours) * 3_600_000;
     const minutesMs = int64(moment.minutes) * 60_000;
     const secondsMs = int64(moment.seconds) * 1_000;
@@ -126,7 +105,6 @@ export function localMilliseconds(moment: Moment): int64 | null {
 
 // The same for a moment in UTC with any year.
 export function millisecondsOf(moment: Moment): int64 | null {
-    if (moment.year < -271821 || moment.year > 275760) return null;
     const total = localMilliseconds(moment);
     return total !== null && inRange(total) ? total : null;
 }
