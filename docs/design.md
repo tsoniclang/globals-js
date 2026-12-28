@@ -309,20 +309,20 @@ operations. Do not split a host-backed class solely to share a declaration.
 
 ### Native source checks
 
-Use the shared source check in `libs/test/architecture/native.mjs`.
-Run `npm run check:native` with the libraries repository next to this
-one or set `TSONIC_LIBS` to that checkout. Freeze unapproved content by
-digest and line count. Never admit a new entry in the replacement list.
-The publication check rejects remaining files shipped by this package.
-
-The approved and remaining lists are empty. Include tests when looking
-for new handwritten C#, Rust or Mojo files. Reject C. Require explicit
-core approval before adding a file or function.
+Run `npm run check:native` with the shared compiler checkout beside this
+repository or set `TSONIC_ROOT` to that checkout. The test in
+`test/architecture/native-files.test.mjs` calls `checkNativeFiles` from
+the compiler's `test/architecture/native-files.mjs` under LLD 12.
+It holds two literal lists covering the entire repository, including
+tests. Approved rows require the decision of all three core reviewers.
+The list starts empty. Remaining rows freeze unapproved files by path,
+physical line count and SHA-256. Remove a row with its file or move it
+to approved after a decision. Never add a remaining row. Reject C.
+Before publication reject any remaining file in the package payload.
 
 ### Files of architecture
 
-- `test/architecture/native/approved.tsv`
-- `test/architecture/native/remaining.tsv`
+- `test/architecture/native-files.test.mjs`
 - `test/architecture/retention.mjs`
 - `test/architecture/structure.mjs`
 
