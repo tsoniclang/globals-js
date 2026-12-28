@@ -81,3 +81,11 @@ These boundaries apply across targets. A covered operation that a target has yet
 | Typed arrays, `DataView`, `BigInt` | The public interface uses simpler typed collections, slices and numeric values. |
 | `navigator`, web storage, `WebAssembly`, `TextEncoderStream`, `TextDecoderStream`, `URLPattern`, `Temporal` | These APIs are outside the selected public surface. |
 | Byte streams that use a buffer supplied by the reader | The streams contract excludes this form of reading. |
+
+## Transport and native source rules
+
+Exclude TLS transport from the library. Retain plain HTTP. Check each
+attempt, including redirects, before opening a connection. The error
+is `ERR_TLS_UNAVAILABLE: TLS is not part of the library`.
+Only Node itself and project code may provide library operations.
+Enforce the native file review in the [design](design.md).
