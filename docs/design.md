@@ -50,15 +50,22 @@ The test column names installed clients, grouped by module.
 | services | websocket | WebSocket messages and closing handshake | subscriptions | `src`, `src/websocket` | `src/websocket.ts` | `docs/web/websocket.md` | `contract/cases/websocket` |
 | services | fetch | Requests, responses, bodies, headers and form data | abort, streams, subscriptions, text, url | `src`, `src/fetch` | `src/fetch.ts` | `docs/web/fetch.md` | `contract/cases/fetch` |
 | exports | globals | Re-exports for js:globals | abort, base64, clone, console, crypto, date, events, fetch, math, number, performance, streams, text, timers, uri, url, websocket | `src` | `src/globals.ts` | `docs/web/overview.md` | `contract/cases/globals` |
-| tests | contract | Package structure, signatures and checked client uses | — | `test/contract` | — | `docs/design.md` | `test/contract` |
-| tests | native-subscriptions | Lifetime of retained callbacks | subscriptions | `test/subscriptions` | — | `docs/web/events.md` | `test/subscriptions` |
-| tests | javascript | Host behavior after return and host numeric operations | — | `test/javascript` | — | `docs/design.md` | `test/javascript` |
-| tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/fetch` | — | `docs/web/fetch.md` | `test/fetch` |
-| tests | native-streams | Byte identity, tee order and cancellation | streams | `test/streams` | — | `docs/web/streams.md` | `test/streams` |
-| tests | support | Installed builds, fixtures and Node controls | contract | `test/support` | — | `docs/design.md` | `test/support` |
+| tests | architecture | Source structure and callback retention | support | `test/architecture` | — | `docs/design.md` | `test/architecture` |
+| tests | api | Public signatures and checked client uses | — | `test/architecture/api` | — | `docs/design.md` | `test/architecture/api` |
+| tests | support | Installed builds and parsing helpers | api, peers, platform | `test/support` | — | `docs/design.md` | `test/support` |
+| tests | platform | Host clients, generated controls and their fixtures | — | `test/platform`, `test/platform/javascript`, `test/platform/crypto` | — | `docs/design.md` | `test/platform` |
+| tests | peers | Live HTTP and WebSocket peers | — | `test/network` | — | `docs/design.md` | `test/network` |
+| tests | native-subscriptions | Lifetime of retained callbacks | subscriptions | `test/native/subscriptions` | — | `docs/web/events.md` | `test/native/subscriptions` |
+| tests | native-fetch | Cancellation through a reader or the original body | fetch | `test/native/fetch` | — | `docs/web/fetch.md` | `test/native/fetch` |
+| tests | native-streams | Byte identity, tee order and cancellation | streams | `test/native/streams` | — | `docs/web/streams.md` | `test/native/streams` |
 | tests | cost | Paired measurements | — | `test/cost` | — | `docs/design.md` | `test/cost` |
 
 ### Structure check
+
+The runner imports the public signature check from `test/architecture/api`.
+The structure check imports the Mojo parser from `test/support`. Keep the
+signature check independent of the runner and the parser so these imports
+stay acyclic.
 
 The structure check in globals-js accepts a package root. Both JavaScript
 libraries and their Mojo counterparts use the same check. Read the
@@ -155,11 +162,11 @@ Check encoded length and bytes, decoded text and formatted results.
 The [installed client protocol](https://github.com/tsoniclang/node-js/blob/main/docs/design.md#installed-clients)
 applies here. `TSONIC_DRIVER` and `TSONIC_PROVIDER` select another installed
 target. The same runner generates `url/platform.ts` and its expected results
-from Node. `test/support/date.mjs` supplies `date/zone.ts` and its direct Node
+from Node. `test/platform/date.mjs` supplies `date/zone.ts` and its direct Node
 control for the active time zone and its transitions. Only the JavaScript runner also generates `javascript/date-zone.ts` at the host range edges.
 For `crypto/vectors.ts`, the runner combines the published cases in
-`test/support/vectors.json` with the Tsonic operations in
-`test/support/vectors.ts`. Both installed targets use the same client.
+`test/platform/crypto/vectors.json` with the Tsonic operations in
+`test/platform/crypto/vectors.ts`. Both installed targets use the same client.
 [Crypto](web/crypto.md) identifies the sources and the full-run case.
 Shared clients check an empty abort group, timeout delivery without a
 listener, the active event error code, copied pipe flags and signal,
@@ -171,7 +178,7 @@ The runner starts and closes the local fetch and WebSocket fixtures, and
 checks output, error output and exit status. Each installed client must build
 and pass on both targets. The host cases run on JavaScript alone.
 
-`test/contract/scope.mjs` checks the provider against the same declaration pages and
+`test/architecture/api/scope.mjs` checks the provider against the same declaration pages and
 the `js:globals` and `js:intl` exports in both directions under LINK08. Compare each overload,
 constructors, field order, ownership, origins, access and abilities. Verify
 the native thread, retention, failure and cleanup rules. The implemented
@@ -191,7 +198,7 @@ of failure propagation and the output produced at flush in
 A shared client awaiting an event keeps `main` active with a public
 stream read. Its last callback closes the controller or supplies the
 final byte. Error clients wait for the uncaught error. Mojo waits for background tasks after `main`.
-A pending timer alone does not keep the loop open. The separate clients in `test/javascript`
+A pending timer alone does not keep the loop open. The separate clients in `test/platform/javascript`
 check Node behavior after return, including timer reference flags,
 overflow and delivery order. They also check ECMAScript numeric
 prefixes, rounding, NaN, signed zero, Date limits and UTF-16 counts and sorting.
@@ -202,7 +209,7 @@ and never add declarations to the shared use count.
 ### Callback ownership
 
 For each external declaration taking an owned function,
-`test/contract/retention.mjs` checks that the implementation passes the input to
+`test/architecture/retention.mjs` checks that the implementation passes the input to
 `keep` or to the registration helper that owns it. Check each input separately,
 including nullable functions and local aliases. Keep aliases used as
 owned native inputs in the same file. Reject an imported name in that
@@ -236,7 +243,7 @@ sources, including generated programs, to the test reader in
 `tsonic-js/test/support/uses.mjs`. `TSONIC_USES` may name another copy of
 this script. `TSONIC_ROOT` names the compiler checkout. Without these
 overrides both projects are siblings of this package. The reader uses the Tsonic compiler's
-selected calls, fields and constants. `test/contract/scope.mjs` matches each by
+selected calls, fields and constants. `test/architecture/api/scope.mjs` matches each by
 declaring module and source offset. An interface call uses the source offset of the interface name
 and the ordered slot. A target that the compiler cannot identify counts for
 no declaration. Only a client that built, ran and passed on this provider
@@ -260,7 +267,7 @@ handle. A close, abort or removal applies to that handle across all aliases.
 The program thread invokes stored, owned callbacks. Host-only values never
 become platform types in a public signature.
 
-`test/contract/scope.mjs` compares names and complete public signatures in both
+`test/architecture/api/scope.mjs` compares names and complete public signatures in both
 directions, including class members and the exports of `globals.ts`.
 Cases check ordinary use, limits and errors, including cleanup on early exit.
 
@@ -300,33 +307,53 @@ Other implementations can verify their copies byte for byte. Keep the
 clock, time zone conversion and host services in their respective native
 operations. Do not split a host-backed class solely to share a declaration.
 
-### Files of javascript
+### Native source checks
 
-- `test/javascript/after-main.ts`, `test/javascript/after-main.out`
-- `test/javascript/date.ts`, `test/javascript/date.out`
-- `test/javascript/intl.ts`, `test/javascript/intl.out`
-- `test/javascript/math.ts`, `test/javascript/math.out`
-- `test/javascript/numbers.ts`, `test/javascript/numbers.out`
-- `test/javascript/text.ts`, `test/javascript/text.out`
+Run `npm run check:native` with the shared compiler checkout beside this
+repository or set `TSONIC_ROOT` to that checkout. The test in
+`test/architecture/native-files.test.mjs` calls `checkNativeFiles` from
+the compiler's `test/architecture/native-files.mjs` under LLD 12.
+It holds two literal lists covering the entire repository, including
+tests. Approved rows require the decision of all three core reviewers.
+The list starts empty. Remaining rows freeze unapproved files by path,
+physical line count and SHA-256. Remove a row with its file or move it
+to approved after a decision. Never add a remaining row. Reject C.
+Before publication reject any remaining file in the package payload.
 
-### Files of contract
+### Files of architecture
 
-- `test/contract/retention.mjs`
-- `test/contract/scope.mjs`
-- `test/contract/structure.mjs`
-- `test/contract/mojo.mjs`
+- `test/architecture/native-files.test.mjs`
+- `test/architecture/retention.mjs`
+- `test/architecture/structure.mjs`
+
+### Files of api
+
+- `test/architecture/api/scope.mjs`
 
 ### Files of support
 
-- `test/support/date.mjs`
-- `test/support/fetch.mjs`
+- `test/support/mojo.mjs`
 - `test/support/run.mjs`
-- `test/support/url-cases.mjs`
-- `test/support/urls.mjs`
-- `test/support/vectors.json`
-- `test/support/vectors.mjs`
-- `test/support/vectors.ts`
-- `test/support/websocket.mjs`
+
+### Files of platform
+
+- `test/platform/crypto/vectors.json`
+- `test/platform/crypto/vectors.mjs`
+- `test/platform/crypto/vectors.ts`
+- `test/platform/date.mjs`
+- `test/platform/javascript/after-main.ts`, `test/platform/javascript/after-main.out`
+- `test/platform/javascript/date.ts`, `test/platform/javascript/date.out`
+- `test/platform/javascript/intl.ts`, `test/platform/javascript/intl.out`
+- `test/platform/javascript/math.ts`, `test/platform/javascript/math.out`
+- `test/platform/javascript/numbers.ts`, `test/platform/javascript/numbers.out`
+- `test/platform/javascript/text.ts`, `test/platform/javascript/text.out`
+- `test/platform/url-cases.mjs`
+- `test/platform/urls.mjs`
+
+### Files of peers
+
+- `test/network/fetch.mjs`
+- `test/network/websocket.mjs`
 
 ### Files of cost
 

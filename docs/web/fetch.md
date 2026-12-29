@@ -424,7 +424,7 @@ adapter supplies its handle reports that internal error.
 
 ### Files of native-fetch
 
-- `test/fetch/cancellation.mjs`
+- `test/native/fetch/cancellation.mjs`
 
 Cancellation releases the active reader or, when no reader exists, the
 underlying body. A single cancellation consumes any rejection of the host

@@ -1,11 +1,11 @@
 // Builds each case of contract/ as a package that has this library installed, runs it, and compares the output.
 //   node test/support/run.mjs [PART…]
 // TSONIC_JS is the start file of another tsonic-js. Without it the installed command is used.
-import { withFetch } from "./fetch.mjs";
-import { withFrames } from "./websocket.mjs";
-import { vectorCase } from "./vectors.mjs";
-import { dateCase } from "./date.mjs";
-import { urlCases } from "./url-cases.mjs";
+import { withFetch } from "../network/fetch.mjs";
+import { withFrames } from "../network/websocket.mjs";
+import { vectorCase } from "../platform/crypto/vectors.mjs";
+import { dateCase } from "../platform/date.mjs";
+import { urlCases } from "../platform/url-cases.mjs";
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, copyFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -19,7 +19,7 @@ const urls = "url/platform.ts";
 const dates = "date/zone.ts";
 const vectors = "crypto/vectors.ts";
 inventory.push(urls, dates, vectors);
-const local = join(root, "test/javascript");
+const local = join(root, "test/platform/javascript");
 const boundaries = "javascript/date-zone.ts";
 const host = driver => driver ? [] : [boundaries, ...readdirSync(local).filter(file => file.endsWith(".ts")).map(file => "javascript/" + file)];
 const names = [...inventory, ...host(process.env.TSONIC_DRIVER)].filter(name => !parts.length || parts.some(part => name.includes(part)));
@@ -60,7 +60,7 @@ async function check(name, folder, endpoint) {
         return withFrames(url => check(name, folder, url));
     }
     mkdirSync(join(folder, "src"), { recursive: true });
-    const origin = name.startsWith("javascript/") ? join(root, "test") : cases;
+    const origin = name.startsWith("javascript/") ? join(root, "test/platform") : cases;
     const generated = name === vectors ? vectorCase(!parts.length) : name === urls ? urlCases() : name === dates || name === boundaries ? dateCase(name === boundaries) : null;
     if (generated) writeFileSync(join(folder, "src/main.ts"), generated.source);
     else if (endpoint) {
@@ -124,6 +124,6 @@ process.exitCode = failed.length === 0 && names.length > 0 ? 0 : 1;
 if (clients && process.exitCode === 0) {
     const reader = resolve(process.env.TSONIC_USES ?? join(root, "../tsonic-js/test/support/uses.mjs"));
     const { collectUses } = await import(pathToFileURL(reader));
-    const { checkUses } = await import("../contract/scope.mjs");
+    const { checkUses } = await import("../architecture/api/scope.mjs");
     checkUses(collectUses(root, clients));
 }

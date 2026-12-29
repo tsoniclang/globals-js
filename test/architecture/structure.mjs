@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { mojo } from "./mojo.mjs";
+import { mojo } from "../support/mojo.mjs";
 import { checkRetention } from "./retention.mjs";
 
 const own = fileURLToPath(new URL("../../", import.meta.url));

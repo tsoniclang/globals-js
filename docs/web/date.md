@@ -145,7 +145,7 @@ constructor year literal, local getters, timezone offset, date copy, utc string,
 local string, locale format, out of range, parse zone less time.
 
 
-`test/support/date.mjs` generates a common installed client and one for the JavaScript limits and computes its control
+`test/platform/date.mjs` generates a common installed client and one for the JavaScript limits and computes its control
 with Node. Run it with `TZ=Europe/Paris` and `TZ=Europe/Dublin` on
 29 March and 25 October 2026, with `TZ=Pacific/Apia` on 30 December
 2011, in New York at the UTC epoch, and in UTC. Include the historical seconds, large positive and

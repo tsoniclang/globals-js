@@ -180,7 +180,7 @@ inside the first. Only the next dispatch can reach that listener.
 
 ### Files of native-subscriptions
 
-- `test/subscriptions/kept.mjs`
+- `test/native/subscriptions/kept.mjs`
 
 ### Files of subscriptions
 
